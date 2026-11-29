@@ -2,6 +2,7 @@ import { createKeyHold } from "@tanstack/solid-hotkeys";
 import { JSXElement, Show } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
+import { isFlagEnabled } from "../../../../multiplayer/feature-flags";
 import { getIsScreenshotting } from "../../../../states/core";
 import { showModal } from "../../../../states/modals";
 import { showNoticeNotification } from "../../../../states/notifications";
@@ -16,6 +17,8 @@ import { cn } from "../../../../utils/cn";
 import { buildBalloonHtmlProperties } from "../../../common/Balloon";
 import { Fa } from "../../../common/Fa";
 import { toggleReplayDisplay } from "./replay";
+import { resultCardAvailable } from "./result-card/availability";
+import { RESULT_CARD_BUTTON_ID } from "./result-card/ids";
 
 export function ResultButtons(props: { glarses: boolean }): JSXElement {
   const isShiftHeld = createKeyHold("Shift");
@@ -77,22 +80,35 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
             fa={{ icon: "fa-backward" }}
             onClick={toggleReplayDisplay}
           />
-          <ResultButton
-            id="saveScreenshotButton"
-            class="max-sm:col-span-2"
-            text={"Copy screenshot to clipboard\n(shift click to download)"}
-            fa={
-              isShiftHeld()
-                ? { icon: "fa-download" }
-                : { icon: "fa-image", variant: "regular" }
-            }
-            onClick={(event) => {
-              if (event.shiftKey) {
-                void captureAndDownload();
-              } else {
-                void captureAndCopyToClipboard();
+          {/* with result cards on, the page screenshot stays a command-line action */}
+          <Show when={!isFlagEnabled("resultCards")}>
+            <ResultButton
+              id="saveScreenshotButton"
+              class="max-sm:col-span-2"
+              text={"Copy screenshot to clipboard\n(shift click to download)"}
+              fa={
+                isShiftHeld()
+                  ? { icon: "fa-download" }
+                  : { icon: "fa-image", variant: "regular" }
               }
-            }}
+              onClick={(event) => {
+                if (event.shiftKey) {
+                  void captureAndDownload();
+                } else {
+                  void captureAndCopyToClipboard();
+                }
+              }}
+            />
+          </Show>
+        </Show>
+        <Show when={!props.glarses && resultCardAvailable()}>
+          <ResultButton
+            id={RESULT_CARD_BUTTON_ID}
+            class="max-sm:col-span-2"
+            text="Share card"
+            label="Share card"
+            fa={{ icon: "fa-share-alt" }}
+            onClick={() => showModal("ResultCard")}
           />
         </Show>
       </div>
@@ -104,6 +120,8 @@ function ResultButton(props: {
   id?: string;
   class?: string;
   text: string;
+  /** visible text next to the icon (the balloon is not the only label) */
+  label?: string;
   fa: FaObject;
   onClick: (event: MouseEvent) => void;
   "data-ui-element"?: string;
@@ -117,14 +135,17 @@ function ResultButton(props: {
       )}
       id={props.id}
       data-ui-element={props["data-ui-element"]}
-      {...buildBalloonHtmlProperties({
-        text: props.text,
-        position: "down",
-        break: props.text.includes("\n"),
-      })}
+      {...(props.label === undefined
+        ? buildBalloonHtmlProperties({
+            text: props.text,
+            position: "down",
+            break: props.text.includes("\n"),
+          })
+        : {})}
       onClick={(event) => props.onClick(event)}
     >
       <Fa {...props.fa} fixedWidth />
+      <Show when={props.label}>{(label) => <span>{label()}</span>}</Show>
     </button>
   );
 }

@@ -24,6 +24,7 @@ export type ModalId =
   | "MobileTestConfig"
   | "PbTables"
   | "PractiseWords"
+  | "ResultCard"
   | "MiniResultChartModal"
   | "Cookies"
   | "AddPresetModal"

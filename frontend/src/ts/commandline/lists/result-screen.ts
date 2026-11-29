@@ -16,6 +16,7 @@ import {
   captureAndCopyToClipboard,
   captureAndDownload,
 } from "../../test/screenshot";
+import { resultCardAvailable } from "../../components/pages/test/result/result-card/availability";
 
 const practiceSubgroup: CommandsSubgroup = {
   title: "Practice words...",
@@ -135,6 +136,41 @@ const commands: Command[] = [
     available: (): boolean => {
       return getResultVisible();
     },
+  },
+  {
+    id: "openResultCard",
+    display: "Open result card",
+    icon: "fa-share-alt",
+    alias: "share card image",
+    opensModal: true,
+    exec: (): void => {
+      showModal("ResultCard");
+    },
+    available: (): boolean => getResultVisible() && resultCardAvailable(),
+  },
+  {
+    id: "copyResultCard",
+    display: "Copy result card to clipboard",
+    icon: "fa-copy",
+    alias: "share card image clipboard",
+    exec: (): void => {
+      void import("../../components/pages/test/result/result-card/export").then(
+        async ({ runCardCommand }) => runCardCommand("copy"),
+      );
+    },
+    available: (): boolean => getResultVisible() && resultCardAvailable(),
+  },
+  {
+    id: "downloadResultCard",
+    display: "Download result card",
+    icon: "fa-download",
+    alias: "share card image save file",
+    exec: (): void => {
+      void import("../../components/pages/test/result/result-card/export").then(
+        async ({ runCardCommand }) => runCardCommand("download"),
+      );
+    },
+    available: (): boolean => getResultVisible() && resultCardAvailable(),
   },
   {
     id: "copyWordsToClipboard",

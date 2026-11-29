@@ -14,15 +14,17 @@ export const FEATURE_FLAGS = [
   "report",
   "quickChat",
   "ghostRace",
+  "resultCards",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
 /**
  * off unless named in VITE_FLAGS or ?flags= (openRooms shipped Oct 18, 2026;
  * still needs the server flag). ghostRace went default-on Nov 2026; players
- * still opt in with the Settings toggle (off by default).
+ * still opt in with the Settings toggle (off by default). resultCards (Nov 2026)
+ * stays off until Legal + QA sign off.
  */
-export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
+export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = ["resultCards"];
 
 export const FLAGS_SESSION_KEY = "puggie-flags";
 
