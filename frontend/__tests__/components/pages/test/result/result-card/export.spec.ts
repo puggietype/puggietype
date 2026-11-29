@@ -11,17 +11,95 @@ vi.mock("../../../../../../src/ts/states/notifications", () => ({
   showSuccessNotification: notices.success,
 }));
 
+const card = vi.hoisted(() => ({
+  available: true,
+  png: new Uint8Array(),
+  render: vi.fn(),
+}));
+vi.mock(
+  "../../../../../../src/ts/components/pages/test/result/result-card/availability",
+  () => ({ resultCardAvailable: () => card.available }),
+);
+// the canvas hands back card.png, as a browser's toBlob would
+vi.mock(
+  "../../../../../../src/ts/components/pages/test/result/result-card/render",
+  () => ({
+    loadCardDog: async () => undefined,
+    loadCardFont: async () => undefined,
+    renderResultCardCanvas: (...args: unknown[]) => {
+      card.render(...args);
+      return {
+        toBlob: (done: (b: Blob | null) => void) =>
+          done(new Blob([card.png], { type: "image/png" })),
+      };
+    },
+  }),
+);
+
+import type { CompletedResult } from "../../../../../../src/ts/states/test";
+
 import {
   canShareCard,
   copyCard,
   createObjectUrlSlot,
   downloadCard,
+  runCardCommand,
   shareCard,
 } from "../../../../../../src/ts/components/pages/test/result/result-card/export";
+import { setLastResult } from "../../../../../../src/ts/states/test";
 
 const blob = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
 const file = new File([blob], "puggietype-result-x.png", { type: "image/png" });
 const caption = "72 WPM • 97% acc • time 30 on puggietype.com";
+
+/** a chunk with a dummy CRC */
+function chunk(type: string, data: number[]): number[] {
+  const len = data.length;
+  return [
+    (len >>> 24) & 0xff,
+    (len >>> 16) & 0xff,
+    (len >>> 8) & 0xff,
+    len & 0xff,
+    ...[...type].map((c) => c.charCodeAt(0)),
+    ...data,
+    0,
+    0,
+    0,
+    0,
+  ];
+}
+
+const dirtyPng = new Uint8Array([
+  0x89,
+  0x50,
+  0x4e,
+  0x47,
+  0x0d,
+  0x0a,
+  0x1a,
+  0x0a,
+  ...chunk("IHDR", new Array(13).fill(1)),
+  ...chunk(
+    "tEXt",
+    [..."Author\0Jane Real"].map((c) => c.charCodeAt(0)),
+  ),
+  ...chunk("pHYs", new Array(9).fill(2)),
+  ...chunk("IDAT", [1, 2, 3, 4]),
+  ...chunk("zzZz", [5]),
+  ...chunk("IEND", []),
+]);
+
+const result = {
+  wpm: 72,
+  rawWpm: 80,
+  acc: 97,
+  mode: "time",
+  mode2: "30",
+  punctuation: false,
+  numbers: false,
+  language: "english",
+  timestamp: new Date(2026, 10, 28, 12).getTime(),
+} as unknown as CompletedResult;
 
 class FakeClipboardItem {
   items: Record<string, Blob>;
@@ -174,5 +252,48 @@ describe("result card export", () => {
     slot.revoke();
     expect(revoked).toEqual([first, second]);
     expect(created).toEqual([first, second]);
+  });
+
+  describe("making a card", () => {
+    beforeEach(() => {
+      card.available = true;
+      card.png = dirtyPng;
+      setLastResult(result);
+    });
+    afterEach(() => {
+      card.render.mockReset();
+      setLastResult(null);
+    });
+
+    it("runCardCommand downloads the card when one is offered", async () => {
+      const click = vi
+        .spyOn(HTMLAnchorElement.prototype, "click")
+        .mockImplementation(() => undefined);
+      await runCardCommand("download");
+      expect(card.render).toHaveBeenCalledTimes(1);
+      expect(click).toHaveBeenCalledTimes(1);
+    });
+
+    for (const action of ["copy", "download"] as const) {
+      it(`runCardCommand("${action}") makes nothing when no card is offered`, async () => {
+        card.available = false;
+        const click = vi
+          .spyOn(HTMLAnchorElement.prototype, "click")
+          .mockImplementation(() => undefined);
+        const write = vi.fn(async () => undefined);
+        vi.stubGlobal("ClipboardItem", FakeClipboardItem);
+        vi.stubGlobal("navigator", {
+          userAgent: "Chrome",
+          clipboard: { write },
+        });
+        await runCardCommand(action);
+        expect(card.render).not.toHaveBeenCalled();
+        expect(click).not.toHaveBeenCalled();
+        expect(write).not.toHaveBeenCalled();
+        expect(created).toEqual([]);
+        // bails before looking for a payload (no "no result" error either)
+        expect(notices.error).not.toHaveBeenCalled();
+      });
+    }
   });
 });

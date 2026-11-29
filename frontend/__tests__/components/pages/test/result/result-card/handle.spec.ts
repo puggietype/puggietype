@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const fake = vi.hoisted(() => ({ flag: true }));
+vi.mock("../../../../../../src/ts/multiplayer/feature-flags", () => ({
+  isFlagEnabled: (flag: string) => flag === "resultCards" && fake.flag,
+}));
+
 // the Firebase profile carries a real name: it must never reach a card
 vi.mock("../../../../../../src/ts/firebase", () => {
   const currentUser = { uid: "fb-uid", displayName: "Jane Real" };
@@ -33,7 +38,12 @@ import {
 import { renderResultCardCanvas } from "../../../../../../src/ts/components/pages/test/result/result-card/render";
 import { resolveCardTheme } from "../../../../../../src/ts/components/pages/test/result/result-card/theme";
 import { getAuthenticatedUser } from "../../../../../../src/ts/firebase";
-import { setLastResult } from "../../../../../../src/ts/states/test";
+import { KIDS_FLOW_KEY } from "../../../../../../src/ts/multiplayer/leaderboards";
+import { setGlarsesMode } from "../../../../../../src/ts/states/glarses-mode";
+import {
+  setIsTestInvalid,
+  setLastResult,
+} from "../../../../../../src/ts/states/test";
 
 const accountUser: AccountUser = {
   uid: "acct-uid",
@@ -116,6 +126,7 @@ function everything(): string {
 
 describe("result card handle", () => {
   beforeEach(() => {
+    fake.flag = true;
     localStorage.removeItem(SHOW_HANDLE_KEY);
     setLastResult(result);
     expect(getAuthenticatedUser()?.displayName).toBe("Jane Real");
@@ -123,6 +134,9 @@ describe("result card handle", () => {
   afterEach(() => {
     setAccountUser(null);
     setLastResult(null);
+    setIsTestInvalid(false);
+    setGlarsesMode(false);
+    sessionStorage.removeItem(KIDS_FLOW_KEY);
     localStorage.removeItem(SHOW_HANDLE_KEY);
   });
 
@@ -180,6 +194,31 @@ describe("result card handle", () => {
     clearShowHandle();
     expect(localStorage.getItem(SHOW_HANDLE_KEY)).toBeNull();
     expect(loadShowHandle()).toBe(false);
+  });
+
+  it("no card offered: no payload even with a last result", () => {
+    setAccountUser(accountUser);
+    const unavailable: [string, () => void][] = [
+      ["flag off", () => (fake.flag = false)],
+      ["invalid", () => setIsTestInvalid(true)],
+      ["kids flow", () => sessionStorage.setItem(KIDS_FLOW_KEY, "1")],
+      ["Glarses", () => setGlarsesMode(true)],
+    ];
+    for (const [name, make] of unavailable) {
+      fake.flag = true;
+      setIsTestInvalid(false);
+      setGlarsesMode(false);
+      sessionStorage.removeItem(KIDS_FLOW_KEY);
+      expect(currentCardPayload(true), "baseline").not.toBeNull();
+      make();
+      expect(currentCardPayload(true), name).toBeNull();
+      expect(currentCardPayload(false), name).toBeNull();
+    }
+  });
+
+  it("no last result: no payload", () => {
+    setLastResult(null);
+    expect(currentCardPayload(true)).toBeNull();
   });
 });
 
