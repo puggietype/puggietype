@@ -482,6 +482,8 @@ const KNOWN_ANALYTICS_PATHS = new Set([
   "/guide/teaching-kids-to-type",
   "/guide/1-minute-typing-test",
   "/guide/typing-test-for-jobs",
+  "/guide/punctuation-numbers",
+  "/guide/typing-code",
 ]);
 
 /**

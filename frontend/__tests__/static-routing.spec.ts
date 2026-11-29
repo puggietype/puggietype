@@ -38,6 +38,8 @@ describe("static routing", () => {
     "/guide/teaching-kids-to-type",
     "/guide/1-minute-typing-test",
     "/guide/typing-test-for-jobs",
+    "/guide/punctuation-numbers",
+    "/guide/typing-code",
     "/contact",
     "/creators",
   ];
