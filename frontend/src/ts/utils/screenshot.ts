@@ -151,10 +151,15 @@ export async function canvasToBlob(
 }
 
 /**
- * Copies an image to the clipboard.
- * Falls back to opening it in a new tab if clipboard access fails.
+ * Copies an image to the clipboard. On failure it opens the image in a new
+ * tab, or with `openTabOnFail: false` points to `failHint` instead.
+ * Resolves true when copied.
  */
-export async function copyImageToClipboard(blob: Blob): Promise<void> {
+export async function copyImageToClipboard(
+  blob: Blob,
+  options: { what?: string; openTabOnFail?: boolean; failHint?: string } = {},
+): Promise<boolean> {
+  const what = options.what ?? "screenshot";
   try {
     // Attempt to copy using ClipboardItem API
     // oxlint-disable-next-line compat/compat
@@ -165,23 +170,36 @@ export async function copyImageToClipboard(blob: Blob): Promise<void> {
       }),
     );
     await navigator.clipboard.write([clipItem]);
-    showSuccessNotification("Copied screenshot to clipboard", {
+    showSuccessNotification(`Copied ${what} to clipboard`, {
       durationMs: 2000,
     });
+    return true;
   } catch (e) {
     // Handle clipboard write error
     console.error("Error saving image to clipboard", e);
 
     // Firefox specific message (only show once)
+    let firefoxHint = false;
     if (
       navigator.userAgent.toLowerCase().includes("firefox") &&
       !firefoxClipboardNotificationShown
     ) {
       firefoxClipboardNotificationShown = true;
+      firefoxHint = true;
       showNoticeNotification(
         "On Firefox you can enable the asyncClipboard.clipboardItem permission in about:config to enable copying straight to the clipboard",
         { durationMs: 10000 },
       );
+    }
+
+    if (options.openTabOnFail === false) {
+      if (!firefoxHint) {
+        showNoticeNotification(
+          `Could not copy ${what} to clipboard. ${options.failHint ?? ""}`.trim(),
+          { durationMs: 5000 },
+        );
+      }
+      return false;
     }
 
     // General fallback notification and action
@@ -199,5 +217,6 @@ export async function copyImageToClipboard(blob: Blob): Promise<void> {
       showErrorNotification("Failed to open screenshot in new tab");
       console.error("Error opening blob URL:", openError);
     }
+    return false;
   }
 }

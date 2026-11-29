@@ -1,5 +1,6 @@
-import { JSXElement } from "solid-js";
+import { JSXElement, Show } from "solid-js";
 
+import { resultCardsEnabled } from "../pages/test/result/result-card/availability";
 import { CommandlineModal } from "./CommandlineModal";
 import { lazyModal } from "./lazy-modal";
 import { SimpleModal } from "./SimpleModal";
@@ -59,6 +60,11 @@ const PractiseWordsModal = lazyModal(
   ["PractiseWords"],
   async () => import("./PractiseWordsModal"),
   "PractiseWordsModal",
+);
+const ResultCardModal = lazyModal(
+  ["ResultCard"],
+  async () => import("../pages/test/result/result-card/ResultCardModal"),
+  "ResultCardModal",
 );
 const ShareTestSettings = lazyModal(
   ["ShareTestSettings"],
@@ -148,6 +154,9 @@ export function Modals(): JSXElement {
       <CustomWordAmountModal />
       <PbTablesModal />
       <PractiseWordsModal />
+      <Show when={resultCardsEnabled()}>
+        <ResultCardModal />
+      </Show>
       <ShareTestSettings />
       <MobileTestConfigModal />
       <CookiesModal />

@@ -1,4 +1,3 @@
-import { format } from "date-fns/format";
 import {
   createMemo,
   JSXElement,
@@ -18,7 +17,6 @@ import { MULTIPLAYER_ENABLED } from "../../../../multiplayer/flags";
 import { getIsScreenshotting, isAuthenticated } from "../../../../states/core";
 import { getGlarsesMode } from "../../../../states/glarses-mode";
 import { resultState } from "../../../../states/result";
-import { getSnapshot } from "../../../../states/snapshot";
 import {
   getLastEventLog,
   getLastResult,
@@ -33,12 +31,12 @@ import {
 } from "../../../../utils/misc";
 import { Button } from "../../../common/Button";
 import { Fa } from "../../../common/Fa";
-import { UserFlags } from "../../../common/UserFlags";
 import { ResultButtons } from "./ResultButtons";
 import { ResultGuidePrompt } from "./ResultGuidePrompt";
 import { ResultMainStats } from "./ResultMainStats";
 import { ResultReplay } from "./ResultReplay";
 import { ResultSecondaryStats } from "./ResultSecondaryStats";
+import { ResultWatermark } from "./ResultWatermark";
 import { ResultWordsHistory } from "./ResultWordsHistory";
 import { InGameLeaderboard } from "./SoloResultScore";
 
@@ -124,7 +122,7 @@ export function TestResult(): JSXElement {
             </Show>
             <ResultButtons glarses={getGlarsesMode()} />
 
-            <Watermark />
+            <ResultWatermark />
           </div>
         )}
       </Show>
@@ -163,35 +161,6 @@ function RetrySavingButton(): JSXElement {
           fa={{ icon: "fa-redo" }}
         />
       </div>
-    </Show>
-  );
-}
-
-function Watermark(): JSXElement {
-  return (
-    <Show when={getIsScreenshotting()}>
-      {(_) => {
-        // created per screenshot so the date is current
-        const date = format(new Date(), "dd MMM yyyy HH:mm");
-        return (
-          <div class="col-span-full flex flex-wrap justify-end gap-x-[1em] text-[1.25rem] text-sub [&_.fas]:ml-[0.33em]">
-            <Show when={getSnapshot()}>
-              {(snapshot) => (
-                <>
-                  <span>
-                    {snapshot().name}
-                    <UserFlags {...snapshot()} iconsOnly />
-                  </span>
-                  <span>|</span>
-                </>
-              )}
-            </Show>
-            <span>{date}</span>
-            <span>|</span>
-            <span>puggietype</span>
-          </div>
-        );
-      }}
     </Show>
   );
 }
