@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ flag: false, inRace: false }));
+const fake = vi.hoisted(() => ({ flag: false, inRace: false, invalid: false }));
 const showModal = vi.hoisted(() => vi.fn());
 vi.mock("../../../../../src/ts/multiplayer/feature-flags", () => ({
   isFlagEnabled: (flag: string) => flag === "resultCards" && fake.flag,
@@ -29,7 +29,7 @@ vi.mock("../../../../../src/ts/test/words-history", () => ({
 vi.mock("../../../../../src/ts/states/test", async () => {
   const { createSignal } = await import("solid-js");
   const [getLastResult, setLastResult] = createSignal<unknown>(null);
-  return { getLastResult, setLastResult, isTestInvalid: () => false };
+  return { getLastResult, setLastResult, isTestInvalid: () => fake.invalid };
 });
 vi.mock("../../../../../src/ts/components/pages/test/result/replay", () => ({
   toggleReplayDisplay: vi.fn(),
@@ -55,6 +55,7 @@ describe("ResultButtons share card", () => {
   beforeEach(() => {
     fake.flag = true;
     fake.inRace = false;
+    fake.invalid = false;
     sessionStorage.removeItem(KIDS_FLOW_KEY);
     setGlarsesMode(false);
     setLastResult({ wpm: 72 } as unknown as CompletedResult);
@@ -108,5 +109,25 @@ describe("ResultButtons share card", () => {
   it("no finished result: no Share card", () => {
     setLastResult(null);
     expect(shareCard(renderButtons())).toBeNull();
+  });
+
+  it("flag on, no card offered: the screenshot button stays", () => {
+    const cases: [string, () => void][] = [
+      ["invalid or too short", () => (fake.invalid = true)],
+      ["kids flow", () => sessionStorage.setItem(KIDS_FLOW_KEY, "1")],
+      ["multiplayer", () => (fake.inRace = true)],
+      ["no finished result", () => setLastResult(null)],
+    ];
+    for (const [name, make] of cases) {
+      make();
+      const c = renderButtons();
+      expect(shareCard(c), name).toBeNull();
+      expect(screenshot(c), name).not.toBeNull();
+      cleanup();
+      fake.invalid = false;
+      fake.inRace = false;
+      sessionStorage.removeItem(KIDS_FLOW_KEY);
+      setLastResult({ wpm: 72 } as unknown as CompletedResult);
+    }
   });
 });
