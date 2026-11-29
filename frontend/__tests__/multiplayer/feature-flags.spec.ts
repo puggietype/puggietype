@@ -23,30 +23,50 @@ function memoryStorage(initial: Record<string, string> = {}): MemoryStorage {
 }
 
 describe("feature flags", () => {
-  it("default: every flag but resultCards on incl. quickMatch, report and ghostRace (prod: no VITE_FLAGS, no ?flags)", () => {
+  it("default: every flag on incl. quickMatch, report, ghostRace and resultCards (prod: no VITE_FLAGS, no ?flags)", () => {
     const flags = resolveFlags("", memoryStorage(), undefined);
-    expect([...flags].sort()).toEqual(
-      FEATURE_FLAGS.filter((f) => f !== "resultCards").sort(),
-    );
-    expect(DEFAULT_OFF_FLAGS).toEqual(["resultCards"]);
+    expect([...flags].sort()).toEqual([...FEATURE_FLAGS].sort());
+    expect(DEFAULT_OFF_FLAGS).toEqual([]);
     expect(flags.has("quickMatch")).toBe(true);
     expect(flags.has("report")).toBe(true);
     expect(flags.has("characterSelect")).toBe(true);
     expect(flags.has("opponentDogs")).toBe(true);
     expect(flags.has("openRooms")).toBe(true);
     expect(flags.has("quickChat")).toBe(true);
+    expect(flags.has("ghostRace")).toBe(true);
+    expect(flags.has("resultCards")).toBe(true);
   });
 
-  it("resultCards is off by default, on only when listed", () => {
+  it("resultCards is on by default, off via ?flags=none or a list without it", () => {
     expect(FEATURE_FLAGS).toContain("resultCards");
     expect(
       resolveFlags("", memoryStorage(), undefined).has("resultCards"),
-    ).toBe(false);
+    ).toBe(true);
+    expect(resolveFlags("", memoryStorage(), "").has("resultCards")).toBe(true);
     expect(
-      resolveFlags("?flags=resultCards", memoryStorage(), undefined).has(
+      resolveFlags("?flags=default", memoryStorage(), undefined).has(
         "resultCards",
       ),
     ).toBe(true);
+    expect(
+      resolveFlags("?flags=none", memoryStorage(), undefined).has(
+        "resultCards",
+      ),
+    ).toBe(false);
+    expect(resolveFlags("", memoryStorage(), "none").has("resultCards")).toBe(
+      false,
+    );
+    expect(
+      resolveFlags("?flags=quickMatch", memoryStorage(), undefined).has(
+        "resultCards",
+      ),
+    ).toBe(false);
+    expect(
+      resolveFlags("", memoryStorage(), "quickMatch").has("resultCards"),
+    ).toBe(false);
+    expect(
+      resolveFlags("?flags=quickMatch,resultCards", memoryStorage(), undefined),
+    ).toEqual(new Set(["quickMatch", "resultCards"]));
     expect(
       resolveFlags("", memoryStorage(), "resultCards").has("resultCards"),
     ).toBe(true);

@@ -95,4 +95,25 @@ describe("stripPngMetadata", () => {
     const input = png(ihdr, chunk("pHYs", [1, 2, 3])).subarray(0, 46);
     expect(stripPngMetadata(input)).toBe(input);
   });
+
+  it("returns a PNG without IEND unchanged", () => {
+    const plain = png(ihdr, idat);
+    expect(stripPngMetadata(plain)).toBe(plain);
+    const input = png(ihdr, chunk("tEXt", text("Author\0Jane Real")), idat);
+    const out = stripPngMetadata(input);
+    expect(out).toBe(input);
+    expect(out).toHaveLength(input.length);
+  });
+
+  it("returns a PNG with fewer than 12 bytes after the last chunk unchanged", () => {
+    const input = png(
+      ihdr,
+      chunk("tEXt", text("Author\0Jane Real")),
+      idat,
+      [0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44],
+    );
+    const out = stripPngMetadata(input);
+    expect(out).toBe(input);
+    expect(out).toHaveLength(input.length);
+  });
 });
