@@ -1,11 +1,11 @@
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-/** text and other metadata chunks a browser or tool may add */
-const DROP = new Set(["tEXt", "iTXt", "zTXt", "eXIf", "tIME"]);
+/** the only chunks a card needs; text, metadata and anything unknown go */
+const KEEP = new Set(["IHDR", "PLTE", "tRNS", "IDAT", "IEND"]);
 
 /**
- * The PNG without text/metadata chunks (tEXt, iTXt, zTXt, eXIf, tIME).
- * Anything that isn't a well-formed PNG comes back unchanged.
+ * The PNG with only IHDR, PLTE, tRNS, IDAT and IEND chunks. Anything that
+ * isn't a well-formed PNG comes back unchanged.
  */
 export function stripPngMetadata(bytes: Uint8Array): Uint8Array {
   if (bytes.length < SIGNATURE.length) return bytes;
@@ -18,7 +18,7 @@ export function stripPngMetadata(bytes: Uint8Array): Uint8Array {
     const end = offset + 12 + length;
     if (end > bytes.length) return bytes;
     const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
-    if (!DROP.has(type)) keep.push(bytes.subarray(offset, end));
+    if (KEEP.has(type)) keep.push(bytes.subarray(offset, end));
     offset = end;
     if (type === "IEND") break;
   }

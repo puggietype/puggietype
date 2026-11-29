@@ -14,6 +14,7 @@ import {
   canvasToBlob,
   copyImageToClipboard,
 } from "../../../../../utils/screenshot";
+import { resultCardAvailable } from "./availability";
 import { loadShowHandle } from "./handle-pref";
 import {
   buildResultCardPayload,
@@ -45,10 +46,11 @@ export function cardHandle(showHandle: boolean): string | undefined {
   return user === null ? undefined : user.displayName;
 }
 
-/** the payload for the last solo result, or null when there is none */
+/** the payload for the last solo result, or null when no card is offered */
 export function currentCardPayload(
   showHandle = loadShowHandle(),
 ): ResultCardPayload | null {
+  if (!resultCardAvailable()) return null;
   const result = getLastResult();
   if (result === null) return null;
   return buildResultCardPayload(result, {
@@ -154,6 +156,7 @@ export async function shareCard(
 export async function runCardCommand(
   action: "copy" | "download",
 ): Promise<void> {
+  if (!resultCardAvailable()) return;
   const payload = currentCardPayload();
   if (payload === null) {
     showErrorNotification("No result to make a card from");

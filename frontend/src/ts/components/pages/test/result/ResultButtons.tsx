@@ -2,7 +2,6 @@ import { createKeyHold } from "@tanstack/solid-hotkeys";
 import { JSXElement, Show } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
-import { isFlagEnabled } from "../../../../multiplayer/feature-flags";
 import { getIsScreenshotting } from "../../../../states/core";
 import { showModal } from "../../../../states/modals";
 import { showNoticeNotification } from "../../../../states/notifications";
@@ -80,8 +79,8 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
             fa={{ icon: "fa-backward" }}
             onClick={toggleReplayDisplay}
           />
-          {/* with result cards on, the page screenshot stays a command-line action */}
-          <Show when={!isFlagEnabled("resultCards")}>
+          {/* when a card is offered, the page screenshot stays a command-line action */}
+          <Show when={!resultCardAvailable()}>
             <ResultButton
               id="saveScreenshotButton"
               class="max-sm:col-span-2"

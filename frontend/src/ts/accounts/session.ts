@@ -1,5 +1,6 @@
 import type { User } from "firebase/auth";
 
+import { syncShowHandleAccount } from "../components/pages/test/result/result-card/handle-pref";
 import { blockAge, isAgeBlocked } from "./age";
 import { AccountUser, createSession, deleteMe, getMe } from "./api";
 import {
@@ -54,9 +55,11 @@ export function firebaseErrorMessage(error: unknown): string {
   );
 }
 
-function setSignedIn(user: AccountUser | null): void {
+/** `restored`: the boot restore, the first account state this tab sees */
+function setSignedIn(user: AccountUser | null, restored = false): void {
   const before = getAccountUser();
   setAccountUser(user);
+  syncShowHandleAccount(user?.uid ?? null, restored);
   if (user === null) {
     localStorage.removeItem(SESSION_HINT_KEY);
     // unsynced settings stay on this device only
@@ -251,7 +254,7 @@ export async function restoreSession(): Promise<void> {
     const sdk = await loadSdk();
     const user = await sdk.getRestoredUser(config.firebase);
     if (user === null) {
-      setSignedIn(null);
+      setSignedIn(null, true);
       return;
     }
     const me = await getMe({
@@ -259,15 +262,15 @@ export async function restoreSession(): Promise<void> {
       idToken: await sdk.getUserIdToken(user),
     });
     if (me.ok) {
-      setSignedIn(me.user);
+      setSignedIn(me.user, true);
     } else if (me.status === 401 || me.status === 404) {
       await sdk.signOutFirebase(config.firebase).catch(() => undefined);
-      setSignedIn(null);
+      setSignedIn(null, true);
     } else {
       setAccountUser(null);
     }
   } catch {
-    setSignedIn(null);
+    setSignedIn(null, true);
   }
 }
 
