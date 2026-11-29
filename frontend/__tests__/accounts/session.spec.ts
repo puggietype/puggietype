@@ -151,6 +151,69 @@ describe("accounts settings sync hook", () => {
   });
 });
 
+describe("accounts result card handle opt-in", () => {
+  type Session = typeof import("../../src/ts/accounts/session");
+  type Pref =
+    typeof import("../../src/ts/components/pages/test/result/result-card/handle-pref");
+  let session: Session;
+  let pref: Pref;
+  const userA = { ...user, uid: "acct-a-7f3c" };
+  const userB = { ...user, uid: "acct-b-91d2", displayName: "Grumpy Pug 7" };
+
+  // fresh modules: a new page load that has seen no account yet
+  beforeEach(async () => {
+    vi.resetModules();
+    session = await import("../../src/ts/accounts/session");
+    pref =
+      await import("../../src/ts/components/pages/test/result/result-card/handle-pref");
+    sdk.getRestoredUser.mockResolvedValue(fbUser);
+    api.getMe.mockResolvedValue({ ok: true, user: userA });
+    pref.saveShowHandle(true);
+  });
+
+  it("restore of the same signed-in account keeps it", async () => {
+    await session.restoreSession();
+    expect(pref.loadShowHandle()).toBe(true);
+    sdk.getFreshUser.mockResolvedValue(fbUser);
+    expect(await session.refreshVerification()).toBe(true);
+    expect(pref.loadShowHandle()).toBe(true);
+  });
+
+  it("sign-out clears it", async () => {
+    await session.restoreSession();
+    await session.signOut();
+    expect(pref.loadShowHandle()).toBe(false);
+    expect(localStorage.getItem(pref.SHOW_HANDLE_KEY)).toBeNull();
+  });
+
+  it("switching to another account clears it", async () => {
+    await session.restoreSession();
+    api.createSession.mockResolvedValue({ ok: true, user: userB });
+    await session.signIn({ kind: "google" }, "t");
+    expect(pref.loadShowHandle()).toBe(false);
+  });
+
+  it("signing in after a signed-out boot clears a leftover opt-in", async () => {
+    sdk.getRestoredUser.mockResolvedValue(null);
+    await session.restoreSession();
+    expect(pref.loadShowHandle()).toBe(true);
+    api.createSession.mockResolvedValue({ ok: true, user: userB });
+    await session.signIn({ kind: "google" }, "t");
+    expect(pref.loadShowHandle()).toBe(false);
+  });
+
+  it("never stores the uid", async () => {
+    await session.restoreSession();
+    pref.saveShowHandle(true);
+    api.createSession.mockResolvedValue({ ok: true, user: userB });
+    await session.signIn({ kind: "google" }, "t");
+    pref.saveShowHandle(true);
+    const stored = JSON.stringify({ ...localStorage, ...sessionStorage });
+    expect(stored).not.toContain(userA.uid);
+    expect(stored).not.toContain(userB.uid);
+  });
+});
+
 describe("accounts callWithIdToken", () => {
   const ok = { ok: true as const };
   const unauthorized = {

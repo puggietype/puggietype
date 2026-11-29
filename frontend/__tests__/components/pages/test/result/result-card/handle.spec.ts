@@ -20,6 +20,7 @@ import {
   currentCardPayload,
 } from "../../../../../../src/ts/components/pages/test/result/result-card/export";
 import {
+  clearShowHandle,
   loadShowHandle,
   saveShowHandle,
   SHOW_HANDLE_KEY,
@@ -172,5 +173,89 @@ describe("result card handle", () => {
     expect(currentCardPayload()?.handle).toBeUndefined();
     saveShowHandle(true);
     expect(currentCardPayload()?.handle).toBe("Brave Puggle 4821");
+  });
+
+  it("clearShowHandle removes the stored choice", () => {
+    saveShowHandle(true);
+    clearShowHandle();
+    expect(localStorage.getItem(SHOW_HANDLE_KEY)).toBeNull();
+    expect(loadShowHandle()).toBe(false);
+  });
+});
+
+describe("result card handle opt-in across accounts", () => {
+  type Pref =
+    typeof import("../../../../../../src/ts/components/pages/test/result/result-card/handle-pref");
+  let pref: Pref;
+  let data: Map<string, string>;
+  let writes: string[];
+  // every write this tab makes, recorded
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      writes.push(`${key}=${value}`);
+      data.set(key, value);
+    },
+    removeItem: (key: string) => void data.delete(key),
+  };
+
+  // a fresh module: nothing seen yet, as after a page load
+  beforeEach(async () => {
+    vi.resetModules();
+    pref =
+      await import("../../../../../../src/ts/components/pages/test/result/result-card/handle-pref");
+    data = new Map();
+    writes = [];
+    pref.saveShowHandle(true, storage);
+  });
+
+  const optedIn = (): boolean => pref.loadShowHandle(storage);
+  const sync = (uid: string | null, restored: boolean): void =>
+    pref.syncShowHandleAccount(uid, restored, storage);
+
+  it("restore of a signed-in account keeps it, same-uid updates too", () => {
+    sync("uid-a", true);
+    expect(optedIn()).toBe(true);
+    sync("uid-a", false);
+    expect(optedIn()).toBe(true);
+  });
+
+  it("sign-out clears it", () => {
+    sync("uid-a", true);
+    sync(null, false);
+    expect(optedIn()).toBe(false);
+  });
+
+  it("switching from account A to B clears it", () => {
+    sync("uid-a", true);
+    sync("uid-b", false);
+    expect(optedIn()).toBe(false);
+  });
+
+  it("signing in after a signed-out state clears a leftover opt-in", () => {
+    sync(null, true);
+    expect(optedIn()).toBe(true);
+    sync("uid-b", false);
+    expect(optedIn()).toBe(false);
+  });
+
+  it("a sign-in that isn't a restore clears it even as the first state seen", () => {
+    sync("uid-b", false);
+    expect(optedIn()).toBe(false);
+  });
+
+  it("never stores the uid", () => {
+    sync("uid-a", true);
+    pref.saveShowHandle(true, storage);
+    sync("uid-b", false);
+    pref.saveShowHandle(true, storage);
+    expect([...data]).toEqual([[pref.SHOW_HANDLE_KEY, "1"]]);
+    sync(null, false);
+    expect(writes).toEqual([
+      `${pref.SHOW_HANDLE_KEY}=1`,
+      `${pref.SHOW_HANDLE_KEY}=1`,
+      `${pref.SHOW_HANDLE_KEY}=1`,
+    ]);
+    expect(data.size).toBe(0);
   });
 });
