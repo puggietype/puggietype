@@ -1,8 +1,9 @@
 import { createSignal, JSXElement, onCleanup, Show } from "solid-js";
 
 import { getAccountUser } from "../../../../../accounts/state";
-import { isModalOpen } from "../../../../../states/modals";
+import { hideModal, isModalOpen } from "../../../../../states/modals";
 import { AnimatedModal } from "../../../../common/AnimatedModal";
+import { resultCardAvailable } from "./availability";
 import {
   createObjectUrlSlot,
   createResultCard,
@@ -52,6 +53,10 @@ export function ResultCardModal(): JSXElement {
       labelledBy="resultCardTitle"
       modalClass="max-w-lg"
       beforeShow={() => {
+        if (!resultCardAvailable()) {
+          hideModal("ResultCard");
+          return;
+        }
         setShowHandle(loadShowHandle());
         void refresh();
       }}
