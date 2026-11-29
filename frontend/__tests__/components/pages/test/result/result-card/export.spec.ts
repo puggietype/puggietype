@@ -42,6 +42,8 @@ import {
   canShareCard,
   copyCard,
   createObjectUrlSlot,
+  createResultCard,
+  currentCardPayload,
   downloadCard,
   runCardCommand,
   shareCard,
@@ -67,6 +69,18 @@ function chunk(type: string, data: number[]): number[] {
     0,
     0,
   ];
+}
+
+async function chunkTypes(b: Blob): Promise<string[]> {
+  const bytes = new Uint8Array(await b.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const types: string[] = [];
+  let offset = 8;
+  while (offset + 12 <= bytes.length) {
+    types.push(String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)));
+    offset += 12 + view.getUint32(offset);
+  }
+  return types;
 }
 
 const dirtyPng = new Uint8Array([
@@ -263,6 +277,17 @@ describe("result card export", () => {
     afterEach(() => {
       card.render.mockReset();
       setLastResult(null);
+    });
+
+    it("createResultCard strips the canvas PNG to the allow-listed chunks", async () => {
+      const payload = currentCardPayload(false);
+      if (payload === null) throw new Error("no payload");
+      const made = await createResultCard(payload);
+      if (made === null) throw new Error("no card");
+      expect(card.render).toHaveBeenCalledTimes(1);
+      expect(await chunkTypes(made.blob)).toEqual(["IHDR", "IDAT", "IEND"]);
+      expect(await chunkTypes(made.file)).toEqual(["IHDR", "IDAT", "IEND"]);
+      expect(await made.file.text()).not.toContain("Jane Real");
     });
 
     it("runCardCommand downloads the card when one is offered", async () => {

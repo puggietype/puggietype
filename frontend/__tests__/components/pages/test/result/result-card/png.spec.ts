@@ -60,6 +60,27 @@ describe("stripPngMetadata", () => {
     expect(out).toEqual(png(ihdr, idat, iend));
   });
 
+  it("keeps only IHDR, PLTE, tRNS, IDAT and IEND", () => {
+    const plte = chunk("PLTE", [0, 0, 0, 255, 255, 255]);
+    const trns = chunk("tRNS", [0]);
+    const input = png(
+      ihdr,
+      chunk("gAMA", [0, 0, 0xb1, 0x8f]),
+      chunk("pHYs", new Array(9).fill(2)),
+      plte,
+      trns,
+      chunk("eXIf", text("MM\0*")),
+      chunk("tIME", new Array(7).fill(3)),
+      idat,
+      chunk("zzZz", text("Jane Real")),
+      iend,
+    );
+    const out = stripPngMetadata(input);
+    expect(chunkTypes(out)).toEqual(["IHDR", "PLTE", "tRNS", "IDAT", "IEND"]);
+    expect(out).toEqual(png(ihdr, plte, trns, idat, iend));
+    expect(new TextDecoder("latin1").decode(out)).not.toContain("Jane Real");
+  });
+
   it("leaves a PNG without text chunks as it is", () => {
     const input = png(ihdr, idat, iend);
     expect(stripPngMetadata(input)).toEqual(input);
@@ -68,5 +89,10 @@ describe("stripPngMetadata", () => {
   it("returns anything that isn't a PNG unchanged", () => {
     const junk = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(stripPngMetadata(junk)).toBe(junk);
+  });
+
+  it("returns a truncated PNG unchanged", () => {
+    const input = png(ihdr, chunk("pHYs", [1, 2, 3])).subarray(0, 46);
+    expect(stripPngMetadata(input)).toBe(input);
   });
 });
