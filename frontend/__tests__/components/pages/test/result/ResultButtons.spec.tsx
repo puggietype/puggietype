@@ -29,7 +29,7 @@ vi.mock("../../../../../src/ts/test/words-history", () => ({
 vi.mock("../../../../../src/ts/states/test", async () => {
   const { createSignal } = await import("solid-js");
   const [getLastResult, setLastResult] = createSignal<unknown>(null);
-  return { getLastResult, setLastResult };
+  return { getLastResult, setLastResult, isTestInvalid: () => false };
 });
 vi.mock("../../../../../src/ts/components/pages/test/result/replay", () => ({
   toggleReplayDisplay: vi.fn(),

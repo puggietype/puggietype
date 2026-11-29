@@ -33,6 +33,7 @@ import {
 import { KIDS_FLOW_KEY } from "../../../../../../src/ts/multiplayer/leaderboards";
 import { setGlarsesMode } from "../../../../../../src/ts/states/glarses-mode";
 import {
+  setIsTestInvalid,
   setLastResult,
   setResultVisible,
 } from "../../../../../../src/ts/states/test";
@@ -65,6 +66,7 @@ describe("result card availability", () => {
     setGlarsesMode(false);
     setLastResult(null);
     setResultVisible(false);
+    setIsTestInvalid(false);
   });
 
   it("is available after a finished solo test with the flag on", () => {
@@ -102,6 +104,20 @@ describe("result card availability", () => {
 
   it("multiplayer race: unavailable", () => {
     fake.inRace = true;
+    expect(resultCardAvailable()).toBe(false);
+    expect(cardCommandsAvailable()).toEqual([false, false, false]);
+  });
+
+  it("invalid result: unavailable (no button, no card commands)", () => {
+    setIsTestInvalid(true);
+    expect(resultCardsEnabled()).toBe(true);
+    expect(resultCardAvailable()).toBe(false);
+    expect(cardCommandsAvailable()).toEqual([false, false, false]);
+  });
+
+  it("too-short result: unavailable (too short sets isTestInvalid)", () => {
+    // test-logic marks too-short via setIsTestInvalid(true) + its own tooShort
+    setIsTestInvalid(true);
     expect(resultCardAvailable()).toBe(false);
     expect(cardCommandsAvailable()).toEqual([false, false, false]);
   });
