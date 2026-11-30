@@ -343,6 +343,14 @@ function getBuildOptions({
           __dirname,
           "src/guide/typing-test-for-jobs.html",
         ),
+        "guide/punctuation-numbers": path.resolve(
+          __dirname,
+          "src/guide/punctuation-numbers.html",
+        ),
+        "guide/typing-code": path.resolve(
+          __dirname,
+          "src/guide/typing-code.html",
+        ),
         "guide/typing-for-kids": path.resolve(
           __dirname,
           "src/guide/typing-for-kids.html",
