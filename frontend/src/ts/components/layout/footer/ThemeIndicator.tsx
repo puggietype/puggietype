@@ -33,7 +33,7 @@ export function ThemeIndicator(): JSXElement {
     <button
       type="button"
       class="textButton"
-      aria-label="Shift-click to toggle custom theme"
+      aria-label={`${getThemeIndicator().text}. Shift-click to toggle custom theme`}
       data-balloon-pos="left"
       onClick={handleClick}
     >
