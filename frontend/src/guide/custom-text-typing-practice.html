@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google-adsense-account" content="ca-pub-8233445679738428" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Practice typing with your own text | PuggieType</title>
+    <link rel="stylesheet" href="/styles/static-page.scss" />
+    <link
+      rel="preload"
+      href="/webfonts/Lexend-Regular.woff2"
+      type="font/woff2"
+      as="font"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/webfonts/Lexend-SemiBold.woff2"
+      type="font/woff2"
+      as="font"
+      crossorigin
+    />
+    <link rel="icon" href="/images/favicon/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/images/favicon/favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="How to use custom mode on PuggieType: paste your own text, choose simple, repeat, random or shuffle, and end the test by words, time or sections."
+    />
+    <link
+      rel="canonical"
+      href="https://puggietype.com/guide/custom-text-typing-practice"
+    />
+    <meta property="og:site_name" content="puggietype" />
+    <meta
+      property="og:title"
+      content="Practice typing with your own text | PuggieType"
+    />
+    <meta
+      property="og:description"
+      content="How to use custom mode on PuggieType: paste your own text, choose simple, repeat, random or shuffle, and end the test by words, time or sections."
+    />
+    <meta
+      property="og:url"
+      content="https://puggietype.com/guide/custom-text-typing-practice"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:image"
+      content="https://puggietype.com/images/og/puggietype-share.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PuggieType: the pug mascot typing on a keyboard, with the tagline typing tests and multiplayer races"
+    />
+    <meta name="theme-color" content="#161514" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Practice typing with your own text | PuggieType"
+    />
+    <meta
+      name="twitter:description"
+      content="How to use custom mode on PuggieType: paste your own text, choose simple, repeat, random or shuffle, and end the test by words, time or sections."
+    />
+    <meta
+      name="twitter:image"
+      content="https://puggietype.com/images/og/puggietype-share.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PuggieType: the pug mascot typing on a keyboard, with the tagline typing tests and multiplayer races"
+    />
+    <!--email_off-->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "dateModified": "2026-11-30",
+        "headline": "Custom mode: practice typing with your own text",
+        "description": "How to use custom mode on PuggieType: paste your own text, choose simple, repeat, random or shuffle, and end the test by words, time or sections.",
+        "url": "https://puggietype.com/guide/custom-text-typing-practice",
+        "mainEntityOfPage": "https://puggietype.com/guide/custom-text-typing-practice",
+        "image": "https://puggietype.com/images/og/puggietype-share.png",
+        "author": {
+          "@type": "Organization",
+          "name": "PuggieType",
+          "url": "https://puggietype.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "PuggieType",
+          "url": "https://puggietype.com/",
+          "logo": "https://puggietype.com/images/favicon/icon-512.png",
+          "email": "support@puggietype.com",
+          "sameAs": ["https://github.com/puggietype/puggietype"]
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "image": "https://puggietype.com/images/og/puggietype-share.png",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I type my own text on PuggieType?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click custom in the bar above the words, then click change. On a phone, tap test settings, tap custom, then tap change. Paste or type your text in the box, pick a mode and a limit, and click ok."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between simple, repeat, shuffle and random?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "simple types your text once, in order. repeat types it in order and starts again from the beginning if your limit is longer than the text. shuffle goes through every word in a mixed-up order before any word comes back. random picks words from your text at random."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does custom mode say I need to specify a limit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "repeat, shuffle and random need exactly one limit: a number of words, a number of seconds, or a number of sections when the pipe delimiter is on. Fill in one field and leave the others empty. simple sets the limit for you."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does custom mode keep my indentation and formatting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Runs of spaces are collapsed into one and spaces at the start of a line are dropped, so indentation is not kept. Line breaks stay, and you press enter at each one. Bold, italics and other formatting are not part of the text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I save a custom text to use again?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. In the custom text window, click save and give the text a name. Open it later with saved texts. Saved texts are kept in your browser on this device."
+            }
+          }
+        ]
+      }
+    </script>
+    <!--/email_off-->
+  </head>
+
+  <body>
+    <div id="app" class="content-grid">
+      <load src="html/static-page/header.html" />
+      <!-- prose: oxfmt's htmlWhitespaceSensitivity "ignore" would split "</a>." -->
+      <!-- prettier-ignore -->
+      <main>
+        <h1>Custom mode: practice typing with your own text</h1>
+        <p class="last-updated">Last updated <time datetime="2026-11-30">November 30, 2026</time></p>
+        <p class="lede">
+          Word lists and quotes are good general practice, but the text you
+          type every day is your own. Custom mode lets you paste that
+          text into PuggieType and practice it directly. This guide shows how to
+          open custom mode, what simple, repeat, shuffle and random do, how
+          limits and the pipe delimiter work, and gives step-by-step recipes for
+          common kinds of text.
+        </p>
+
+        <h2>What custom mode is for</h2>
+        <p>
+          Custom mode is for targeted practice: the words you need, not words
+          someone else chose. Some examples:
+        </p>
+        <ul>
+          <li>an email or reply you send often</li>
+          <li>a list of names, places or product codes from your work</li>
+          <li>a vocabulary list for a language you are learning</li>
+          <li>a paragraph from your own writing</li>
+          <li>a block of numbers, such as order numbers or prices</li>
+          <li>a code snippet you type again and again</li>
+          <li>the handful of words that keep showing up as mistakes in your results</li>
+        </ul>
+        <p>
+          For code, the <a href="/guide/typing-code">code typing guide</a>
+          also covers the code word lists. For a list of only numbers, see the
+          <a href="/guide/punctuation-numbers">punctuation and numbers
+          guide</a>. And if you just want real sentences, not your own text,
+          a library quote is quicker to set up: the
+          <a href="/guide/quote-typing-practice">quote mode guide</a> explains
+          how.
+        </p>
+
+        <h2>How to open custom mode</h2>
+        <p>On a computer:</p>
+        <ol>
+          <li>Open the <a href="/">typing test</a>.</li>
+          <li>
+            In the middle of the bar above the words, click
+            <strong>custom</strong>.
+          </li>
+          <li>
+            Click <strong>change</strong>, on the right of the bar. The custom
+            text window opens.
+          </li>
+        </ol>
+        <p>
+          On a phone or a narrow window the bar is hidden. Tap
+          <strong>test settings</strong> above the words, tap
+          <strong>custom</strong>, then tap <strong>change</strong>.
+        </p>
+        <p>
+          The window has a large text box that says "type or paste your custom
+          text". Paste or write your text there. Next to it are the Mode, Limit
+          and Word delimiter settings, described below. When everything is set,
+          click <strong>ok</strong>. The test restarts with your text.
+        </p>
+        <p>
+          The last text you used is kept in your browser, so the next time you
+          pick custom mode on this device it is still there.
+        </p>
+
+        <h2>The four modes</h2>
+        <p>
+          Under Mode there are four buttons: <strong>simple</strong>,
+          <strong>repeat</strong>, <strong>shuffle</strong> and
+          <strong>random</strong>. They decide the order in which your words
+          come up.
+        </p>
+        <h3>simple</h3>
+        <p>
+          You type your text once, in order, exactly as written, and the test
+          ends at the last word. This is the one to use when the order matters,
+          such as a paragraph or a snippet of code.
+        </p>
+        <p>
+          simple is a shortcut rather than a separate mode. Behind the scenes it
+          uses repeat with the limit set to the full length of your text, so the
+          test stops just as the text runs out. That is why the limit fields
+          can't be edited while simple is selected: the limit is set for you.
+        </p>
+        <h3>repeat</h3>
+        <p>
+          You type your text in order, like simple, but you choose the limit
+          yourself. If the limit is shorter than the text, the test ends part
+          way through. If it is longer, or if you set a time, the text starts
+          again from the beginning when you reach the end. That makes repeat
+          good for typing a short passage several times in a row.
+        </p>
+        <h3>shuffle</h3>
+        <p>
+          You get the words of your text in a mixed-up order. Every word comes
+          up once before any word comes up again; then the list is shuffled
+          again. Use shuffle when you want every item practiced evenly, but
+          not in a sequence you can memorize.
+        </p>
+        <h3>random</h3>
+        <p>
+          Each word is picked from your text at random. Over a short test some
+          words may come up several times and others not at all. Use random for
+          loose drills where even coverage doesn't matter, such as a line of
+          awkward words you want to bump into often.
+        </p>
+        <p>
+          When you switch from simple to repeat, shuffle or random, the word
+          limit (or section limit, with the pipe delimiter) is filled in with
+          the length of your text as a starting point. Change it to whatever you
+          want.
+        </p>
+
+        <h2>Setting a limit</h2>
+        <p>
+          The limit decides when the test ends. With repeat, shuffle and random
+          you have to set exactly one. If you fill in more than one field,
+          PuggieType tells you "You can only specify one limit". If you leave
+          them all empty, it tells you "You need to specify a limit".
+        </p>
+        <ul>
+          <li>
+            <strong>words</strong>: the test ends after this many words. This
+            field is shown with the default space delimiter.
+          </li>
+          <li>
+            <strong>sections</strong>: the test ends after this many sections.
+            This field replaces words when the pipe delimiter is on.
+          </li>
+          <li>
+            <strong>time</strong>: the test ends after this many seconds. It is
+            always available.
+          </li>
+        </ul>
+        <p>
+          Don't enter 0. PuggieType accepts it, but treats it as an endless
+          test and warns you that you would have to end it with Bail Out from
+          the command line to save your result. Use a real number instead.
+        </p>
+        <p>
+          A custom test with a word or section limit under 10, or a time limit
+          under 15 seconds, is marked as too short. simple counts the length of
+          your text as its limit, so a drill text of only a few words has the
+          same problem. Use repeat, shuffle or random with a larger word limit
+          or a time limit instead.
+        </p>
+
+        <h2>Word delimiter: space or pipe</h2>
+        <p>
+          The Word delimiter setting decides what counts as one "word" for the
+          modes and limits above.
+        </p>
+        <ul>
+          <li>
+            <strong>space</strong> (the default) splits your text at each
+            space. Each word is one unit, so shuffle and random mix single
+            words.
+          </li>
+          <li>
+            <strong>pipe</strong> splits your text at each <kbd>|</kbd>
+            character instead. Everything between two pipes is one section,
+            spaces included, so a section can be a phrase, a full name or a
+            short sentence. Shuffle and random then mix whole sections and keep
+            the words inside each one together.
+          </li>
+        </ul>
+        <p>
+          With pipe on, the word limit is replaced by a section limit, and
+          simple sets that section limit to the number of sections in your
+          text.
+        </p>
+        <p>
+          One thing to watch: pick the delimiter <em>before</em> you paste. If
+          you switch it while text is in the box, PuggieType converts the text.
+          Going from space to pipe turns every space into a pipe, which splits
+          your phrases into single words. Going from pipe back to space turns
+          every pipe into a space.
+        </p>
+
+        <h2>Leave punctuation and numbers off</h2>
+        <p>
+          The <strong>punctuation</strong> and <strong>numbers</strong>
+          toggles, on the left of the bar, still work in custom mode. If they
+          are on, PuggieType adds its own capitals and marks to your words and
+          swaps some of them for random numbers. Your text is no longer the
+          text you pasted.
+        </p>
+        <p>
+          So if you want your text kept as written, check that both toggles are
+          off before you start. On a phone they are the first two buttons in
+          test settings. With both off, your own capitals, punctuation and
+          digits are typed exactly as you pasted them.
+        </p>
+
+        <h2>What happens to pasted text</h2>
+        <p>
+          When you click ok, PuggieType tidies the text a little before the
+          test starts:
+        </p>
+        <ul>
+          <li>
+            <strong>Runs of spaces collapse into one</strong>, and spaces at the
+            start of a line are dropped. Indentation is not kept, which matters
+            for code and for poetry with indented lines.
+          </li>
+          <li>
+            <strong>Line breaks stay.</strong> You press <kbd>enter</kbd> at the
+            end of each line, just as in the original.
+          </li>
+          <li>
+            <strong>Formatting is not part of the text.</strong> Bold, italics,
+            bullet styling and colors from a document don't come across, only the
+            characters.
+          </li>
+        </ul>
+        <p>
+          The window also has a few one-off tools. Each changes the text in the
+          box once; none of them is a setting that stays on.
+        </p>
+        <ul>
+          <li>
+            <strong>Replace new lines with spaces.</strong> Click
+            <strong>space</strong> to join all lines into one, or
+            <strong>period + space</strong> to end each line with a full stop as
+            well. Useful when you don't want to press enter at every line break.
+          </li>
+          <li>
+            <strong>Remove fancy typography.</strong> Click
+            <strong>apply</strong> to turn curly quotation marks and similar
+            marks into the plain ones your keyboard types. Text copied from a
+            document or web page often has them.
+          </li>
+          <li>
+            <strong>open file.</strong> Loads a plain text (.txt) file into the
+            box, replacing what was there.
+          </li>
+          <li>
+            <strong>save</strong> and <strong>saved texts.</strong> Click save,
+            give the text a name, and click save again. Later, open saved texts and click
+            the name to load it again. Saved texts are kept in your browser on
+            this device.
+          </li>
+        </ul>
+
+        <h2>Recipes for common kinds of text</h2>
+        <p>
+          Each recipe starts the same way: open custom mode, click change, and
+          check that punctuation and numbers are off.
+        </p>
+        <h3>A paragraph or email you write often</h3>
+        <ol>
+          <li>Paste the text. Leave the delimiter on space.</li>
+          <li>
+            Pick <strong>simple</strong> to type it once through, in order. Or
+            pick <strong>repeat</strong> and set <strong>time</strong> to 60 to
+            go round it for a minute.
+          </li>
+          <li>
+            If it came from an email client, click apply under remove fancy
+            typography to turn curly quotes and apostrophes into plain ones.
+          </li>
+        </ol>
+        <p>
+          Save it under a short name so you can load it again next week.
+        </p>
+        <h3>Names, addresses or a vocabulary list</h3>
+        <ol>
+          <li>
+            Click <strong>pipe</strong> first, then paste the list with a
+            <kbd>|</kbd> between items, such as
+            <em>Anna Kowalski|Rafael Ortega|Mei Lin Chen</em>. Each full name
+            or address line stays together.
+          </li>
+          <li>
+            Pick <strong>shuffle</strong> so every item comes up once in a new
+            order, or <strong>random</strong> for a looser mix.
+          </li>
+          <li>
+            Set <strong>sections</strong> to the number of items, or set
+            <strong>time</strong> to 60.
+          </li>
+        </ol>
+        <p>
+          For single words, such as a vocabulary list, keep the space
+          delimiter and use shuffle or random with a word or time limit. Either
+          way the order changes, so you learn the items, not the sequence.
+        </p>
+        <h3>Phrases or short sentences</h3>
+        <ol>
+          <li>Click <strong>pipe</strong>.</li>
+          <li>
+            Paste the phrases with a pipe between each, such as
+            <em>Thanks for getting back to me.|Please find attached.|Let me
+            know if you have questions.</em>
+          </li>
+          <li>
+            Pick <strong>random</strong> or <strong>shuffle</strong> and set a
+            <strong>sections</strong> limit, for example 20.
+          </li>
+        </ol>
+        <h3>A block of only numbers</h3>
+        <ol>
+          <li>
+            Paste the numbers with spaces between them, such as
+            <em>4021 77.50 1983 600.25 12</em>.
+          </li>
+          <li>
+            Check that the <strong>numbers</strong> toggle is off, so your own
+            numbers are kept and not swapped for random ones.
+          </li>
+          <li>
+            Pick <strong>shuffle</strong> or <strong>random</strong> with a
+            time limit. Type on the number row or the number pad; both work.
+          </li>
+        </ol>
+        <p>
+          The <a href="/guide/punctuation-numbers">punctuation and numbers
+          guide</a> has more on digits and the number row.
+        </p>
+        <h3>A code snippet</h3>
+        <ol>
+          <li>
+            Paste the snippet. Leave punctuation and numbers off, so your
+            brackets and digits are the only ones in the test.
+          </li>
+          <li>
+            Accept that indentation will collapse. You type the code, then
+            press <kbd>enter</kbd> at each line break, without the leading
+            spaces.
+          </li>
+          <li>Pick <strong>simple</strong> to type it through once, in order.</li>
+        </ol>
+        <p>
+          The <a href="/guide/typing-code">code typing guide</a> has symbol
+          drills and the code word lists.
+        </p>
+        <h3>Transcription-style practice</h3>
+        <ol>
+          <li>
+            Paste a transcript, meeting notes or another long piece of text you
+            wrote or are allowed to use.
+          </li>
+          <li>
+            Pick <strong>simple</strong> to type it through once. For a long
+            text, pick <strong>repeat</strong> with a <strong>time</strong>
+            limit instead, such as 300 for five minutes, so you practice a fixed
+            stretch.
+          </li>
+          <li>
+            If the line breaks are only from the page width, click space under
+            replace new lines with spaces to join them.
+          </li>
+        </ol>
+        <p>
+          This is copy-typing from text on screen, not typing from audio.
+        </p>
+
+        <h2>How to read your score</h2>
+        <p>
+          A custom test is scored like any other test: <strong>wpm</strong>
+          counts the characters of words you typed completely correctly,
+          <strong>raw</strong> counts everything you typed, and
+          <strong>acc</strong> is the share of keypresses that were right. The
+          <a href="/guide/wpm-accuracy">WPM and accuracy guide</a> has the exact
+          formulas.
+        </p>
+        <p>
+          What changes is what the number means. A score on your own text is
+          not comparable with a test on the default English list, and it is not
+          comparable with someone else's custom text either.
+        </p>
+        <p>
+          If you want a repeatable check, keep everything the same: the same
+          saved text, the same mode and the same limit. Then compare that
+          result only with itself, week to week. The
+          <a href="/guide/1-minute-typing-test">1-minute typing test guide</a>
+          shows a fair way to measure with three tests and keep the median.
+          Random and shuffle give you a different order each time, so for the
+          steadiest comparison use simple or repeat.
+        </p>
+
+        <h2>What custom mode won't do</h2>
+        <p>
+          Custom mode is a practice tool. It won't format your document, check
+          your spelling, or keep indentation. To keep a text for later, save
+          it with the save button.
+        </p>
+        <p>
+          It is also not a stand-in for an employer's test. A job test sets its
+          own text, length and scoring. Custom mode lets you practice text that
+          looks like it, and the
+          <a href="/guide/typing-test-for-jobs">job typing test guide</a> shows
+          how to build that into a short plan. If your hands or wrists feel
+          uncomfortable during longer sessions, take a break and see the
+          <a href="/guide/typing-ergonomics">typing ergonomics guide</a> for
+          general setup tips.
+        </p>
+
+        <h2>Frequently asked questions</h2>
+        <h3>How do I type my own text on PuggieType?</h3>
+        <p>
+          Click custom in the bar above the words, then click change. On a
+          phone, tap test settings, tap custom, then tap change. Paste or type
+          your text in the box, pick a mode and a limit, and click ok.
+        </p>
+        <h3>What is the difference between simple, repeat, shuffle and random?</h3>
+        <p>
+          simple types your text once, in order. repeat types it in order and
+          starts again from the beginning if your limit is longer than the text.
+          shuffle goes through every word in a mixed-up order before any word
+          comes back. random picks words from your text at random.
+        </p>
+        <h3>Why does custom mode say I need to specify a limit?</h3>
+        <p>
+          repeat, shuffle and random need exactly one limit: a number of words,
+          a number of seconds, or a number of sections when the pipe delimiter
+          is on. Fill in one field and leave the others empty. simple sets the
+          limit for you.
+        </p>
+        <h3>Does custom mode keep my indentation and formatting?</h3>
+        <p>
+          No. Runs of spaces are collapsed into one and spaces at the start of
+          a line are dropped, so indentation is not kept. Line breaks stay, and
+          you press enter at each one. Bold, italics and other formatting are
+          not part of the text.
+        </p>
+        <h3>Can I save a custom text to use again?</h3>
+        <p>
+          Yes. In the custom text window, click save and give the text a name.
+          Open it later with saved texts. Saved texts are kept in your browser
+          on this device.
+        </p>
+
+        <h2>Related guides</h2>
+        <ul>
+          <li><a href="/guide/quote-typing-practice">Quote mode: how to practice typing real sentences</a></li>
+          <li><a href="/guide/typing-code">Typing practice for programmers: code, brackets and symbols</a></li>
+          <li><a href="/guide/punctuation-numbers">How to type punctuation, numbers and capitals faster</a></li>
+          <li><a href="/guide/typing-test-for-jobs">How to prepare for a typing test for a job</a></li>
+          <li><a href="/guide/wpm-accuracy">What WPM means and how speed and accuracy are calculated</a></li>
+          <li><a href="/guide/improve-accuracy">How to improve typing accuracy</a></li>
+          <li><a href="/guide/modes-settings">Test modes and key settings</a></li>
+          <li><a href="/guide/typing-tips">Typing tips: a 15-minute daily routine</a></li>
+        </ul>
+      </main>
+      <load src="html/static-page/footer.html" />
+    </div>
+  </body>
+</html>

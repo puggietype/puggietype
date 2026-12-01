@@ -351,6 +351,14 @@ function getBuildOptions({
           __dirname,
           "src/guide/typing-code.html",
         ),
+        "guide/quote-typing-practice": path.resolve(
+          __dirname,
+          "src/guide/quote-typing-practice.html",
+        ),
+        "guide/custom-text-typing-practice": path.resolve(
+          __dirname,
+          "src/guide/custom-text-typing-practice.html",
+        ),
         "guide/typing-for-kids": path.resolve(
           __dirname,
           "src/guide/typing-for-kids.html",
