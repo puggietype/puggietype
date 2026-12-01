@@ -66,11 +66,12 @@
       name="twitter:image:alt"
       content="PuggieType: the pug mascot typing on a keyboard, with the tagline typing tests and multiplayer races"
     />
+    <!--email_off-->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "dateModified": "2026-11-23",
+        "dateModified": "2026-11-30",
         "image": "https://puggietype.com/images/og/puggietype-share.png",
         "url": "https://puggietype.com/faq",
         "name": "PuggieType FAQ: typing test, results and races",
@@ -81,14 +82,6 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Yes. The typing test and multiplayer races are free to use, with no account needed and no paid tier."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need an account?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. You can play without an account: solo tests work as soon as the page loads, and multiplayer gives you a random nickname for the session. Optional accounts (ages 13+) can sync your settings and personal bests. There are no public profiles."
             }
           },
           {
@@ -181,10 +174,74 @@
           },
           {
             "@type": "Question",
+            "name": "Do I need an account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. You can play without an account: solo tests work as soon as the page loads, and multiplayer gives you a random nickname for the session. Optional accounts (ages 13+) can sync your settings and personal bests. There are no public profiles."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I create an account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click the person icon in the header to open the sign-in page, then choose create account. You can sign up with an email address and a password of at least 8 characters, or with sign up with google. Accounts are for people aged 13 and over, so we ask for your birth year once, only to check your age. It isn't sent to our servers or stored; only a yes/no result is used. The sign-in, create-account and age-check steps include a Cloudflare Turnstile security check. If it doesn't load, refresh the page, or check whether a blocker or browser extension is stopping it. The privacy policy explains what an account stores."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I verify my email?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Right after you sign up, we send you an email with a link. Open the link, then come back to PuggieType and press I've verified it. The page then shows Email verified. If it still says \"Your email isn't verified yet\", reload the page, or sign out and sign in again. If the email hasn't arrived, check your spam folder, or press resend email to get another one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I forgot my password?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On the sign-in tab, press forgot password?, enter your email address and press send reset link. The link in the email works once and expires soon, so use it right away, and check your spam folder if it doesn't arrive. The reply looks the same whether or not that email address has an account."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does an account save?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "While you're signed in, your account saves your settings and restores them when you sign in on another device. Some settings, such as a custom background link, stay on your device. It also saves your personal bests, which are shown only to you, are not verified, and are not used for leaderboards. There are no public profiles. Your other tests and results stay in your browser. The privacy policy has the full list."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I download or delete my data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sign in and open the sign-in page. Download my data gives you a JSON file with the data we hold for your account. Choosing delete account is permanent: it deletes your account, saved settings, personal bests and sign-in. It doesn't affect scores you already submitted to the public leaderboards under a random nickname, or data stored on your device. You can also email privacy@puggietype.com with any data request. The privacy policy explains what is kept and for how long."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who do I email: support or privacy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Email support@puggietype.com about sign-in problems, bugs and everything else. Email privacy@puggietype.com for data requests, such as a copy of your data or help deleting your account. Never send your password: we will never ask for it. The contact page explains what to include."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How do I race my friends?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Go to the race page, create a room, and send the invite link or code. When everyone has joined and pressed ready, the host starts the race. Rooms hold up to eight players."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are Open Rooms?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A host can choose to list their room in Open Rooms. Anyone can then see the room's code and join it. The list on the race page shows each room's race settings and how many players are in it, but never anyone's nickname. Rooms that aren't listed can only be joined with their code or invite link."
             }
           },
           {
@@ -213,10 +270,18 @@
           },
           {
             "@type": "Question",
+            "name": "What is quick-chat?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In private rooms, players can send short preset lines and emotes from a fixed, friendly list. There is no free-text chat. You can mute a player's quick-chat, or hide quick-chat completely."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Is there an age limit?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Multiplayer is for players aged 13 and over. The solo typing test has no age requirement."
+              "text": "Multiplayer and accounts are for people aged 13 and over. The solo typing test has no age requirement."
             }
           },
           {
@@ -225,6 +290,54 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "The server recomputes every racer's speed from what they typed and flags results that don't add up. You can also report a player from the race screen. Players flagged or reported repeatedly are matched only with bots in Quick Match."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I report a player?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Press the flag button next to the player in the room, then choose a reason: cheating, afk / not racing, offensive name, or something else. You can't type a message. Pug Bots can't be reported. Reports are deleted automatically after 7 days, and the privacy policy explains what a report contains."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I lose my connection mid-race?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If your connection drops or you reload the page, come back within about 20 seconds and you keep your seat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where are the leaderboards?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click leaderboard in the header to open Ranks. It shows solo scores that players chose to submit with the Submit score button after a completed test, under a random nickname. The daily, weekly and monthly boards reset on UTC time. The Show my score on the leaderboard setting is on by default; turn it off before you press Submit score if you don't want the score added. \"Are my results saved?\" above and the privacy policy explain how long scores are kept."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is ghost race?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ghost race lets you race your own quickest run. Turn on ghost race in the settings (it's off by default). A faint second caret then replays your quickest run with the same test settings, and the hint above the words shows the speed you're racing. Until you have a saved run for those settings, the hint tells you how to create one. The ghost is stored only on your device, and clear ghosts in the same setting deletes it. See the privacy policy for details."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I share my result?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "After you finish a valid solo test, press Share card on the results screen. It opens a result card with a preview and buttons to share, download or copy the image. The image is made on your device and we do not receive it. If you're signed in, you can tick Show my PuggieType handle to add your handle to the card. It's off unless you turn it on, and the choice is remembered in this browser only. If you share a card, the app or site you share it to handles it under its own terms. The button isn't shown for invalid or very short tests, or in races. See the privacy policy for details."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I play background music?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Turn on background music in the settings to play two calm tracks. It's off by default, and it stays silent until you click or press a key."
             }
           },
           {
@@ -256,7 +369,15 @@
             "name": "Do you use tracking or analytics?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "PuggieType loads Google Analytics 4 only if you accept analytics, so we can understand site traffic. We also see aggregate traffic totals from our host, Cloudflare. Solo test data stays in your browser, except a leaderboard score you choose to submit, the average speed plus a random Quick Match ID sent when you join Quick Match, and, if you use an optional account (ages 13+), your settings and personal bests. The privacy policy explains what is collected and for how long."
+              "text": "PuggieType loads Google Analytics 4 only if you accept analytics, so we can understand site traffic. We also see aggregate traffic totals from our host, Cloudflare. Solo test data stays in your browser, except a leaderboard score you choose to submit, the average speed plus a random Quick Match ID sent when you join Quick Match, and, if you use an optional account (ages 13+), your settings and personal bests. The privacy policy explains what is collected and for how long. You can change your choice at any time with Privacy and cookie settings in the footer. When you finish a solo test, our server also adds one to a running total for that mode and length, with no cookie, ID, nickname, score or text. This count doesn't run if you reject analytics."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I accept or reject analytics cookies?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A bar at the bottom of the page asks before Google Analytics loads. Press accept analytics to turn it on, or reject analytics to keep it off, and more options shows the details. Nothing from Google Analytics loads until you accept. You can change your mind at any time with Privacy and cookie settings in the footer. If you turn analytics off, PuggieType deletes its Google Analytics cookies. The privacy policy lists the cookies and how long they last."
             }
           },
           {
@@ -274,10 +395,19 @@
               "@type": "Answer",
               "text": "Open an issue on GitHub, or email us as described on the contact page. Tell us your browser, device and the steps that cause the problem."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I learn more?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The guides go into more depth, for example the 1-minute typing test, quote practice, custom text practice, punctuation and numbers, typing code and WPM and accuracy guides. You can also open them from guides in the header."
+            }
           }
         ]
       }
     </script>
+    <!--/email_off-->
   </head>
 
   <body>
@@ -287,18 +417,16 @@
       <!-- prettier-ignore -->
       <main>
         <h1>Frequently asked questions</h1>
-        <p class="last-updated">Last updated <time datetime="2026-11-23">November 23, 2026</time></p>
+        <p class="last-updated">Last updated <time datetime="2026-11-30">November 30, 2026</time></p>
         <p class="lede">
-          Quick answers about the typing test, your results, multiplayer races and
-          the site itself. If your question isn't here, see the
+          Quick answers about the typing test, your results, accounts, multiplayer
+          races and the site itself. If your question isn't here, see the
           <a href="/contact">contact page</a>.
         </p>
 
         <h2>The typing test</h2>
         <h3>Is PuggieType free?</h3>
         <p>Yes. The typing test and multiplayer races are free to use, with no account needed and no paid tier.</p>
-        <h3>Do I need an account?</h3>
-        <p>No. You can play without an account: solo tests work as soon as the page loads, and multiplayer gives you a random nickname for the session. Optional accounts (ages 13+) can sync your settings and personal bests. There are no public profiles.</p>
         <h3>When does the timer start?</h3>
         <p>With your first keypress. You can read the first words before you begin without it costing you anything.</p>
         <h3>How do I restart a test?</h3>
@@ -311,7 +439,6 @@
         <p>The result screen marks a test invalid in cases such as these: it was too short (a timed test under 15 seconds or a word test under 10 words), you stopped typing for the last five seconds, accuracy was below 75%, the speed was implausibly high, or it was a repeat of the same test. You still see the numbers, but the result isn't used for the speed estimate that places you in Quick Match.</p>
         <h3>Are my results saved?</h3>
         <p>Your settings stay in your browser, unless you use an optional account (ages 13+): then your settings and personal bests are also saved to your account, and only you can see them. Ranks shows solo test scores that players chose to submit: after a completed solo test, the score is sent only when you press Submit score. A score the server adds shows your random nickname, wpm, accuracy and raw speed, with that test's settings. Solo scores are lightly checked by our server for impossible speeds, and we may remove any score that looks cheated. The current website no longer submits multiplayer race results to Ranks. Daily, weekly and monthly boards reset on UTC time and clear when the period ends. Scores from an ended period stop showing right away, and the stored rows are deleted automatically, usually within an hour. All-time scores, including earlier multiplayer scores, are kept for up to 12 months. PuggieType also keeps the speeds of your last 10 valid 30-second English tests in your browser, to estimate your pace for Quick Match.</p>
-
         <h2>Speed and accuracy</h2>
         <h3>What is the difference between WPM and raw?</h3>
         <p>WPM counts only words you typed completely correctly. Raw counts everything you typed, mistakes included. Both use five characters as one word. The <a href="/guide/wpm-accuracy">WPM and accuracy guide</a> has the formulas and worked examples.</p>
@@ -323,21 +450,51 @@
         <p>There's no single number that counts as good. The most useful comparison is with yourself: take the average of a few tests with the same settings as your baseline, and aim to beat it at the same accuracy or better. Accuracy matters as much as speed: aim for 96% or more.</p>
         <h3>How can I get faster?</h3>
         <p>Practice a little every day, type with all ten fingers from the home row, and prioritize accuracy. Our <a href="/guide/typing-tips">typing tips</a> include a 15-minute practice plan, and the <a href="/guide/touch-typing-beginners">touch typing guide</a> covers the technique.</p>
-
+        <h2>Accounts</h2>
+        <h3>Do I need an account?</h3>
+        <p>No. You can play without an account: solo tests work as soon as the page loads, and multiplayer gives you a random nickname for the session. Optional accounts (ages 13+) can sync your settings and personal bests. There are no public profiles.</p>
+        <h3>How do I create an account?</h3>
+        <p>Click the person icon in the header to open the <a href="/login">sign-in page</a>, then choose <strong>create account</strong>. You can sign up with an email address and a password of at least 8 characters, or with <strong>sign up with google</strong>. Accounts are for people aged 13 and over, so we ask for your birth year once, only to check your age. It isn't sent to our servers or stored; only a yes/no result is used. The sign-in, create-account and age-check steps include a Cloudflare Turnstile security check. If it doesn't load, refresh the page, or check whether a blocker or browser extension is stopping it. The <a href="/privacy">privacy policy</a> explains what an account stores.</p>
+        <h3>How do I verify my email?</h3>
+        <p>Right after you sign up, we send you an email with a link. Open the link, then come back to PuggieType and press <strong>I've verified it</strong>. The page then shows <strong>Email verified</strong>. If it still says "Your email isn't verified yet", reload the page, or sign out and sign in again. If the email hasn't arrived, check your spam folder, or press <strong>resend email</strong> to get another one.</p>
+        <h3>What if I forgot my password?</h3>
+        <p>On the sign-in tab, press <strong>forgot password?</strong>, enter your email address and press <strong>send reset link</strong>. The link in the email works once and expires soon, so use it right away, and check your spam folder if it doesn't arrive. The reply looks the same whether or not that email address has an account.</p>
+        <h3>What does an account save?</h3>
+        <p>While you're signed in, your account saves your settings and restores them when you sign in on another device. Some settings, such as a custom background link, stay on your device. It also saves your personal bests, which are shown only to you, are not verified, and are not used for leaderboards. There are no public profiles. Your other tests and results stay in your browser. The <a href="/privacy">privacy policy</a> has the full list.</p>
+        <h3>How do I download or delete my data?</h3>
+        <p>Sign in and open the <a href="/login">sign-in page</a>. <strong>Download my data</strong> gives you a JSON file with the data we hold for your account. Choosing <strong>delete account</strong> is permanent: it deletes your account, saved settings, personal bests and sign-in. It doesn't affect scores you already submitted to the public leaderboards under a random nickname, or data stored on your device. You can also email <!--email_off--><a href="mailto:privacy@puggietype.com">privacy@puggietype.com</a><!--/email_off--> with any data request. The <a href="/privacy">privacy policy</a> explains what is kept and for how long.</p>
+        <h3>Who do I email: support or privacy?</h3>
+        <p>Email <!--email_off--><a href="mailto:support@puggietype.com">support@puggietype.com</a><!--/email_off--> about sign-in problems, bugs and everything else. Email <!--email_off--><a href="mailto:privacy@puggietype.com">privacy@puggietype.com</a><!--/email_off--> for data requests, such as a copy of your data or help deleting your account. Never send your password: we will never ask for it. The <a href="/contact">contact page</a> explains what to include.</p>
         <h2>Multiplayer</h2>
         <h3>How do I race my friends?</h3>
         <p>Go to the <a href="/race">race page</a>, create a room, and send the invite link or code. When everyone has joined and pressed ready, the host starts the race. Rooms hold up to eight players.</p>
+        <h3>What are Open Rooms?</h3>
+        <p>A host can choose to list their room in Open Rooms. Anyone can then see the room's code and join it. The list on the <a href="/race">race page</a> shows each room's race settings and how many players are in it, but never anyone's nickname. Rooms that aren't listed can only be joined with their code or invite link.</p>
         <h3>What is Quick Match?</h3>
         <p>Quick Match puts you in a 30-second English race with players near your speed. If nobody suitable is around within about 15 seconds, Pug Bots fill the race. See the <a href="/guide/multiplayer">multiplayer guide</a> for how matching works.</p>
         <h3>Who are the Pug Bots?</h3>
         <p>Computer-controlled racers generated by our server. They are always named "Pug Bot · ~NN wpm" and carry a visible "Bot" label, so you always know when you are racing one.</p>
         <h3>Can I choose my own nickname?</h3>
         <p>No. The server gives you a random pug-themed name, which you can reroll. This keeps names friendly without needing moderation or typed chat (private rooms only have fixed, friendly preset messages).</p>
+        <h3>What is quick-chat?</h3>
+        <p>In private rooms, players can send short preset lines and emotes from a fixed, friendly list. There is no free-text chat. You can mute a player's quick-chat, or hide quick-chat completely.</p>
         <h3>Is there an age limit?</h3>
-        <p>Multiplayer is for players aged 13 and over. The solo typing test has no age requirement.</p>
+        <p>Multiplayer and accounts are for people aged 13 and over. The solo typing test has no age requirement.</p>
         <h3>What happens if someone cheats?</h3>
         <p>The server recomputes every racer's speed from what they typed and flags results that don't add up. You can also report a player from the race screen. Players flagged or reported repeatedly are matched only with bots in Quick Match.</p>
-
+        <h3>How do I report a player?</h3>
+        <p>Press the flag button next to the player in the room, then choose a reason: cheating, afk / not racing, offensive name, or something else. You can't type a message. Pug Bots can't be reported. Reports are deleted automatically after 7 days, and the <a href="/privacy">privacy policy</a> explains what a report contains.</p>
+        <h3>What if I lose my connection mid-race?</h3>
+        <p>If your connection drops or you reload the page, come back within about 20 seconds and you keep your seat.</p>
+        <h2>Solo extras</h2>
+        <h3>Where are the leaderboards?</h3>
+        <p>Click <strong>leaderboard</strong> in the header to open Ranks. It shows solo scores that players chose to submit with the <strong>Submit score</strong> button after a completed test, under a random nickname. The daily, weekly and monthly boards reset on UTC time. The <strong>Show my score on the leaderboard</strong> setting is on by default; turn it off before you press Submit score if you don't want the score added. "Are my results saved?" above and the <a href="/privacy">privacy policy</a> explain how long scores are kept.</p>
+        <h3>What is ghost race?</h3>
+        <p>Ghost race lets you race your own quickest run. Turn on <strong>ghost race</strong> in the settings (it's off by default). A faint second caret then replays your quickest run with the same test settings, and the hint above the words shows the speed you're racing. Until you have a saved run for those settings, the hint tells you how to create one. The ghost is stored only on your device, and <strong>clear ghosts</strong> in the same setting deletes it. See the <a href="/privacy">privacy policy</a> for details.</p>
+        <h3>How do I share my result?</h3>
+        <p>After you finish a valid solo test, press <strong>Share card</strong> on the results screen. It opens a result card with a preview and buttons to share, download or copy the image. The image is made on your device and we do not receive it. If you're signed in, you can tick <strong>Show my PuggieType handle</strong> to add your handle to the card. It's off unless you turn it on, and the choice is remembered in this browser only. If you share a card, the app or site you share it to handles it under its own terms. The button isn't shown for invalid or very short tests, or in races. See the <a href="/privacy">privacy policy</a> for details.</p>
+        <h3>Can I play background music?</h3>
+        <p>Yes. Turn on <strong>background music</strong> in the settings to play two calm tracks. It's off by default, and it stays silent until you click or press a key.</p>
         <h2>Settings and the site</h2>
         <h3>Can I turn off the pug?</h3>
         <p>Yes. Open the settings and switch off <strong>pug</strong> under appearance.</p>
@@ -346,11 +503,15 @@
         <h3>Does PuggieType work on phones and tablets?</h3>
         <p>It works in mobile browsers with a touch keyboard or an attached keyboard, but the test is designed for physical keyboards, and results on touch screens aren't comparable with keyboard results.</p>
         <h3>Do you use tracking or analytics?</h3>
-        <p>PuggieType loads Google Analytics 4 only if you accept analytics, so we can understand site traffic. We also see aggregate traffic totals from our host, Cloudflare. Solo test data stays in your browser, except a leaderboard score you choose to submit, the average speed plus a random Quick Match ID sent when you join Quick Match, and, if you use an optional account (ages 13+), your settings and personal bests. The <a href="/privacy">privacy policy</a> explains what is collected and for how long.</p>
+        <p>PuggieType loads Google Analytics 4 only if you accept analytics, so we can understand site traffic. We also see aggregate traffic totals from our host, Cloudflare. Solo test data stays in your browser, except a leaderboard score you choose to submit, the average speed plus a random Quick Match ID sent when you join Quick Match, and, if you use an optional account (ages 13+), your settings and personal bests. The <a href="/privacy">privacy policy</a> explains what is collected and for how long. You can change your choice at any time with <strong>Privacy and cookie settings</strong> in the footer. When you finish a solo test, our server also adds one to a running total for that mode and length, with no cookie, ID, nickname, score or text. This count doesn't run if you reject analytics.</p>
+        <h3>How do I accept or reject analytics cookies?</h3>
+        <p>A bar at the bottom of the page asks before Google Analytics loads. Press <strong>accept analytics</strong> to turn it on, or <strong>reject analytics</strong> to keep it off, and <strong>more options</strong> shows the details. Nothing from Google Analytics loads until you accept. You can change your mind at any time with <strong>Privacy and cookie settings</strong> in the footer. If you turn analytics off, PuggieType deletes its Google Analytics cookies. The <a href="/privacy">privacy policy</a> lists the cookies and how long they last.</p>
         <h3>Is PuggieType open source?</h3>
         <p>Yes, under the GPL-3.0 license. The website's full source code is on <a href="https://github.com/puggietype/puggietype" rel="noopener">GitHub</a>; the multiplayer server isn't public. Read more on the <a href="/guide/about">about page</a>.</p>
         <h3>How do I report a bug?</h3>
         <p>Open an issue on GitHub, or email us as described on the <a href="/contact">contact page</a>. Tell us your browser, device and the steps that cause the problem.</p>
+        <h3>Where can I learn more?</h3>
+        <p>The <a href="/guide/">guides</a> go into more depth, for example the <a href="/guide/1-minute-typing-test">1-minute typing test</a>, <a href="/guide/quote-typing-practice">quote practice</a>, <a href="/guide/custom-text-typing-practice">custom text practice</a>, <a href="/guide/punctuation-numbers">punctuation and numbers</a>, <a href="/guide/typing-code">typing code</a> and <a href="/guide/wpm-accuracy">WPM and accuracy</a> guides. You can also open them from <strong>guides</strong> in the header.</p>
       </main>
       <load src="html/static-page/footer.html" />
     </div>
