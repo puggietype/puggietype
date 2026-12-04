@@ -1,0 +1,265 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+import { skipNgrokWarning } from "./tunnel";
+
+// Personal stats page (personalStats flag). Needs the dev server: seeding
+// goes through the dev-only window.__mt.stats helper.
+
+const KEY = "puggie-stats";
+const ON = "?flags=personalStats";
+const SHOTS = process.env["STATS_SHOTS_DIR"];
+
+async function waitForMt(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => (window as unknown as { __mt?: unknown }).__mt !== undefined,
+    undefined,
+    { timeout: 60_000 },
+  );
+}
+
+/** seeds ~120 tests, then opens /stats with the flag on */
+async function openSeeded(page: Page): Promise<void> {
+  await page.goto(`/${ON}`);
+  await waitForMt(page);
+  await page.evaluate(() =>
+    (
+      window as unknown as { __mt: { stats: { seed: () => void } } }
+    ).__mt.stats.seed(),
+  );
+  await page.goto(`/stats${ON}`);
+  await expect(page.getByTestId("stats-page")).toBeVisible({ timeout: 60_000 });
+}
+
+const heading = (page: Page): Locator =>
+  page.getByTestId("stats-page").locator("h1");
+
+async function seriousAxe(page: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page })
+    .include('[data-testid="stats-page"]')
+    .analyze();
+  return results.violations
+    .filter((v) => v.impact === "critical" || v.impact === "serious")
+    .map(
+      (v) =>
+        `${v.id} (${v.nodes.length}): ${v.nodes
+          .slice(0, 5)
+          .map((n) => n.target.join(" "))
+          .join(", ")}`,
+    );
+}
+
+async function activeWord(page: Page): Promise<string> {
+  return page.$$eval("#words .word.active letter", (ls) =>
+    ls.map((l) => l.textContent ?? "").join(""),
+  );
+}
+
+/** types the words 10 test (config seeded by `wordsTen`) to the end */
+async function finishWords10(page: Page): Promise<void> {
+  await expect(page.locator("#words .word")).toHaveCount(10, {
+    timeout: 60_000,
+  });
+  for (let i = 0; i < 10; i++) {
+    const w = await activeWord(page);
+    await page.keyboard.type(i === 9 ? w : `${w} `, { delay: 20 });
+  }
+  await expect(page.locator("#result")).toBeVisible({ timeout: 15_000 });
+}
+
+async function wordsTen(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "config",
+      JSON.stringify({ mode: "words", words: 10 }),
+    );
+  });
+}
+
+test.beforeEach(async ({ context }) => {
+  await skipNgrokWarning(context);
+  // consent answered (all optional off) so the banner doesn't cover the page
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      "acceptedCookies",
+      JSON.stringify({
+        security: true,
+        analytics: false,
+        doNotSellOrShare: false,
+      }),
+    );
+  });
+});
+
+test("seeded: every section, table toggle, reset to the empty state", async ({
+  page,
+}) => {
+  await openSeeded(page);
+  await expect(heading(page)).toHaveText("your stats");
+  await expect(page.getByTestId("stats-tile")).toHaveCount(6);
+  for (const id of [
+    "stats-speed-chart",
+    "stats-accuracy-chart",
+    "stats-bests",
+    "stats-streak",
+    "stats-weak-keys",
+    "stats-recent",
+  ]) {
+    await expect(page.getByTestId(id), id).toBeVisible();
+  }
+  await expect(page.getByTestId("stats-recent-row")).toHaveCount(10);
+  await expect(page.getByTestId("stats-strip").locator("li")).toHaveCount(30);
+  await expect(page.getByTestId("stats-speed-chart")).toHaveAttribute(
+    "role",
+    "img",
+  );
+
+  await page.getByTestId("stats-speed-toggle").click();
+  const table = page.getByTestId("stats-speed-table");
+  await expect(table).toBeVisible();
+  await expect(table.locator("caption")).toBeVisible();
+  await expect(table.locator("tbody tr").first()).toBeVisible();
+  await page.getByTestId("stats-speed-toggle").click();
+  await expect(page.getByTestId("stats-speed-chart")).toBeVisible();
+
+  if (SHOTS !== undefined) {
+    await page.waitForTimeout(500);
+    await page.screenshot({
+      path: `${SHOTS}/stats-desktop-1440x900.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.getByTestId("stats-reset").click();
+  await expect(
+    page.getByText(/^Delete your stats saved on this device\?/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "reset", exact: true }).click();
+  await expect(page.getByTestId("stats-empty")).toBeVisible();
+  await expect(page.getByText("your stats were reset")).toBeVisible();
+  await expect(heading(page)).toBeFocused();
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+});
+
+test("a real words 10 test shows up in recent tests", async ({ page }) => {
+  await wordsTen(page);
+  await page.goto(`/${ON}`);
+  await waitForMt(page);
+  await expect(page.locator("#words .word").first()).toBeVisible({
+    timeout: 60_000,
+  });
+  await finishWords10(page);
+  const link = page.getByTestId("result-view-stats");
+  await expect(link).toHaveText("view stats");
+  await link.click();
+  await expect(page).toHaveURL(/\/stats$/);
+  const rows = page.getByTestId("stats-recent-row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("words 10");
+});
+
+test("flag off: /stats is a 404, no nav item, nothing stored", async ({
+  page,
+}) => {
+  await wordsTen(page);
+  await page.goto("/");
+  await expect(page.locator("#words .word").first()).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.locator('nav [data-nav-item="test"]')).toBeVisible();
+  await expect(page.locator('[data-nav-item="stats"]')).toHaveCount(0);
+  await finishWords10(page);
+  await expect(page.getByTestId("result-view-stats")).toHaveCount(0);
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+
+  await page.goto("/stats");
+  await expect(page.getByTestId("stats-page")).toHaveCount(0);
+  await expect(page.locator("body")).toContainText(/404/);
+});
+
+test("flag on: nav item after solo fits at 320px and 390px", async ({
+  page,
+}) => {
+  await page.goto(`/${ON}`);
+  const stats = page.locator('nav [data-nav-item="stats"]');
+  await expect(stats).toBeVisible({ timeout: 60_000 });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForTimeout(100);
+    const bad = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      return [...document.querySelectorAll<HTMLElement>("nav [data-nav-item]")]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => ({
+          item: el.dataset["navItem"],
+          r: el.getBoundingClientRect(),
+        }))
+        .filter(({ r }) => r.right > vw + 0.5 || r.left < -0.5)
+        .map(({ item }) => item);
+    });
+    expect(bad, `${width}px`).toEqual([]);
+  }
+});
+
+test("axe: no serious or critical issues, desktop and mobile", async ({
+  page,
+}) => {
+  await openSeeded(page);
+  await page.waitForTimeout(500);
+  expect(await seriousAxe(page)).toEqual([]);
+  await page.getByTestId("stats-speed-toggle").click();
+  expect(await seriousAxe(page)).toEqual([]);
+  await page.getByTestId("stats-speed-toggle").click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  expect(await seriousAxe(page)).toEqual([]);
+  // single column: no sideways page scroll
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  // tap targets on the page are at least 44px tall
+  const small = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="stats-page"] button, [data-testid="stats-page"] a',
+      ),
+    ]
+      .filter((el) => el.offsetParent !== null)
+      .filter((el) => el.getBoundingClientRect().height < 44)
+      .map((el) => el.textContent?.trim() ?? el.outerHTML.slice(0, 60)),
+  );
+  expect(small).toEqual([]);
+
+  if (SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${SHOTS}/stats-mobile-390x844.png`,
+      fullPage: true,
+    });
+  }
+});
+
+test("kids guide, then a test in the same tab: nothing recorded", async ({
+  page,
+}) => {
+  await wordsTen(page);
+  await page.goto(`/${ON}`);
+  await waitForMt(page);
+  await page.goto("/guide/teaching-kids-to-type");
+  await expect(page.locator("h1")).toBeVisible();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("puggie-kids-flow")),
+  ).toBe("1");
+
+  await page.goto("/");
+  await waitForMt(page);
+  await expect(page.locator("#words .word").first()).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.locator('[data-nav-item="stats"]')).toHaveCount(0);
+  await finishWords10(page);
+  await expect(page.getByTestId("result-view-stats")).toHaveCount(0);
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+});
