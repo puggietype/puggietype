@@ -3,6 +3,15 @@
 export const statsCopy = {
   title: "your stats",
   note: "saved on your device. only tests you finish here are counted.",
+  optIn: {
+    label: "keep stats on this device",
+    off: "off",
+    on: "on",
+    offEmpty:
+      "stats are off. turn on keep stats on this device and the tests you finish here are saved on your device.",
+    offNotice:
+      "stats are off. new tests aren't saved. your saved stats stay until you reset them.",
+  },
   empty: "no tests yet. finish a test and your stats show up here.",
   start: "start a test",
   tiles: {
@@ -62,7 +71,7 @@ export const statsCopy = {
   reset: {
     button: "reset my stats",
     title: "reset my stats",
-    text: "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone.",
+    text: "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     confirm: "reset",
     done: "your stats were reset",
   },

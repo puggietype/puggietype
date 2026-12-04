@@ -22,6 +22,11 @@ const sources = [
   ...readdirSync(pageDir).map((f) => join(pageDir, f)),
   join(__dirname, "../../src/ts/accounts/ui/StatsAccountBests.tsx"),
   join(__dirname, "../../src/ts/stats/storage.ts"),
+  join(__dirname, "../../src/ts/stats/opt-in.ts"),
+  join(
+    __dirname,
+    "../../src/ts/components/pages/settings/custom-setting/PersonalStats.tsx",
+  ),
 ];
 
 describe("stats copy", () => {
@@ -45,8 +50,17 @@ describe("stats copy", () => {
 
   it("keeps the spec's exact reset text and empty state", () => {
     expect(statsCopy.reset.text).toBe(
-      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone.",
+      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     );
+    expect(statsCopy.optIn).toEqual({
+      label: "keep stats on this device",
+      off: "off",
+      on: "on",
+      offEmpty:
+        "stats are off. turn on keep stats on this device and the tests you finish here are saved on your device.",
+      offNotice:
+        "stats are off. new tests aren't saved. your saved stats stay until you reset them.",
+    });
     expect(statsCopy.empty).toBe(
       "no tests yet. finish a test and your stats show up here.",
     );

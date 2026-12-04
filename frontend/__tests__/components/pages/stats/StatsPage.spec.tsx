@@ -21,8 +21,18 @@ vi.mock("../../../../src/ts/components/common/ChartJs", () => ({
   ChartJs: () => <canvas data-testid="chart-canvas" />,
 }));
 
+// flag on, not kids, so the keep stats switch works
+vi.mock("../../../../src/ts/stats/enabled", () => ({
+  statsEnabled: () => true,
+}));
+
 import { StatsPage } from "../../../../src/ts/components/pages/stats/StatsPage";
 import { statsCopy } from "../../../../src/ts/stats/copy";
+import {
+  isStatsOptIn,
+  setStatsOptIn,
+  STATS_OPT_IN_KEY,
+} from "../../../../src/ts/stats/opt-in";
 import {
   addResult,
   emptyStats,
@@ -61,15 +71,19 @@ const byTestId = (c: HTMLElement, id: string): HTMLElement | null =>
 describe("StatsPage", () => {
   beforeEach(() => {
     localStorage.removeItem(STATS_STORAGE_KEY);
+    setStatsOptIn(true);
     modal.last = undefined;
   });
   afterEach(() => {
     cleanup();
     localStorage.removeItem(STATS_STORAGE_KEY);
+    localStorage.removeItem(STATS_OPT_IN_KEY);
   });
 
-  it("no data: empty state with a start button, no sections", () => {
+  it("on + no data: empty state with a start button, no sections", () => {
     const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-off-empty")).toBeNull();
+    expect(byTestId(container, "stats-off-notice")).toBeNull();
     expect(container.querySelector("h1")).toHaveTextContent("your stats");
     expect(byTestId(container, "stats-empty")).toHaveTextContent(
       statsCopy.empty,
@@ -129,7 +143,7 @@ describe("StatsPage", () => {
     fireEvent.click(byTestId(container, "stats-reset") as HTMLElement);
     const options = modal.last;
     expect(options?.text).toBe(
-      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone.",
+      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     );
 
     const result = await options?.execFn({});
@@ -142,5 +156,60 @@ describe("StatsPage", () => {
 
     expect(byTestId(container, "stats-empty")).not.toBeNull();
     expect(document.activeElement).toBe(container.querySelector("h1"));
+    // the keep stats choice stays
+    expect(localStorage.getItem(STATS_OPT_IN_KEY)).toBe("true");
+    expect(isStatsOptIn()).toBe(true);
+  });
+
+  it("switch: labelled group with an off/on pair (aria-pressed)", () => {
+    const { container, getByRole } = render(() => <StatsPage />);
+    const group = getByRole("group", { name: "keep stats on this device" });
+    const on = byTestId(container, "stats-opt-in-on") as HTMLElement;
+    const off = byTestId(container, "stats-opt-in-off") as HTMLElement;
+    expect(group).toContainElement(on);
+    expect(on).toHaveAttribute("aria-pressed", "true");
+    expect(off).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(off);
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(on).toHaveAttribute("aria-pressed", "false");
+    expect(localStorage.getItem(STATS_OPT_IN_KEY)).toBe("false");
+    expect(byTestId(container, "stats-off-empty")).not.toBeNull();
+
+    fireEvent.click(on);
+    expect(localStorage.getItem(STATS_OPT_IN_KEY)).toBe("true");
+    expect(byTestId(container, "stats-empty")).not.toBeNull();
+  });
+
+  it("off + no data: explains the switch, no charts or start state", () => {
+    setStatsOptIn(false);
+    const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-off-empty")).toHaveTextContent(
+      statsCopy.optIn.offEmpty,
+    );
+    expect(byTestId(container, "stats-opt-in")).not.toBeNull();
+    for (const id of [
+      "stats-empty",
+      "stats-off-notice",
+      "stats-speed",
+      "stats-tile",
+      "stats-reset",
+    ]) {
+      expect(byTestId(container, id), id).toBeNull();
+    }
+  });
+
+  it("off + saved data: shows the stats with a notice", () => {
+    setStatsOptIn(false);
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(5)));
+    const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-off-notice")).toHaveTextContent(
+      statsCopy.optIn.offNotice,
+    );
+    expect(byTestId(container, "stats-off-empty")).toBeNull();
+    expect(byTestId(container, "stats-speed")).not.toBeNull();
+    expect(byTestId(container, "stats-reset")).not.toBeNull();
+    fireEvent.click(byTestId(container, "stats-opt-in-on") as HTMLElement);
+    expect(byTestId(container, "stats-off-notice")).toBeNull();
   });
 });

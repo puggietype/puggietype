@@ -1,6 +1,7 @@
 import { createSignal, JSXElement, lazy, Show } from "solid-js";
 
 import { statsCopy } from "../../../stats/copy";
+import { isStatsOptIn } from "../../../stats/opt-in";
 import { loadStats } from "../../../stats/storage";
 import { emptyStats, StatsStore } from "../../../stats/store";
 import { Button } from "../../common/Button";
@@ -8,6 +9,7 @@ import { showResetStatsModal } from "./reset-stats-modal";
 import { StartTestButton } from "./StartTestButton";
 import { StatsBests } from "./StatsBests";
 import { StatsChart } from "./StatsChart";
+import { StatsOptIn } from "./StatsOptIn";
 import { StatsRecent } from "./StatsRecent";
 import { StatsStreak } from "./StatsStreak";
 import { StatsTiles } from "./StatsTiles";
@@ -47,16 +49,38 @@ export function StatsPage(): JSXElement {
         </h1>
         <p class="text-sub">{statsCopy.note}</p>
       </header>
+      <StatsOptIn />
+      <Show when={!isStatsOptIn() && hasTests()}>
+        <p
+          class="rounded-lg bg-sub-alt p-4"
+          role="status"
+          data-testid="stats-off-notice"
+        >
+          {statsCopy.optIn.offNotice}
+        </p>
+      </Show>
       <Show
         when={hasTests()}
         fallback={
-          <section
-            class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-6"
-            data-testid="stats-empty"
+          <Show
+            when={isStatsOptIn()}
+            fallback={
+              <section
+                class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-6"
+                data-testid="stats-off-empty"
+              >
+                <p>{statsCopy.optIn.offEmpty}</p>
+              </section>
+            }
           >
-            <p>{statsCopy.empty}</p>
-            <StartTestButton text={statsCopy.start} />
-          </section>
+            <section
+              class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-6"
+              data-testid="stats-empty"
+            >
+              <p>{statsCopy.empty}</p>
+              <StartTestButton text={statsCopy.start} />
+            </section>
+          </Show>
         }
       >
         <StatsTiles store={store()} now={now} />
