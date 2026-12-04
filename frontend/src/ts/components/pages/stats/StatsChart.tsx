@@ -90,7 +90,7 @@ export function StatsChart(props: {
           fa={{ icon: asTable() ? "fa-chart-line" : "fa-table" }}
           ariaPressed={asTable()}
           onClick={() => setAsTable((v) => !v)}
-          dataset={{ testid: `stats-${props.kind}-toggle` }}
+          dataset={{ "data-testid": `stats-${props.kind}-toggle` }}
         />
       </div>
       <Show when={summary()}>{(text) => <p class="text-sub">{text()}</p>}</Show>

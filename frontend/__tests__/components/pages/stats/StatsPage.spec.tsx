@@ -1,0 +1,149 @@
+import { cleanup, fireEvent, render } from "@solidjs/testing-library";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { showSimpleModal } from "../../../../src/ts/states/simple-modal";
+
+type SimpleModalOptions = Parameters<typeof showSimpleModal>[0];
+
+const modal = vi.hoisted(() => ({
+  last: undefined as SimpleModalOptions | undefined,
+}));
+vi.mock("../../../../src/ts/states/simple-modal", () => ({
+  showSimpleModal: (options: SimpleModalOptions) => (modal.last = options),
+}));
+// the start button pulls in the test state, which loads the keyboard layout
+vi.mock("../../../../src/ts/utils/json-data", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getLayout: vi.fn(async () => ({ keys: {} })),
+}));
+// canvas charts don't run in jsdom; the wrapper and table are what we test
+vi.mock("../../../../src/ts/components/common/ChartJs", () => ({
+  ChartJs: () => <canvas data-testid="chart-canvas" />,
+}));
+
+import { StatsPage } from "../../../../src/ts/components/pages/stats/StatsPage";
+import { statsCopy } from "../../../../src/ts/stats/copy";
+import {
+  addResult,
+  emptyStats,
+  STATS_STORAGE_KEY,
+  StatsResult,
+  StatsStore,
+} from "../../../../src/ts/stats/store";
+
+const DAY = 86_400_000;
+
+function seeded(count: number): StatsStore {
+  let store = emptyStats();
+  const start = Date.now() - count * DAY;
+  for (let i = 0; i < count; i++) {
+    const result: StatsResult = {
+      t: start + i * DAY,
+      mode: i % 2 === 0 ? "time" : "words",
+      mode2: i % 2 === 0 ? "30" : "25",
+      lang: "english",
+      punc: false,
+      num: false,
+      wpm: 50 + i,
+      raw: 55 + i,
+      acc: 95,
+      con: 80,
+      dur: 30,
+    };
+    store = addResult(store, result, { e: [40, 4], t: [40, 1] });
+  }
+  return store;
+}
+
+const byTestId = (c: HTMLElement, id: string): HTMLElement | null =>
+  c.querySelector(`[data-testid="${id}"]`);
+
+describe("StatsPage", () => {
+  beforeEach(() => {
+    localStorage.removeItem(STATS_STORAGE_KEY);
+    modal.last = undefined;
+  });
+  afterEach(() => {
+    cleanup();
+    localStorage.removeItem(STATS_STORAGE_KEY);
+  });
+
+  it("no data: empty state with a start button, no sections", () => {
+    const { container } = render(() => <StatsPage />);
+    expect(container.querySelector("h1")).toHaveTextContent("your stats");
+    expect(byTestId(container, "stats-empty")).toHaveTextContent(
+      statsCopy.empty,
+    );
+    expect(byTestId(container, "stats-recent")).toBeNull();
+    expect(byTestId(container, "stats-reset")).toBeNull();
+  });
+
+  it("seeded: every section shows", () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(25)));
+    const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-empty")).toBeNull();
+    expect(
+      container.querySelectorAll('[data-testid="stats-tile"]'),
+    ).toHaveLength(6);
+    for (const id of [
+      "stats-speed",
+      "stats-accuracy",
+      "stats-bests",
+      "stats-streak",
+      "stats-weak-keys",
+      "stats-recent",
+      "stats-reset",
+    ]) {
+      expect(byTestId(container, id), id).not.toBeNull();
+    }
+    expect(
+      container.querySelectorAll('[data-testid="stats-recent-row"]'),
+    ).toHaveLength(10);
+    expect(byTestId(container, "stats-weak-keys")).toHaveTextContent("e");
+  });
+
+  it("charts: labelled image, toggles to a real table and back", () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(25)));
+    const { container } = render(() => <StatsPage />);
+    const chart = byTestId(container, "stats-speed-chart");
+    expect(chart).toHaveAttribute("role", "img");
+    expect(chart?.getAttribute("aria-label")).toMatch(/\d/);
+
+    const toggle = byTestId(container, "stats-speed-toggle") as HTMLElement;
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(byTestId(container, "stats-speed-chart")).toBeNull();
+    const table = byTestId(container, "stats-speed-table");
+    expect(table?.querySelector("caption")).not.toBeNull();
+    expect(table?.querySelectorAll("th[scope=col]").length).toBeGreaterThan(0);
+    expect(table?.querySelectorAll("tbody tr").length).toBeGreaterThan(0);
+
+    fireEvent.click(toggle);
+    expect(byTestId(container, "stats-speed-chart")).not.toBeNull();
+  });
+
+  it("reset: exact copy, clears the key, shows the empty state", async () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(3)));
+    const { container } = render(() => <StatsPage />);
+    fireEvent.click(byTestId(container, "stats-reset") as HTMLElement);
+    const options = modal.last;
+    expect(options?.text).toBe(
+      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone.",
+    );
+
+    vi.useFakeTimers();
+    const result = await options?.execFn({});
+    expect(localStorage.getItem(STATS_STORAGE_KEY)).toBeNull();
+    expect(result?.status).toBe("success");
+    if (result?.status === "success") {
+      expect(result.message).toBe(statsCopy.reset.done);
+      result.afterHide?.();
+    }
+    vi.runAllTimers();
+    vi.useRealTimers();
+
+    expect(byTestId(container, "stats-empty")).not.toBeNull();
+    expect(document.activeElement).toBe(container.querySelector("h1"));
+  });
+});

@@ -95,7 +95,7 @@ export function StatsPage(): JSXElement {
             class="min-h-11"
             danger
             onClick={reset}
-            dataset={{ testid: "stats-reset" }}
+            dataset={{ "data-testid": "stats-reset" }}
           />
         </div>
       </Show>
