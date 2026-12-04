@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addResult,
+  beatsPb,
   capBytes,
   emptyStats,
   localDay,
@@ -61,6 +62,18 @@ describe("stats store", () => {
     expect(s.pbs[pbKey(result())]).toMatchObject({ acc: 97, t: T0 + 2 });
     s = addResult(s, result({ wpm: 90, acc: 90, t: T0 + 3 }));
     expect(s.pbs[pbKey(result())]).toMatchObject({ wpm: 90, t: T0 + 3 });
+  });
+
+  it("pb: a full wpm and accuracy tie never replaces the existing best (M05)", () => {
+    let s = addResult(emptyStats(), result({ wpm: 80, acc: 95, t: T0 }));
+    s = addResult(s, result({ wpm: 80, acc: 95, t: T0 + 1 }));
+    expect(s.pbs[pbKey(result())]).toMatchObject({ wpm: 80, acc: 95, t: T0 });
+    expect(
+      beatsPb(
+        { wpm: 80, raw: 85, acc: 95, con: 80, t: T0 + 1 },
+        s.pbs[pbKey(result())],
+      ),
+    ).toBe(false);
   });
 
   it("pb key separates mode2, language, punctuation and numbers", () => {

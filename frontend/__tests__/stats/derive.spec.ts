@@ -305,6 +305,33 @@ describe("summaries", () => {
     expect(weakKeys({ a: [100, 2], e: [100, 2] })).toEqual([]);
   });
 
+  it("pb cards: on a full wpm + accuracy tie the earlier best stays (M05)", () => {
+    let s = addResult(
+      emptyStats(),
+      result({ mode2: "30", wpm: 80, acc: 96, t: 1000 }),
+    );
+    s = addResult(
+      s,
+      result({ mode2: "30", wpm: 80, acc: 96, punc: true, t: 2000 }),
+    );
+    s = addResult(
+      s,
+      result({ mode2: "30", wpm: 80, acc: 95, num: true, t: 3000 }),
+    );
+    const card = pbCards(s.pbs)[1];
+    expect(card?.best).toMatchObject({
+      wpm: 80,
+      acc: 96,
+      t: 1000,
+      punc: false,
+    });
+    s = addResult(
+      s,
+      result({ mode2: "30", wpm: 80, acc: 97, num: true, t: 4000 }),
+    );
+    expect(pbCards(s.pbs)[1]?.best).toMatchObject({ acc: 97, num: true });
+  });
+
   it("pb cards: best variant per slot, empty when missing", () => {
     let s = addResult(emptyStats(), result({ mode2: "30", wpm: 70 }));
     s = addResult(s, result({ mode2: "30", wpm: 90, punc: true }));

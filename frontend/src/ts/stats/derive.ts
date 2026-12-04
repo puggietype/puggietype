@@ -1,6 +1,7 @@
 // Personal stats: pure read-side helpers (tiles, charts, streak, weak keys,
 // bests). No app imports; StatsPage feeds these the stored data.
 import {
+  beatsPb,
   COUNTED_CHARS,
   KeyTotals,
   localDay,
@@ -268,7 +269,14 @@ export function pbCards(pbs: StatsStore["pbs"]): PbCard[] {
       const [mode, mode2, lang, punc, num] = key.split("|");
       if (mode !== slot.mode) continue;
       if (slot.mode2 !== null && mode2 !== slot.mode2) continue;
-      if (best === null || pb.wpm > best.wpm) {
+      // same rule as the stored best (beatsPb); on a full wpm + accuracy
+      // tie the one set first stays, so a later equal run never replaces it
+      const tiesFirst =
+        best !== null &&
+        pb.wpm === best.wpm &&
+        pb.acc === best.acc &&
+        pb.t < best.t;
+      if (best === null || beatsPb(pb, best) || tiesFirst) {
         best = {
           ...pb,
           lang: lang ?? "english",
