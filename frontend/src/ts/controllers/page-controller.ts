@@ -103,6 +103,7 @@ const pages = {
   }),
   profileSearch: page("profileSearch"),
   404: page("404"),
+  stats: page("stats"),
   race: page("race", {
     beforeShow: async (options) => {
       setInviteCode(options.params?.["code"]);

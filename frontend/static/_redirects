@@ -31,6 +31,7 @@
 /profile/ /profile 301
 /race/ /race 301
 /friends/ /friends 301
+/stats/ /stats 301
 /verify / 200
 /leaderboards / 200
 /settings / 200
@@ -42,3 +43,4 @@
 /race / 200
 /r/* / 200
 /friends / 200
+/stats / 200

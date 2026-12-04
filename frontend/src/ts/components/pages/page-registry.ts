@@ -54,6 +54,10 @@ const FriendsPage = lazyPage(
   async () => import("./connections/FriendsPage"),
   "FriendsPage",
 );
+const StatsPage = lazyPage(
+  async () => import("./stats/StatsPage"),
+  "StatsPage",
+);
 const RacePage = lazyPage(
   async () => import("../../multiplayer/components/RacePage"),
   "RacePage",
@@ -91,6 +95,7 @@ export const pageRegistry: PageRegistry = {
   profile: { component: ProfilePage },
   profileSearch: { component: ProfileSearchPage },
   404: { component: NotFoundPage },
+  stats: { component: StatsPage },
   accountSettings: { component: AccountSettingsPage },
   leaderboards: { component: LeaderboardPage },
   friends: { component: FriendsPage },

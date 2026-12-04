@@ -67,6 +67,7 @@ const registry: PageRegistry = {
   leaderboards: { component: stubPage("leaderboards") },
   friends: { component: stubPage("friends") },
   race: { component: stubPage("race") },
+  stats: { component: stubPage("stats") },
 };
 
 function pagesInDom(): string[] {

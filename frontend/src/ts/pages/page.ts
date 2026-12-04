@@ -19,7 +19,9 @@ export type PageName =
   | "accountSettings"
   | "leaderboards"
   | "friends"
-  | "race";
+  | "race"
+  // personal stats (personalStats flag; 404 when off)
+  | "stats";
 
 type Options<T> = {
   params?: Record<string, string>;
