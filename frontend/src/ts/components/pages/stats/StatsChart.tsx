@@ -88,7 +88,6 @@ export function StatsChart(props: {
           class="min-h-11"
           text={asTable() ? statsCopy.showChart : statsCopy.showTable}
           fa={{ icon: asTable() ? "fa-chart-line" : "fa-table" }}
-          ariaPressed={asTable()}
           onClick={() => setAsTable((v) => !v)}
           dataset={{ "data-testid": `stats-${props.kind}-toggle` }}
         />
@@ -138,7 +137,16 @@ export function StatsChart(props: {
                   responsive: true,
                   maintainAspectRatio: false,
                   animation: false,
-                  plugins: { tooltip: { enabled: true } },
+                  plugins: {
+                    tooltip: {
+                      enabled: true,
+                      // same whole numbers as the table and the summary
+                      callbacks: {
+                        label: (item) =>
+                          `${item.dataset.label ?? ""}: ${fmt(item.parsed.y)}`,
+                      },
+                    },
+                  },
                   scales: {
                     x: { ticks: { maxTicksLimit: 8 } },
                     y: {

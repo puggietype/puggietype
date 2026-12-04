@@ -124,9 +124,12 @@ describe("StatsPage", () => {
     expect(chart?.getAttribute("aria-label")).toMatch(/\d/);
 
     const toggle = byTestId(container, "stats-speed-toggle") as HTMLElement;
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    // the label swaps; no aria-pressed on top of it (A11Y-TOGGLE01)
+    expect(toggle).not.toHaveAttribute("aria-pressed");
+    expect(toggle).toHaveTextContent("show as table");
     fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(toggle).not.toHaveAttribute("aria-pressed");
+    expect(toggle).toHaveTextContent("show as chart");
     expect(byTestId(container, "stats-speed-chart")).toBeNull();
     const table = byTestId(container, "stats-speed-table");
     expect(table?.querySelector("caption")).not.toBeNull();
