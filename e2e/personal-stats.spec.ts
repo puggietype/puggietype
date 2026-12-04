@@ -411,3 +411,54 @@ test("kids guide, then a test in the same tab: nothing recorded", async ({
   await expect(page.getByTestId("result-view-stats")).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
 });
+
+/** WCAG contrast of a node's text against the first opaque background up the tree */
+async function contrastOf(locator: Locator): Promise<number> {
+  return locator.evaluate((el) => {
+    const parse = (c: string): number[] =>
+      (c.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = ([r = 0, g = 0, b = 0]: number[]): number => {
+      const ch = (v: number): number => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+    };
+    let bgEl: Element | null = el;
+    let bg = [0, 0, 0, 0];
+    while (bgEl !== null) {
+      bg = parse(getComputedStyle(bgEl).backgroundColor);
+      if (bg.length === 3 || (bg[3] ?? 0) > 0.99) break;
+      bgEl = bgEl.parentElement;
+    }
+    const fg = lum(parse(getComputedStyle(el).color));
+    const back = lum(bg);
+    return (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05);
+  });
+}
+
+for (const theme of ["puggie_dark", "puggie_light"]) {
+  test(`weak keys: contrast and axe in ${theme}`, async ({ page }) => {
+    await page.addInitScript((t) => {
+      localStorage.setItem("config", JSON.stringify({ theme: t }));
+    }, theme);
+    await openSeeded(page);
+    await page.waitForTimeout(500);
+    const key = page.getByTestId("stats-weak-keys").locator("li").first();
+    const kbd = key.locator("kbd");
+    await expect(kbd).toBeVisible();
+    // no global kbd chip behind the key (A11Y-KBD01)
+    expect(
+      await kbd.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(await contrastOf(kbd)).toBeGreaterThanOrEqual(4.5);
+    // "% missed" (A11Y-MISS01)
+    expect(await contrastOf(key.locator("span"))).toBeGreaterThanOrEqual(4.5);
+    expect(await seriousAxe(page)).toEqual([]);
+    if (SHOTS !== undefined) {
+      await page.getByTestId("stats-weak-keys").screenshot({
+        path: `${SHOTS}/weak-keys-${theme}.png`,
+      });
+    }
+  });
+}
