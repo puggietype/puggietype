@@ -27,6 +27,7 @@ import {
 import { showModal } from "../../../states/modals";
 import { getSnapshot } from "../../../states/snapshot";
 import { getFocus } from "../../../states/test";
+import { statsEnabled } from "../../../stats/enabled";
 import { FaSolidIcon } from "../../../types/font-awesome";
 import { cn } from "../../../utils/cn";
 import { isStandalone } from "../../../utils/env";
@@ -166,6 +167,17 @@ export function Nav(): JSXElement {
           if (getActivePage() === "test") restartTestEvent.dispatch();
         }}
       />
+      {/* personalStats flag; hidden in the kids flow */}
+      <Show when={statsEnabled()}>
+        <NavLink
+          href="/stats"
+          icon="fa-chart-line"
+          label="stats"
+          navItem="stats"
+          page="stats"
+          testId="nav-stats"
+        />
+      </Show>
       <Show when={MULTIPLAYER_ENABLED}>
         <NavLink
           href="/race"

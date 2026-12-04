@@ -7,6 +7,10 @@ vi.mock("../../../../src/ts/utils/env", () => ({
   isStandalone: () => standalone.value,
   isDevEnvironment: () => false,
 }));
+const stats = vi.hoisted(() => ({ enabled: false }));
+vi.mock("../../../../src/ts/stats/enabled", () => ({
+  statsEnabled: () => stats.enabled,
+}));
 vi.mock("../../../../src/ts/multiplayer/flags", () => ({
   MULTIPLAYER_ENABLED: true,
 }));
@@ -228,5 +232,21 @@ describe("Nav", () => {
     expect(el.getAttribute("href")).toBe("/leaderboards");
     expect(el.hasAttribute("aria-label")).toBe(false);
     expect(visibleLabels(el).large).toBe("leaderboard");
+  });
+
+  it("stats: only with personalStats on, right after solo", () => {
+    expect(
+      render(() => <Nav />).container.querySelector('[data-nav-item="stats"]'),
+    ).toBe(null);
+    stats.enabled = true;
+    const { container } = render(() => <Nav />);
+    const el = item(container, "stats");
+    expect(el.getAttribute("href")).toBe("/stats");
+    expect(el.hasAttribute("router-link")).toBe(true);
+    expect(el.dataset["testid"]).toBe("nav-stats");
+    expect(visibleLabels(el)).toEqual({ small: "stats", large: "stats" });
+    expect(el.querySelector("i.fa-chart-line")).not.toBeNull();
+    expect(item(container, "test").nextElementSibling).toBe(el);
+    stats.enabled = false;
   });
 });
