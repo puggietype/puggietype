@@ -1,5 +1,6 @@
-// Personal stats: the one localStorage key, read and written only while the
-// personalStats flag is on (record.ts and StatsPage gate on statsEnabled).
+// Personal stats: the stats data key, read and written only while the
+// personalStats flag is on (record.ts and StatsPage gate on statsEnabled; the
+// player's on/off choice is a separate key, see opt-in.ts).
 // Reads go to localStorage every time (no cache), so a test finished in one
 // tab never overwrites results another tab saved.
 import { showErrorNotification } from "../states/notifications";
@@ -38,6 +39,7 @@ export function saveResult(result: StatsResult, keys: KeyTotals): boolean {
   }
 }
 
+/** removes the saved stats only; the keep stats on/off choice stays */
 export function resetStats(): void {
   window.localStorage.removeItem(STATS_STORAGE_KEY);
 }

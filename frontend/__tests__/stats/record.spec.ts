@@ -12,6 +12,7 @@ vi.mock("../../src/ts/states/notifications", () => ({
   showErrorNotification: vi.fn(),
 }));
 
+import { STATS_OPT_IN_KEY } from "../../src/ts/stats/opt-in";
 import { recordStatsResult, toStatsResult } from "../../src/ts/stats/record";
 import { resetStats } from "../../src/ts/stats/storage";
 import { STATS_STORAGE_KEY } from "../../src/ts/stats/store";
@@ -75,6 +76,8 @@ describe("recordStatsResult", () => {
     gate.kids = false;
     resetStats();
     localStorage.clear();
+    // the player turned keep stats on (opt-in.spec covers it off)
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
   });
 
   it("stores the result, day and key totals when enabled", () => {

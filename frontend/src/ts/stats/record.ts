@@ -4,6 +4,7 @@ import type { CompletedEvent } from "@monkeytype/schemas/results";
 import type { EventLog, InputEventNoMs } from "../test/events/types";
 import { keyTotalsFromEvents } from "./derive";
 import { statsEnabled } from "./enabled";
+import { readStatsOptIn } from "./opt-in";
 import { saveResult } from "./storage";
 import { StatsResult, statsMode2 } from "./store";
 
@@ -47,7 +48,8 @@ export function recordStatsResult(
   eventLog: Pick<EventLog, "events" | "context"> | undefined,
 ): void {
   try {
-    if (!statsEnabled()) return;
+    // flag on, not kids, and the player turned keep stats on this device on
+    if (!statsEnabled() || !readStatsOptIn()) return;
     const keys =
       eventLog === undefined
         ? {}
