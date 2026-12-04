@@ -7,6 +7,7 @@ import { skipNgrokWarning } from "./tunnel";
 // goes through the dev-only window.__mt.stats helper.
 
 const KEY = "puggie-stats";
+const OPT_IN = "puggie-stats-enabled";
 const ON = "?flags=personalStats";
 const SHOTS = process.env["STATS_SHOTS_DIR"];
 
@@ -18,7 +19,7 @@ async function waitForMt(page: Page): Promise<void> {
   );
 }
 
-/** seeds ~120 tests, then opens /stats with the flag on */
+/** seeds ~120 tests (and turns keep stats on), then opens /stats with the flag on */
 async function openSeeded(page: Page): Promise<void> {
   await page.goto(`/${ON}`);
   await waitForMt(page);
@@ -65,6 +66,29 @@ async function finishWords10(page: Page): Promise<void> {
     await page.keyboard.type(i === 9 ? w : `${w} `, { delay: 20 });
   }
   await expect(page.locator("#result")).toBeVisible({ timeout: 15_000 });
+}
+
+const stored = async (page: Page, key: string): Promise<string | null> =>
+  page.evaluate((k) => localStorage.getItem(k), key);
+
+const storedResults = async (page: Page): Promise<number> =>
+  page.evaluate(
+    (k) =>
+      (
+        JSON.parse(localStorage.getItem(k) ?? "null") as {
+          results: unknown[];
+        } | null
+      )?.results.length ?? 0,
+    KEY,
+  );
+
+/** opens the test page and finishes a words 10 test */
+async function playWords10(page: Page): Promise<void> {
+  await page.goto("/");
+  await expect(page.locator("#words .word").first()).toBeVisible({
+    timeout: 60_000,
+  });
+  await finishWords10(page);
 }
 
 async function wordsTen(page: Page): Promise<void> {
@@ -139,23 +163,110 @@ test("seeded: every section, table toggle, reset to the empty state", async ({
   await expect(page.getByText("your stats were reset")).toBeVisible();
   await expect(heading(page)).toBeFocused();
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  // reset keeps the keep stats choice
+  expect(await stored(page, OPT_IN)).toBe("true");
+  await expect(
+    page
+      .getByRole("group", { name: "keep stats on this device" })
+      .getByRole("button", { name: "on" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("a real words 10 test shows up in recent tests", async ({ page }) => {
+test("keep stats: off by default, on records, off stops and keeps data", async ({
+  page,
+}) => {
   await wordsTen(page);
   await page.goto(`/${ON}`);
   await waitForMt(page);
   await expect(page.locator("#words .word").first()).toBeVisible({
     timeout: 60_000,
   });
+  // default off: the link still shows, but finishing a test stores nothing
   await finishWords10(page);
+  expect(await stored(page, KEY)).toBeNull();
+  expect(await stored(page, OPT_IN)).toBeNull();
   const link = page.getByTestId("result-view-stats");
   await expect(link).toHaveText("view stats");
   await link.click();
   await expect(page).toHaveURL(/\/stats$/);
+  await expect(page.getByTestId("stats-off-empty")).toHaveText(
+    "stats are off. turn on keep stats on this device and the tests you finish here are saved on your device.",
+  );
+  await expect(page.getByTestId("stats-speed")).toHaveCount(0);
+  const group = page.getByRole("group", { name: "keep stats on this device" });
+  await expect(group.getByRole("button", { name: "off" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(await stored(page, OPT_IN)).toBeNull();
+
+  // switch on via /stats: the next test is recorded and shown
+  await group.getByRole("button", { name: "on" }).click();
+  await expect(group.getByRole("button", { name: "on" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(await stored(page, OPT_IN)).toBe("true");
+  await expect(page.getByTestId("stats-empty")).toBeVisible();
+  await playWords10(page);
+  expect(await storedResults(page)).toBe(1);
+  await page.getByTestId("result-view-stats").click();
   const rows = page.getByTestId("stats-recent-row");
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("words 10");
+
+  // switch off: the old data stays, the next test isn't recorded
+  await page
+    .getByRole("group", { name: "keep stats on this device" })
+    .getByRole("button", { name: "off" })
+    .click();
+  expect(await stored(page, OPT_IN)).toBe("false");
+  await expect(page.getByTestId("stats-off-notice")).toHaveText(
+    "stats are off. new tests aren't saved. your saved stats stay until you reset them.",
+  );
+  await expect(rows).toHaveCount(1);
+  await playWords10(page);
+  expect(await storedResults(page)).toBe(1);
+  await page.getByTestId("result-view-stats").click();
+  await expect(page.getByTestId("stats-recent-row")).toHaveCount(1);
+  await expect(page.getByTestId("stats-off-notice")).toBeVisible();
+});
+
+test("settings: keep stats switch and reset (keeps the choice)", async ({
+  page,
+}) => {
+  await page.goto(`/${ON}`);
+  await waitForMt(page);
+  await page.goto("/settings");
+  await page.getByRole("tab", { name: "Gameplay" }).click();
+  const setting = page.locator('[data-setting-key="personalStats"]');
+  await expect(setting).toBeVisible({ timeout: 60_000 });
+  await expect(setting).toContainText(
+    "Keep your finished solo tests on this device for the Stats page.",
+  );
+  await expect(setting.getByRole("button", { name: "off" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await setting.getByRole("button", { name: "on" }).click();
+  expect(await stored(page, OPT_IN)).toBe("true");
+
+  await page.evaluate(
+    (k) =>
+      localStorage.setItem(
+        k,
+        JSON.stringify({ v: 1, results: [], pbs: {}, days: [], keys: {} }),
+      ),
+    KEY,
+  );
+  await setting.getByRole("button", { name: "reset my stats" }).click();
+  await expect(
+    page.getByText(/Your keep stats on this device choice stays as it is\.$/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "reset", exact: true }).click();
+  await expect(page.getByText("your stats were reset")).toBeVisible();
+  expect(await stored(page, KEY)).toBeNull();
+  expect(await stored(page, OPT_IN)).toBe("true");
 });
 
 test("flag off: /stats is a 404, no nav item, nothing stored", async ({
@@ -171,6 +282,7 @@ test("flag off: /stats is a 404, no nav item, nothing stored", async ({
   await finishWords10(page);
   await expect(page.getByTestId("result-view-stats")).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  expect(await stored(page, OPT_IN)).toBeNull();
 
   await page.goto("/stats");
   await expect(page.getByTestId("stats-page")).toHaveCount(0);
@@ -241,12 +353,39 @@ test("axe: no serious or critical issues, desktop and mobile", async ({
   }
 });
 
+test("axe: keep stats off state, desktop and mobile", async ({ page }) => {
+  await page.goto(`/${ON}`);
+  await waitForMt(page);
+  await page.goto("/stats");
+  await expect(page.getByTestId("stats-off-empty")).toBeVisible({
+    timeout: 60_000,
+  });
+  await page.waitForTimeout(500);
+  expect(await seriousAxe(page)).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  expect(await seriousAxe(page)).toEqual([]);
+  const small = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="stats-page"] button',
+      ),
+    ]
+      .filter((el) => el.getBoundingClientRect().height < 44)
+      .map((el) => el.textContent?.trim()),
+  );
+  expect(small).toEqual([]);
+  expect(await stored(page, OPT_IN)).toBeNull();
+});
+
 test("kids guide, then a test in the same tab: nothing recorded", async ({
   page,
 }) => {
   await wordsTen(page);
   await page.goto(`/${ON}`);
   await waitForMt(page);
+  // even with keep stats on
+  await page.evaluate((k) => localStorage.setItem(k, "true"), OPT_IN);
   await page.goto("/guide/teaching-kids-to-type");
   await expect(page.locator("h1")).toBeVisible();
   expect(
