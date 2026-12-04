@@ -151,6 +151,18 @@ describe("stats store", () => {
     expect(parseStats(JSON.stringify(ok))).toEqual(ok);
   });
 
+  it("key totals outside COUNTED_CHARS make the store read as empty", () => {
+    const ok = addResult(emptyStats(), result());
+    for (const k of ["é", "€", "aa", "A", " "]) {
+      const bad = { ...ok, keys: { a: [3, 1], [k]: [1, 0] } };
+      expect(parseStats(JSON.stringify(bad))).toEqual(emptyStats());
+    }
+    for (const k of ["a", "7", ";", "~"]) {
+      const good = { ...ok, keys: { [k]: [2, 1] } };
+      expect(parseStats(JSON.stringify(good))).toEqual(good);
+    }
+  });
+
   it("mode2: quote length group, never the quote id; custom/zen by name", () => {
     expect(statsMode2("quote", "1234", 0)).toBe("short");
     expect(statsMode2("quote", "1234", 3)).toBe("thicc");

@@ -74,7 +74,13 @@ export const StatsStoreSchema = z
       .refine(maxKeys(MAX_PBS), "too many pbs"),
     days: z.array(z.string().regex(DAY_RE)).max(MAX_DAYS),
     keys: z
-      .record(z.string().length(1), KeyTotalsSchema)
+      .record(
+        z
+          .string()
+          .length(1)
+          .refine((c) => COUNTED_CHARS.has(c), "not a counted key"),
+        KeyTotalsSchema,
+      )
       .refine(maxKeys(MAX_KEYS), "too many keys"),
   })
   .strict();
