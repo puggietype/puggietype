@@ -14,9 +14,11 @@ import {
   readGhostStore,
   saveGhost,
 } from "../test/ghost-race";
+import { STATS_STORAGE_KEY } from "../stats/store";
 import { restart } from "../test/test-logic";
 import { getMode2 } from "../utils/misc";
 import { trackedSignals } from "./signal-tracker";
+import { buildSeedStats } from "./stats-seed";
 
 function findSignal(name: string): (typeof trackedSignals)[number] {
   const matches = trackedSignals.filter((s) => s.name === name);
@@ -65,6 +67,16 @@ const mt = {
         samples: buildSamples(durationMs, (t) => t * cps),
       });
     },
+  },
+  /** personal stats (needs ?flags=personalStats): seed ~120 tests, reload /stats to see them */
+  stats: {
+    seed: (count = 120) =>
+      localStorage.setItem(
+        STATS_STORAGE_KEY,
+        JSON.stringify(buildSeedStats(Date.now(), count)),
+      ),
+    clear: () => localStorage.removeItem(STATS_STORAGE_KEY),
+    read: () => localStorage.getItem(STATS_STORAGE_KEY),
   },
 };
 
