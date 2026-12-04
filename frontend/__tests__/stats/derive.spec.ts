@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   charsTyped,
   filterResults,
+  formatStat,
   keyTotalsFromEvents,
   pbCards,
   rollingAverage,
@@ -9,6 +10,7 @@ import {
   streaks,
   stripDays,
   tiles,
+  tooltipLabel,
   trendSummary,
   weakKeys,
 } from "../../src/ts/stats/derive";
@@ -303,6 +305,16 @@ describe("summaries", () => {
     };
     expect(weakKeys(keys).map((w) => w.char)).toEqual(["q"]);
     expect(weakKeys({ a: [100, 2], e: [100, 2] })).toEqual([]);
+  });
+
+  it("chart tooltip and table round the same way (TBL-ROUND01)", () => {
+    expect(formatStat(67.46, "speed")).toBe("67");
+    expect(formatStat(96.5, "accuracy")).toBe("97%");
+    expect(tooltipLabel("wpm", 67.46, "speed")).toBe("wpm: 67");
+    expect(tooltipLabel("average of 10", 95.04, "accuracy")).toBe(
+      "average of 10: 95%",
+    );
+    expect(tooltipLabel(undefined, 50.5, "speed")).toBe(": 51");
   });
 
   it("pb cards: on a full wpm + accuracy tie the earlier best stays (M05)", () => {

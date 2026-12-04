@@ -87,6 +87,20 @@ export function rollingAverage(
   );
 }
 
+/** whole number for display; the chart table, tooltip and summary all use it */
+export function formatStat(n: number, kind: "speed" | "accuracy"): string {
+  return `${Math.round(n)}${kind === "accuracy" ? "%" : ""}`;
+}
+
+/** chart tooltip line, rounded like the table: "wpm: 68" */
+export function tooltipLabel(
+  label: string | undefined,
+  y: number,
+  kind: "speed" | "accuracy",
+): string {
+  return `${label ?? ""}: ${formatStat(y, kind)}`;
+}
+
 export function roundTo(n: number, digits = 2): number {
   const f = 10 ** digits;
   return Math.round(n * f) / f;

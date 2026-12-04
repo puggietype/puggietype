@@ -5,10 +5,12 @@ import { getTheme } from "../../../states/theme";
 import { statsCopy } from "../../../stats/copy";
 import {
   filterResults,
+  formatStat,
   ModeFilter,
   modeLabel,
   RangeFilter,
   rollingAverage,
+  tooltipLabel,
   trendSummary,
 } from "../../../stats/derive";
 import { StatsResult } from "../../../stats/store";
@@ -35,8 +37,7 @@ export function StatsChart(props: {
   const shown = createMemo(() => filterResults(props.results, mode(), range()));
   const values = createMemo(() => shown().map((r) => props.pick(r)));
   const rolling = createMemo(() => rollingAverage(values()));
-  const fmt = (n: number): string =>
-    `${Math.round(n)}${props.kind === "accuracy" ? "%" : ""}`;
+  const fmt = (n: number): string => formatStat(n, props.kind);
 
   const summary = (): string | null =>
     trendSummary(values(), props.kind === "speed" ? "wpm" : "%");
@@ -143,7 +144,11 @@ export function StatsChart(props: {
                       // same whole numbers as the table and the summary
                       callbacks: {
                         label: (item) =>
-                          `${item.dataset.label ?? ""}: ${fmt(item.parsed.y)}`,
+                          tooltipLabel(
+                            item.dataset.label,
+                            item.parsed.y,
+                            props.kind,
+                          ),
                       },
                     },
                   },
