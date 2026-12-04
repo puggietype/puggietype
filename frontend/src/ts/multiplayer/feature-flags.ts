@@ -15,6 +15,7 @@ export const FEATURE_FLAGS = [
   "quickChat",
   "ghostRace",
   "resultCards",
+  "personalStats",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
@@ -23,9 +24,10 @@ export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
  * still needs the server flag). ghostRace went default-on Nov 2026; players
  * still opt in with the Settings toggle (off by default). resultCards went
  * default-on Nov 2026; ?flags=none, a ?flags= list without it and VITE_FLAGS
- * still turn it off.
+ * still turn it off. personalStats (/stats page, saved on the device) is
+ * off until QA signs off.
  */
-export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
+export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = ["personalStats"];
 
 export const FLAGS_SESSION_KEY = "puggie-flags";
 

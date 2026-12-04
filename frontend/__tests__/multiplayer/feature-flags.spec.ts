@@ -23,10 +23,13 @@ function memoryStorage(initial: Record<string, string> = {}): MemoryStorage {
 }
 
 describe("feature flags", () => {
-  it("default: every flag on incl. quickMatch, report, ghostRace and resultCards (prod: no VITE_FLAGS, no ?flags)", () => {
+  it("default: every flag on but personalStats (prod: no VITE_FLAGS, no ?flags)", () => {
     const flags = resolveFlags("", memoryStorage(), undefined);
-    expect([...flags].sort()).toEqual([...FEATURE_FLAGS].sort());
-    expect(DEFAULT_OFF_FLAGS).toEqual([]);
+    expect([...flags].sort()).toEqual(
+      FEATURE_FLAGS.filter((f) => f !== "personalStats").sort(),
+    );
+    expect(DEFAULT_OFF_FLAGS).toEqual(["personalStats"]);
+    expect(flags.has("personalStats")).toBe(false);
     expect(flags.has("quickMatch")).toBe(true);
     expect(flags.has("report")).toBe(true);
     expect(flags.has("characterSelect")).toBe(true);
@@ -135,6 +138,22 @@ describe("feature flags", () => {
         "quickChat",
       ),
     ).toBe(true);
+  });
+
+  it("personalStats turns on only when listed", () => {
+    expect(
+      resolveFlags("?flags=personalStats", memoryStorage(), undefined).has(
+        "personalStats",
+      ),
+    ).toBe(true);
+    expect(
+      resolveFlags("", memoryStorage(), "personalStats").has("personalStats"),
+    ).toBe(true);
+    expect(
+      resolveFlags("?flags=none", memoryStorage(), undefined).has(
+        "personalStats",
+      ),
+    ).toBe(false);
   });
 
   it("default set is FEATURE_FLAGS minus DEFAULT_OFF_FLAGS", () => {
