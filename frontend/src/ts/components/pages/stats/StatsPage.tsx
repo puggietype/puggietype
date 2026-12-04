@@ -29,10 +29,10 @@ export function StatsPage(): JSXElement {
   const hasTests = (): boolean => store().results.length > 0;
 
   const reset = (): void => {
-    showResetStatsModal(() => {
-      setStore(emptyStats());
-      headingRef?.focus();
-    });
+    showResetStatsModal(
+      () => setStore(emptyStats()),
+      () => headingRef?.focus(),
+    );
   };
 
   return (

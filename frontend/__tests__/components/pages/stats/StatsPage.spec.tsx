@@ -132,7 +132,6 @@ describe("StatsPage", () => {
       "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone.",
     );
 
-    vi.useFakeTimers();
     const result = await options?.execFn({});
     expect(localStorage.getItem(STATS_STORAGE_KEY)).toBeNull();
     expect(result?.status).toBe("success");
@@ -140,8 +139,6 @@ describe("StatsPage", () => {
       expect(result.message).toBe(statsCopy.reset.done);
       result.afterHide?.();
     }
-    vi.runAllTimers();
-    vi.useRealTimers();
 
     expect(byTestId(container, "stats-empty")).not.toBeNull();
     expect(document.activeElement).toBe(container.querySelector("h1"));
