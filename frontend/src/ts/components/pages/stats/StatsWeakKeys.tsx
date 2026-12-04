@@ -27,8 +27,10 @@ export function StatsWeakKeys(props: { keys: KeyTotals }): JSXElement {
           <For each={weakKeys(props.keys)}>
             {(key) => (
               <li class="grid min-w-16 justify-items-center gap-1 rounded-lg bg-sub-alt p-3">
-                <kbd class="font-[inherit] text-2xl text-text">{key.char}</kbd>
-                <span class="text-sm text-error">
+                <kbd class="bg-transparent p-0 font-[inherit] text-2xl text-text">
+                  {key.char}
+                </kbd>
+                <span class="text-sm text-text">
                   {copy.missed(Math.round(key.missRate * 100))}
                 </span>
               </li>
