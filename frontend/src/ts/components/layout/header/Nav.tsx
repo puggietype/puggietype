@@ -167,17 +167,6 @@ export function Nav(): JSXElement {
           if (getActivePage() === "test") restartTestEvent.dispatch();
         }}
       />
-      {/* personalStats flag; hidden in the kids flow */}
-      <Show when={statsEnabled()}>
-        <NavLink
-          href="/stats"
-          icon="fa-chart-line"
-          label="stats"
-          navItem="stats"
-          page="stats"
-          testId="nav-stats"
-        />
-      </Show>
       <Show when={MULTIPLAYER_ENABLED}>
         <NavLink
           href="/race"
@@ -244,6 +233,17 @@ export function Nav(): JSXElement {
           label="guides"
           navItem="about"
           page="about"
+        />
+      </Show>
+      {/* personalStats flag; hidden in the kids flow */}
+      <Show when={statsEnabled()}>
+        <NavLink
+          href="/stats"
+          icon="fa-chart-line"
+          label="stats"
+          navItem="stats"
+          page="stats"
+          testId="nav-stats"
         />
       </Show>
       <NavLink

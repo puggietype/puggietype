@@ -289,15 +289,24 @@ test("flag off: /stats is a 404, no nav item, nothing stored", async ({
   await expect(page.locator("body")).toContainText(/404/);
 });
 
-test("flag on: nav item after solo fits at 320px and 390px", async ({
+test("flag on: stats sits before settings and the nav fits at 320px and 390px", async ({
   page,
 }) => {
   await page.goto(`/${ON}`);
   const stats = page.locator('nav [data-nav-item="stats"]');
   await expect(stats).toBeVisible({ timeout: 60_000 });
-  for (const width of [320, 390]) {
+  for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(100);
+    // order: solo, multiplayer, leaderboard, guides, stats, settings
+    const order = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("nav [data-nav-item]")]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => el.dataset["navItem"]),
+    );
+    const at = order.indexOf("stats");
+    expect(order[at + 1], `${width}px`).toBe("settings");
+    expect(order[at - 1], `${width}px`).toMatch(/^guides/);
     const bad = await page.evaluate(() => {
       const vw = document.documentElement.clientWidth;
       return [...document.querySelectorAll<HTMLElement>("nav [data-nav-item]")]

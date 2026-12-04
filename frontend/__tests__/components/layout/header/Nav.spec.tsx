@@ -234,7 +234,7 @@ describe("Nav", () => {
     expect(visibleLabels(el).large).toBe("leaderboard");
   });
 
-  it("stats: only with personalStats on, right after solo", () => {
+  it("stats: only with personalStats on, directly before settings", () => {
     expect(
       render(() => <Nav />).container.querySelector('[data-nav-item="stats"]'),
     ).toBe(null);
@@ -246,7 +246,8 @@ describe("Nav", () => {
     expect(el.dataset["testid"]).toBe("nav-stats");
     expect(visibleLabels(el)).toEqual({ small: "stats", large: "stats" });
     expect(el.querySelector("i.fa-chart-line")).not.toBeNull();
-    expect(item(container, "test").nextElementSibling).toBe(el);
+    expect(el.nextElementSibling).toBe(item(container, "settings"));
+    expect(item(container, "guides").nextElementSibling).toBe(el);
     stats.enabled = false;
   });
 });
