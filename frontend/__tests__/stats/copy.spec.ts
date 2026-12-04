@@ -55,6 +55,26 @@ describe("stats copy", () => {
     );
   });
 
+  it("weak keys copy stays neutral (no condition or ability wording)", () => {
+    const weak = [
+      statsCopy.weakKeys.title,
+      statsCopy.weakKeys.none,
+      statsCopy.weakKeys.basedOn(1234),
+      statsCopy.weakKeys.missed(12),
+    ];
+    expect(weak).toEqual([
+      "weak keys",
+      "type a bit more to see your weak keys.",
+      "based on 1,234 characters typed on this device.",
+      "12% missed",
+    ]);
+    for (const s of weak) {
+      expect(s, s).not.toMatch(
+        /dyslexia|motor|impairment|struggle|disability|condition|diagnos/i,
+      );
+    }
+  });
+
   it("page sources carry no forbidden words either", () => {
     for (const file of sources) {
       const text = readFileSync(file, "utf8");
