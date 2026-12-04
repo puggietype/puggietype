@@ -460,6 +460,7 @@ const KNOWN_ANALYTICS_PATHS = new Set([
   "/profile",
   "/race",
   "/friends",
+  "/stats",
   "/faq",
   "/contact",
   "/creators",

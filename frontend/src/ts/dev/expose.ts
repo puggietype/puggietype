@@ -14,9 +14,12 @@ import {
   readGhostStore,
   saveGhost,
 } from "../test/ghost-race";
+import { STATS_OPT_IN_KEY } from "../stats/opt-in";
+import { STATS_STORAGE_KEY } from "../stats/store";
 import { restart } from "../test/test-logic";
 import { getMode2 } from "../utils/misc";
 import { trackedSignals } from "./signal-tracker";
+import { buildSeedStats } from "./stats-seed";
 
 function findSignal(name: string): (typeof trackedSignals)[number] {
   const matches = trackedSignals.filter((s) => s.name === name);
@@ -65,6 +68,26 @@ const mt = {
         samples: buildSamples(durationMs, (t) => t * cps),
       });
     },
+  },
+  /**
+   * personal stats (needs ?flags=personalStats): seed ~120 tests and turn keep
+   * stats on, reload /stats to see them. optOut turns it off (data stays).
+   */
+  stats: {
+    seed: (count = 120) => {
+      localStorage.setItem(
+        STATS_STORAGE_KEY,
+        JSON.stringify(buildSeedStats(Date.now(), count)),
+      );
+      localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    },
+    optIn: () => localStorage.setItem(STATS_OPT_IN_KEY, "true"),
+    optOut: () => localStorage.setItem(STATS_OPT_IN_KEY, "false"),
+    clear: () => {
+      localStorage.removeItem(STATS_STORAGE_KEY);
+      localStorage.removeItem(STATS_OPT_IN_KEY);
+    },
+    read: () => localStorage.getItem(STATS_STORAGE_KEY),
   },
 };
 

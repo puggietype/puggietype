@@ -13,6 +13,7 @@ import { isRaceActive } from "../multiplayer/engine-hooks";
 import { leaveRoom } from "../multiplayer/race";
 import { room } from "../multiplayer/store";
 import { restart as restartTest } from "../test/test-logic";
+import { statsEnabled } from "../stats/enabled";
 import {
   isTestRestarting,
   isResultCalculating,
@@ -198,6 +199,13 @@ const routes: Route[] = [
       }
 
       await PageController.change("friends", options);
+    },
+  },
+  {
+    // personalStats flag: off (or kids flow) shows the 404 page
+    path: "/stats",
+    load: async (_params, options) => {
+      await PageController.change(statsEnabled() ? "stats" : "404", options);
     },
   },
 ];

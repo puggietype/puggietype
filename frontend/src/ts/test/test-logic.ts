@@ -159,6 +159,7 @@ import {
   isRaceRestartLocked,
 } from "../multiplayer/engine-hooks";
 import { recordSoloPace } from "../multiplayer/recent-pace";
+import { recordStatsResult } from "../stats/record";
 import { sendSoloCompleted } from "../analytics/solo-completed";
 import { getAccountUser } from "../accounts/state";
 
@@ -1053,6 +1054,9 @@ export async function finish(difficultyFailed = false): Promise<void> {
 
   // ghost race hook (ghostRace flag): local PB replay, races never get here
   if (!dontSave) GhostCaret.recordResult(completedEvent, eventLog);
+
+  // personal stats hook (personalStats flag): saved on the device, never throws
+  if (!dontSave) recordStatsResult(completedEvent, eventLog);
 
   // accounts hook (VITE_FEATURE_ACCOUNTS): personal best, fire and forget
   if (
