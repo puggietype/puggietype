@@ -26,7 +26,7 @@ export function StatsRecent(props: { results: StatsResult[] }): JSXElement {
         class="overflow-x-auto rounded-lg bg-sub-alt"
         tabIndex={0}
         role="region"
-        aria-label={copy.title}
+        aria-label={`${copy.title} table`}
       >
         <table class="w-full text-left">
           <caption class="sr-only">{copy.caption}</caption>

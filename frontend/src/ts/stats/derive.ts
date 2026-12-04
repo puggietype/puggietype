@@ -213,9 +213,21 @@ export function stripDays(store: StatsStore, now: number): StripDay[] {
 
 export type WeakKey = { char: string; typed: number; missRate: number };
 
+/**
+ * Keys missed more often than the player's own average miss rate (so a
+ * steady 2% everywhere shows nothing), min 30 typed, worst first, up to 8.
+ */
 export function weakKeys(keys: KeyTotals): WeakKey[] {
+  const totals = Object.values(keys).reduce(
+    (acc, [typed, missed]) => [acc[0] + typed, acc[1] + missed],
+    [0, 0],
+  );
+  const average = totals[0] === 0 ? 0 : totals[1] / totals[0];
   return Object.entries(keys)
-    .filter(([, [typed, missed]]) => typed >= WEAK_KEY_MIN_TYPED && missed > 0)
+    .filter(
+      ([, [typed, missed]]) =>
+        typed >= WEAK_KEY_MIN_TYPED && missed > 0 && missed / typed > average,
+    )
     .map(([char, [typed, missed]]) => ({
       char,
       typed,

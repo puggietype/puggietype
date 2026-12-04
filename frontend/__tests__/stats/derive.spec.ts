@@ -285,13 +285,24 @@ describe("summaries", () => {
       c: [40, 10],
       d: [50, 0],
     };
-    for (const ch of "efghijklm") keys[ch] = [30, 1];
+    for (const ch of "efghijklm") keys[ch] = [30, 4];
+    keys["n"] = [2000, 0];
     const weak = weakKeys(keys);
     expect(weak).toHaveLength(8);
     expect(weak[0]).toEqual({ char: "c", typed: 40, missRate: 0.25 });
     expect(weak.map((w) => w.char)).not.toContain("b");
     expect(weak.map((w) => w.char)).not.toContain("d");
     expect(charsTyped({ a: [3, 1], b: [2, 0] })).toBe(5);
+  });
+
+  it("weak keys: only keys above the player's own average miss rate", () => {
+    const keys: Record<string, [number, number]> = {
+      a: [1000, 20],
+      e: [1000, 20],
+      q: [50, 9],
+    };
+    expect(weakKeys(keys).map((w) => w.char)).toEqual(["q"]);
+    expect(weakKeys({ a: [100, 2], e: [100, 2] })).toEqual([]);
   });
 
   it("pb cards: best variant per slot, empty when missing", () => {
