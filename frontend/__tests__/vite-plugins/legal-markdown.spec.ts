@@ -133,6 +133,11 @@ const inline = (md: string): string => {
 const stripComments = (html: string): string =>
   html.replace(/<!--[\s\S]*?-->/g, "");
 
+const STATS_SECTION =
+  '**Personal stats** (only if you turn on "keep stats on this device"): your browser keeps, in localStorage ("puggie-stats") on this device only, the date, mode, length (quote tests by length group only, not which quote), language, punctuation/numbers settings, speed, raw speed, accuracy, consistency and duration of up to your last 1000 finished solo tests; your best result for each test setup (up to 200); the days you practised (up to 400); and, per key, totals of how often it was typed and missed (not the text you typed or the order of your keystrokes). It isn\'t recorded in races or in a tab that has visited a kids guide. It is not sent to us or anyone else and is not linked to your account. Your on/off choice is saved on this device too (localStorage "puggie-stats-enabled"). It stays until you press "reset my stats" (on the Stats page or in Settings), older entries are dropped at those limits, or you clear this site\'s data. "reset my stats" deletes the saved stats but keeps your on/off choice. Turning it off later stops new recording but doesn\'t delete what\'s saved.';
+const STATS_ROW =
+  '| Personal stats (localStorage "puggie-stats" and its on/off key "puggie-stats-enabled") | in your browser only, until you press "reset my stats" (Stats page or Settings), older entries drop off at the limits (1000 tests, 200 bests, 400 days), or you clear site data. "reset my stats" deletes the stats but keeps the on/off choice; the on/off key stays until you change it or clear site data. |';
+
 describe("legal-markdown", () => {
   for (const name of ["terms", "privacy"]) {
     it(`renders src/legal/${name}.md verbatim into ${name}.html`, () => {
@@ -314,7 +319,7 @@ describe("legal-markdown", () => {
     expect(md).not.toContain("server rejects");
     expect(md).not.toContain("no longer accepted");
     expect(md).not.toContain("separate 'Solo' board");
-    expect(md).toContain("Last updated: November 29, 2026.");
+    expect(md).toContain("Last updated: December 4, 2026.");
     const faq = readFileSync(path.join(srcDir, "faq.html"), "utf8");
     const faqAnswer =
       "Your settings stay in your browser, unless you use an optional account (ages 13+): then your settings and personal bests are also saved to your account, and only you can see them. Ranks shows solo test scores that players chose to submit: after a completed solo test, the score is sent only when you press Submit score. A score the server adds shows your random nickname, wpm, accuracy and raw speed, with that test's settings. Solo scores are lightly checked by our server for impossible speeds, and we may remove any score that looks cheated. The current website no longer submits multiplayer race results to Ranks. Daily, weekly and monthly boards reset on UTC time and clear when the period ends. Scores from an ended period stop showing right away, and the stored rows are deleted automatically, usually within an hour. All-time scores, including earlier multiplayer scores, are kept for up to 12 months. PuggieType also keeps the speeds of your last 10 valid 30-second English tests in your browser, to estimate your pace for Quick Match.";
@@ -368,7 +373,29 @@ describe("legal-markdown", () => {
       `\n${STEAM_RETENTION_ROW_A}\n${ACCOUNTS_RETENTION_ROWS}\n| Player reports`,
     );
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: November 29, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 4, 2026._",
+    );
+  });
+
+  it("includes Legal's personal stats section and retention row verbatim (2026-12-04)", () => {
+    const md = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
+    expect(md.split(STATS_SECTION)).toHaveLength(2);
+    // right after the Ghost Race sentences, before Quick Match
+    expect(md).toContain(
+      `or by clearing site data. ${STATS_SECTION} For Quick Match,`,
+    );
+    // right after the Ghost Race retention row
+    const lines = md.split("\n");
+    const ghostRow = lines.findIndex((l) =>
+      l.startsWith("| Ghost Race replay and on/off choice"),
+    );
+    expect(ghostRow).toBeGreaterThan(-1);
+    expect(lines[ghostRow + 1]).toBe(STATS_ROW);
+    expect(md.split(STATS_ROW)).toHaveLength(2);
+    // wording limits: never "private", "anonymous" or "secure" for stats
+    expect(STATS_SECTION).not.toMatch(/private|anonymous|secure/i);
+    expect(md).toContain(
+      "_Effective date: November 20, 2026. Last updated: December 4, 2026._",
     );
   });
 
@@ -380,7 +407,7 @@ describe("legal-markdown", () => {
       '| Ghost Race replay and on/off choice (localStorage "puggie-ghost-race" and "puggie-ghost-race-enabled") | in your browser only, until a faster run replaces an entry, the store reaches its size cap, you press "clear ghosts", or you clear site data |';
     // right after the first Solo typing tests sentence
     expect(md).toContain(
-      `## Solo typing tests\nThe solo typing test needs no account. Your settings, themes, custom text, tags and test results are stored only in your browser (localStorage). ${ghost} For Quick Match,`,
+      `## Solo typing tests\nThe solo typing test needs no account. Your settings, themes, custom text, tags and test results are stored only in your browser (localStorage). ${ghost} ${STATS_SECTION} For Quick Match,`,
     );
     expect(md.split(ghost)).toHaveLength(2);
     // right after the Solo settings and results row
@@ -411,7 +438,7 @@ describe("legal-markdown", () => {
       "| Game server logs | startup and error messages, 5-minute overall counts, the three anonymous daily quick-chat totals, the anonymous daily solo test totals and a detail-free note per Quick Match only; no personal data. Kept by Fly.io for 7 days |",
     );
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: November 29, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 4, 2026._",
     );
   });
 
@@ -728,7 +755,7 @@ describe("legal-markdown", () => {
     expect(hidden).toBeGreaterThan(-1);
     expect(lines[hidden + 1]).toBe(row);
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: November 29, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 4, 2026._",
     );
   });
 

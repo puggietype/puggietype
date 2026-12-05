@@ -42,22 +42,24 @@ import { AccountMenu } from "./AccountMenu";
 import { AccountXpBar } from "./AccountXpBar";
 
 // icon + visible label; height matches the old icon-only buttons (36px).
-// short labels below 849px (md): icon stacked over a tiny label so every item stays labelled
-// on touch screens and iPad portrait; md+ (849px): icon and label side by side
+// short labels below 1100px: icon stacked over a tiny label so every item stays labelled
+// on touch screens and iPad portrait; 1100px+: icon and label side by side
 const navItemClass =
-  "inline-flex h-9 flex-col items-center justify-center gap-[0.15em] px-[0.3em] py-0 leading-[1.25] whitespace-nowrap md:h-min md:flex-row md:gap-[0.35em] md:px-[0.5em] md:py-[0.5em]";
+  "inline-flex h-9 flex-col items-center justify-center gap-[0.15em] px-[0.3em] py-0 leading-[1.25] whitespace-nowrap min-[1100px]:h-min min-[1100px]:flex-row min-[1100px]:gap-[0.35em] min-[1100px]:px-[0.5em] min-[1100px]:py-[0.5em]";
 const labelClass =
-  "text-[0.6em] leading-none lowercase md:text-em-sm md:leading-[inherit]";
+  "text-[0.6em] leading-none lowercase min-[1100px]:text-em-sm min-[1100px]:leading-[inherit]";
 
-/** full label from md (849px) up, optional shorter one below */
+/** full label from 1100px up, optional shorter one below */
 function NavLabel(props: { label: string; short?: string }): JSXElement {
   return (
     <Show
       when={props.short !== undefined && props.short !== props.label}
       fallback={<span class={labelClass}>{props.label}</span>}
     >
-      <span class={cn(labelClass, "md:hidden")}>{props.short}</span>
-      <span class={cn(labelClass, "hidden md:inline")}>{props.label}</span>
+      <span class={cn(labelClass, "min-[1100px]:hidden")}>{props.short}</span>
+      <span class={cn(labelClass, "hidden min-[1100px]:inline")}>
+        {props.label}
+      </span>
     </Show>
   );
 }
@@ -74,7 +76,7 @@ function NavLink(props: {
   navItem: string;
   page: PageName;
   testId?: string;
-  /** shorter visible label below md (849px) */
+  /** shorter visible label below 1100px */
   shortLabel?: string;
   /** static page outside the app: plain same-tab link, no router */
   fullPageLoad?: boolean;
@@ -156,7 +158,11 @@ export function Nav(): JSXElement {
     !isStandalone() && (serverConfig.data?.users.signUp ?? true);
 
   const nav = (
-    <nav class={cn("z-5 flex w-full items-center gap-1 md:gap-2")}>
+    <nav
+      class={cn(
+        "z-5 flex w-full items-center gap-0 min-[340px]:gap-1 md:gap-1 min-[1100px]:gap-2",
+      )}
+    >
       <NavLink
         href="/"
         icon="fa-keyboard"

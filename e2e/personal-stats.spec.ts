@@ -3,12 +3,15 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { skipNgrokWarning } from "./tunnel";
 
-// Personal stats page (personalStats flag). Needs the dev server: seeding
-// goes through the dev-only window.__mt.stats helper.
+// Personal stats page (personalStats flag, on by default since Dec 2026; the
+// "keep stats on this device" switch is still off by default). Needs the dev
+// server: seeding goes through the dev-only window.__mt.stats helper.
 
 const KEY = "puggie-stats";
 const OPT_IN = "puggie-stats-enabled";
-const ON = "?flags=personalStats";
+/** no ?flags=: the shipped default (flag on, keep stats off) */
+const ON = "";
+const OFF = "?flags=none";
 const SHOTS = process.env["STATS_SHOTS_DIR"];
 
 async function waitForMt(page: Page): Promise<void> {
@@ -269,11 +272,11 @@ test("settings: keep stats switch and reset (keeps the choice)", async ({
   expect(await stored(page, OPT_IN)).toBe("true");
 });
 
-test("flag off: /stats is a 404, no nav item, nothing stored", async ({
+test("?flags=none (flag off): /stats is a 404, no nav item, nothing stored", async ({
   page,
 }) => {
   await wordsTen(page);
-  await page.goto("/");
+  await page.goto(`/${OFF}`);
   await expect(page.locator("#words .word").first()).toBeVisible({
     timeout: 60_000,
   });
@@ -284,12 +287,12 @@ test("flag off: /stats is a 404, no nav item, nothing stored", async ({
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   expect(await stored(page, OPT_IN)).toBeNull();
 
-  await page.goto("/stats");
+  await page.goto(`/stats${OFF}`);
   await expect(page.getByTestId("stats-page")).toHaveCount(0);
   await expect(page.locator("body")).toContainText(/404/);
 });
 
-test("flag on: stats sits before settings and the nav fits at 320px and 390px", async ({
+test("default (no ?flags=): stats sits before settings and the nav fits at 320px and 390px", async ({
   page,
 }) => {
   await page.goto(`/${ON}`);
@@ -319,6 +322,65 @@ test("flag on: stats sits before settings and the nav fits at 320px and 390px", 
         .map(({ item }) => item);
     });
     expect(bad, `${width}px`).toEqual([]);
+  }
+});
+
+// accounts-on build (VITE_FEATURE_ACCOUNTS=true) shows the login item, which
+// at 320px was clipped (NAV-03) before the tighter gap. Skips on the default
+// accounts-off dev server so the existing suite still runs as-is.
+test("accounts on: nav items fit at 320–375 and 849–1100 with no horizontal scroll", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator("nav [data-nav-item]")
+    .first()
+    .waitFor({ timeout: 60_000 });
+  test.skip(
+    (await page.locator('nav [data-nav-item="login"]').count()) === 0,
+    "needs VITE_FEATURE_ACCOUNTS=true so the login item is in the nav",
+  );
+  await expect(page.locator('nav [data-nav-item="stats"]')).toBeVisible();
+  for (const width of [320, 360, 375, 849, 906, 1010, 1100]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForTimeout(100);
+    const result = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const items = [
+        ...document.querySelectorAll<HTMLElement>("nav [data-nav-item]"),
+      ]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { item: el.dataset["navItem"], left: r.left, right: r.right };
+        });
+      return {
+        vw,
+        items,
+        clipped: items.filter((i) => i.right > vw + 0.5 || i.left < -0.5),
+        scrollWidth: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      };
+    });
+    expect(result.clipped, `${width}px`).toEqual([]);
+    expect(result.scrollWidth, `${width}px`).toBeLessThanOrEqual(
+      result.vw + 0.5,
+    );
+    if (width >= 849) {
+      const lastRight = Math.max(...result.items.map((i) => i.right));
+      expect(result.vw - lastRight, `${width}px slack`).toBeGreaterThanOrEqual(
+        38.9,
+      );
+    }
+    if (width === 320) {
+      const login = result.items.find((i) => i.item === "login");
+      expect(login, "login item present at 320").toBeTruthy();
+      expect(login?.right, "login right edge inside 320").toBeLessThanOrEqual(
+        320.5,
+      );
+    }
   }
 });
 

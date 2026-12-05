@@ -89,7 +89,7 @@ describe("Nav", () => {
   const classesOf = (el: Element): string[] =>
     (el.getAttribute("class") ?? "").split(/\s+/);
 
-  /** label text visible below 849px (md) / from 849px up, read off the label classes */
+  /** label text visible below 1100px / from 1100px up, read off the label classes */
   const visibleLabels = (el: HTMLElement): { small: string; large: string } => {
     const spans = [...el.querySelectorAll(":scope > span")];
     const pick = (hiddenClass: string): string =>
@@ -97,7 +97,7 @@ describe("Nav", () => {
         .filter((s) => !classesOf(s).includes(hiddenClass))
         .map((s) => s.textContent?.trim())
         .join(" ");
-    return { small: pick("hidden"), large: pick("md:hidden") };
+    return { small: pick("hidden"), large: pick("min-[1100px]:hidden") };
   };
 
   it("shows icon + visible label for each item, without balloons", () => {
@@ -151,7 +151,7 @@ describe("Nav", () => {
     expect(el.querySelector("i.fa-book")).not.toBeNull();
   });
 
-  it("never hides a label on small screens; short labels below 849px", () => {
+  it("never hides a label on small screens; short labels below 1100px", () => {
     const expected: [string, string, string][] = [
       ["test", "solo", "solo"],
       ["race", "multi", "multiplayer"],
@@ -163,9 +163,9 @@ describe("Nav", () => {
     for (const [navItem, small, large] of expected) {
       const el = item(container, navItem);
       expect(visibleLabels(el)).toEqual({ small, large });
-      // stacked icon over short label below 849px (md), side by side from 849px up
+      // stacked icon over short label below 1100px, side by side from 1100px up
       expect(classesOf(el)).toEqual(
-        expect.arrayContaining(["flex-col", "md:flex-row"]),
+        expect.arrayContaining(["flex-col", "min-[1100px]:flex-row"]),
       );
     }
   });

@@ -27,37 +27,47 @@ describe("feature flags at startup (prod vs dev wiring)", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("prod: ?flags=personalStats does not turn it on", async () => {
-    const m = await loadWith({ prod: true, search: "?flags=personalStats" });
+  it("prod, no override: personalStats is on by default with the rest", async () => {
+    const m = await loadWith({ prod: true });
+    expect(m.isFlagEnabled("personalStats")).toBe(true);
+    expect(m.isFlagEnabled("ghostRace")).toBe(true);
+    expect(m.isFlagEnabled("resultCards")).toBe(true);
+  });
+
+  it("prod: ?flags=none and a list without it turn it off", async () => {
+    expect(
+      (await loadWith({ prod: true, search: "?flags=none" })).isFlagEnabled(
+        "personalStats",
+      ),
+    ).toBe(false);
+    const m = await loadWith({ prod: true, search: "?flags=ghostRace" });
     expect(m.isFlagEnabled("personalStats")).toBe(false);
     expect(m.isFlagEnabled("ghostRace")).toBe(true);
   });
 
-  it("prod: an existing puggie-flags session value is ignored", async () => {
-    const m = await loadWith({ prod: true, session: "personalStats" });
-    expect(m.isFlagEnabled("personalStats")).toBe(false);
-  });
-
-  it("prod: a mixed list keeps the others, drops personalStats", async () => {
+  it("prod: naming it keeps it on (the URL lock only guards default-off flags)", async () => {
     const m = await loadWith({
       prod: true,
       search: "?flags=personalStats,ghostRace",
     });
-    expect(m.isFlagEnabled("personalStats")).toBe(false);
+    expect(m.isFlagEnabled("personalStats")).toBe(true);
     expect(m.isFlagEnabled("ghostRace")).toBe(true);
     expect(m.isFlagEnabled("quickChat")).toBe(false);
   });
 
-  it("dev: ?flags=personalStats and the session value still work", async () => {
+  it("prod: a session-persisted list without it keeps it off for the tab", async () => {
+    const m = await loadWith({ prod: true, session: "ghostRace" });
+    expect(m.isFlagEnabled("personalStats")).toBe(false);
+  });
+
+  it("dev: same default-on behaviour", async () => {
     expect(
-      (
-        await loadWith({ prod: false, search: "?flags=personalStats" })
-      ).isFlagEnabled("personalStats"),
+      (await loadWith({ prod: false })).isFlagEnabled("personalStats"),
     ).toBe(true);
     expect(
-      (await loadWith({ prod: false, session: "personalStats" })).isFlagEnabled(
+      (await loadWith({ prod: false, search: "?flags=none" })).isFlagEnabled(
         "personalStats",
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 });

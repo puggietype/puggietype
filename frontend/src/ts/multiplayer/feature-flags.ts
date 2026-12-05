@@ -5,8 +5,10 @@
  *  - per tab: ?flags=characterSelect (only those) or ?flags=none (kill
  *    switch); kept in sessionStorage for the rest of the tab. Any other
  *    ?flags= value (e.g. ?flags=default) clears the override.
- * In production builds ?flags= can't turn on URL_LOCKED_IN_PROD_FLAGS: only
- * VITE_FLAGS can. Dev builds (vite dev, e2e) still honour ?flags= for them.
+ * In production builds ?flags= can't turn on a URL_LOCKED_IN_PROD_FLAGS flag
+ * that is also in DEFAULT_OFF_FLAGS (only VITE_FLAGS can). Once such a flag is
+ * on by default the lock has nothing to guard, so it is inert. Dev builds
+ * (vite dev, e2e) always honour ?flags=.
  */
 export const FEATURE_FLAGS = [
   "characterSelect",
@@ -26,16 +28,18 @@ export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
  * still needs the server flag). ghostRace went default-on Nov 2026; players
  * still opt in with the Settings toggle (off by default). resultCards went
  * default-on Nov 2026; ?flags=none, a ?flags= list without it and VITE_FLAGS
- * still turn it off. personalStats (/stats page, saved on the device) is
- * off until QA signs off.
+ * still turn it off. personalStats went default-on Dec 2026 (privacy policy
+ * section live first); nothing is saved until the player turns on "keep stats
+ * on this device", and ?flags=none or a list without it turns the page off.
  */
-export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = ["personalStats"];
+export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
 
 /**
- * personalStats can only be enabled with VITE_FLAGS in production builds, so a
- * shared ?flags= link can't turn on storage the privacy policy doesn't cover
- * yet. A prod ?flags= list drops these; if that empties it, the tab falls back
- * to VITE_FLAGS / the default set (not "none").
+ * Flags a production ?flags= list can't switch on while they are default-off
+ * (so a shared link can't enable storage the policy doesn't cover). Only
+ * matters for a flag that is in DEFAULT_OFF_FLAGS: a default-on flag needs no
+ * lock. A prod list drops the locked flags; if that empties it, the tab falls
+ * back to VITE_FLAGS / the default set (not "none").
  */
 export const URL_LOCKED_IN_PROD_FLAGS: readonly FeatureFlag[] = [
   "personalStats",
@@ -65,28 +69,33 @@ function parseOverride(
   return list.length > 0 ? list : undefined;
 }
 
-/** prod: a ?flags= list without URL-locked flags; emptied -> no override */
+/** prod: a ?flags= list without locked, default-off flags; emptied -> no override */
 function tabOverride(
   value: string | null,
   isProduction: boolean,
+  locked: readonly FeatureFlag[],
 ): FeatureFlag[] | undefined {
   const list = parseOverride(value);
   if (!isProduction || list === undefined || list.length === 0) return list;
-  const allowed = list.filter((f) => !URL_LOCKED_IN_PROD_FLAGS.includes(f));
+  const allowed = list.filter((f) => !locked.includes(f));
   return allowed.length > 0 ? allowed : undefined;
 }
 
 /**
  * The enabled flags: the tab's ?flags= override (persisted to `storage`),
- * else the build-time list, else all but DEFAULT_OFF_FLAGS. In production
- * (`isProduction`) the override never turns on URL_LOCKED_IN_PROD_FLAGS.
+ * else the build-time list, else all but `defaultOff`. In production
+ * (`isProduction`) the override never turns on a `defaultOff` flag that is in
+ * `urlLocked`.
  */
 export function resolveFlags(
   search: string,
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
   buildFlags: string | undefined,
   isProduction = false,
+  defaultOff: readonly FeatureFlag[] = DEFAULT_OFF_FLAGS,
+  urlLocked: readonly FeatureFlag[] = URL_LOCKED_IN_PROD_FLAGS,
 ): Set<FeatureFlag> {
+  const locked = urlLocked.filter((f) => defaultOff.includes(f));
   const param = new URLSearchParams(search).get("flags");
   if (param !== null) {
     const list = parseOverride(param);
@@ -100,9 +109,9 @@ export function resolveFlags(
     }
   }
   return new Set(
-    tabOverride(storage.getItem(FLAGS_SESSION_KEY), isProduction) ??
+    tabOverride(storage.getItem(FLAGS_SESSION_KEY), isProduction, locked) ??
       parseOverride(buildFlags) ??
-      FEATURE_FLAGS.filter((f) => !DEFAULT_OFF_FLAGS.includes(f)),
+      FEATURE_FLAGS.filter((f) => !defaultOff.includes(f)),
   );
 }
 
