@@ -20,7 +20,7 @@ export type PageName =
   | "leaderboards"
   | "friends"
   | "race"
-  // personal stats (personalStats flag; 404 when off)
+  // personal stats (personalStats flag, on by default; 404 when off)
   | "stats";
 
 type Options<T> = {

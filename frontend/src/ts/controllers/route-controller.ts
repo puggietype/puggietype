@@ -202,7 +202,7 @@ const routes: Route[] = [
     },
   },
   {
-    // personalStats flag: off (or kids flow) shows the 404 page
+    // personalStats flag off (?flags=none) or kids flow shows the 404 page
     path: "/stats",
     load: async (_params, options) => {
       await PageController.change(statsEnabled() ? "stats" : "404", options);
