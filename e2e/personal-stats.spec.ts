@@ -325,6 +325,59 @@ test("default (no ?flags=): stats sits before settings and the nav fits at 320px
   }
 });
 
+// accounts-on build (VITE_FEATURE_ACCOUNTS=true) shows the login item, which
+// at 320px was clipped (NAV-03) before the tighter gap. Skips on the default
+// accounts-off dev server so the existing suite still runs as-is.
+test("accounts on: nav items fit at 320, 360 and 375 with no horizontal scroll", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator("nav [data-nav-item]")
+    .first()
+    .waitFor({ timeout: 60_000 });
+  test.skip(
+    (await page.locator('nav [data-nav-item="login"]').count()) === 0,
+    "needs VITE_FEATURE_ACCOUNTS=true so the login item is in the nav",
+  );
+  await expect(page.locator('nav [data-nav-item="stats"]')).toBeVisible();
+  for (const width of [320, 360, 375]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForTimeout(100);
+    const result = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const items = [
+        ...document.querySelectorAll<HTMLElement>("nav [data-nav-item]"),
+      ]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { item: el.dataset["navItem"], left: r.left, right: r.right };
+        });
+      return {
+        vw,
+        items,
+        clipped: items.filter((i) => i.right > vw + 0.5 || i.left < -0.5),
+        scrollWidth: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      };
+    });
+    expect(result.clipped, `${width}px`).toEqual([]);
+    expect(result.scrollWidth, `${width}px`).toBeLessThanOrEqual(
+      result.vw + 0.5,
+    );
+    if (width === 320) {
+      const login = result.items.find((i) => i.item === "login");
+      expect(login, "login item present at 320").toBeTruthy();
+      expect(login?.right, "login right edge inside 320").toBeLessThanOrEqual(
+        320.5,
+      );
+    }
+  }
+});
+
 test("axe: no serious or critical issues, desktop and mobile", async ({
   page,
 }) => {

@@ -156,7 +156,11 @@ export function Nav(): JSXElement {
     !isStandalone() && (serverConfig.data?.users.signUp ?? true);
 
   const nav = (
-    <nav class={cn("z-5 flex w-full items-center gap-1 md:gap-2")}>
+    <nav
+      class={cn(
+        "z-5 flex w-full items-center gap-0 min-[340px]:gap-1 md:gap-2",
+      )}
+    >
       <NavLink
         href="/"
         icon="fa-keyboard"
