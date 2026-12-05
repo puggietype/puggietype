@@ -328,7 +328,7 @@ test("default (no ?flags=): stats sits before settings and the nav fits at 320px
 // accounts-on build (VITE_FEATURE_ACCOUNTS=true) shows the login item, which
 // at 320px was clipped (NAV-03) before the tighter gap. Skips on the default
 // accounts-off dev server so the existing suite still runs as-is.
-test("accounts on: nav items fit at 320, 360 and 375 with no horizontal scroll", async ({
+test("accounts on: nav items fit at 320–375 and 849–1100 with no horizontal scroll", async ({
   page,
 }) => {
   await page.goto("/");
@@ -341,7 +341,7 @@ test("accounts on: nav items fit at 320, 360 and 375 with no horizontal scroll",
     "needs VITE_FEATURE_ACCOUNTS=true so the login item is in the nav",
   );
   await expect(page.locator('nav [data-nav-item="stats"]')).toBeVisible();
-  for (const width of [320, 360, 375]) {
+  for (const width of [320, 360, 375, 849, 906, 1010, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(100);
     const result = await page.evaluate(() => {
@@ -368,6 +368,12 @@ test("accounts on: nav items fit at 320, 360 and 375 with no horizontal scroll",
     expect(result.scrollWidth, `${width}px`).toBeLessThanOrEqual(
       result.vw + 0.5,
     );
+    if (width >= 849) {
+      const lastRight = Math.max(...result.items.map((i) => i.right));
+      expect(result.vw - lastRight, `${width}px slack`).toBeGreaterThanOrEqual(
+        38.9,
+      );
+    }
     if (width === 320) {
       const login = result.items.find((i) => i.item === "login");
       expect(login, "login item present at 320").toBeTruthy();
