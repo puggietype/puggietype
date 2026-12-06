@@ -155,7 +155,7 @@ describe("Nav", () => {
     const expected: [string, string, string][] = [
       ["test", "solo", "solo"],
       ["race", "multi", "multiplayer"],
-      ["leaderboards-soon", "ranks", "leaderboard"],
+      ["leaderboards", "ranks", "leaderboard"],
       ["guides", "guides", "guides"],
       ["settings", "settings", "settings"],
     ];
@@ -189,7 +189,25 @@ describe("Nav", () => {
     expect(item(container, "race").getAttribute("aria-current")).toBe("page");
   });
 
-  it("standalone: leaderboard is a disabled, unfocusable placeholder", () => {
+  it("standalone, features not loaded yet: leaderboard is a link", () => {
+    const { container } = render(() => <Nav />);
+    expect(container.querySelector('[data-nav-item="leaderboards-soon"]')).toBe(
+      null,
+    );
+    const el = item(container, "leaderboards");
+    expect(el.tagName).toBe("A");
+    expect(el.getAttribute("href")).toBe("/leaderboards");
+    expect(el.hasAttribute("aria-disabled")).toBe(false);
+  });
+
+  it("standalone, server reports leaderboards off: disabled, unfocusable placeholder", () => {
+    setServerFeatures({
+      characterSelect: false,
+      openRooms: false,
+      quickMatch: false,
+      report: false,
+      leaderboards: false,
+    });
     const { container } = render(() => <Nav />);
     expect(container.querySelector('[data-nav-item="leaderboards"]')).toBe(
       null,

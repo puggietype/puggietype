@@ -14,7 +14,7 @@ import { restartTestEvent } from "../../../events/test";
 import { createEffectOn } from "../../../hooks/effects";
 import { useRefWithUtils } from "../../../hooks/useRefWithUtils";
 import { MULTIPLAYER_ENABLED } from "../../../multiplayer/flags";
-import { leaderboardsOn } from "../../../multiplayer/store";
+import { leaderboardsOn, serverFeatures } from "../../../multiplayer/store";
 import { PageName } from "../../../pages/page";
 import { prefetchLeaderboardPage } from "../../../queries/prefetch";
 import { getServerConfigurationQueryOptions } from "../../../queries/server-configuration";
@@ -185,9 +185,16 @@ export function Nav(): JSXElement {
         />
       </Show>
       <Show
-        when={!isStandalone() || leaderboardsOn()}
+        when={
+          !isStandalone() || leaderboardsOn() || serverFeatures() === undefined
+        }
         fallback={
-          // no leaderboards without a backend: a visible, inert placeholder
+          // only when the game server reported leaderboards off: a visible,
+          // inert placeholder. unknown (not connected yet) counts as on: the
+          // solo page never calls connect(), so treating unknown as off left
+          // this item unclickable on the landing page. /leaderboards
+          // (LeaderboardRoute) handles the age gate, checking and "not
+          // available" states itself
           <span
             role="link"
             aria-disabled="true"
@@ -211,7 +218,8 @@ export function Nav(): JSXElement {
           page="leaderboards"
           shortLabel="ranks"
           onMouseEnter={() => {
-            if (!leaderboardsOn()) prefetchLeaderboardPage();
+            // classic api only; standalone ranks come from the game server
+            if (!isStandalone() && !leaderboardsOn()) prefetchLeaderboardPage();
           }}
         />
       </Show>
