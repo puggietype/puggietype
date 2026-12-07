@@ -74,7 +74,7 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "dateModified": "2026-11-17",
+        "dateModified": "2026-12-07",
         "headline": "What WPM means and how speed and accuracy are calculated",
         "description": "What WPM means and how typing speed, raw speed, accuracy and consistency are calculated, with worked examples and a way to check your own result.",
         "url": "https://puggietype.com/guide/wpm-accuracy",
@@ -142,6 +142,22 @@
           },
           {
             "@type": "Question",
+            "name": "What is raw accuracy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PuggieType doesn't show a separate raw accuracy number. People usually mean raw speed, which counts every character you typed including mistakes, or accuracy, the share of your keypresses that were right. Raw well above WPM, with lower accuracy, means slips are costing you whole words."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does acc mean on the result screen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "acc is short for accuracy: correct keypresses divided by all correct and incorrect keypresses, as a percentage. 171 right out of 180 is 95%."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Why is my result marked invalid?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -161,13 +177,20 @@
       <!-- prettier-ignore -->
       <main>
         <h1>What WPM means and how speed and accuracy are calculated</h1>
-        <p class="last-updated">Last updated <time datetime="2026-11-17">November 17, 2026</time></p>
+        <p class="last-updated">Last updated <time datetime="2026-12-07">December 7, 2026</time></p>
         <p class="lede">
-          WPM means words per minute. In a typing test, a "word" is any five
-          characters, spaces included, so WPM measures how many characters of correctly typed words you type in a minute, divided by five. Accuracy is the share of
-          your keypresses that were right. This page explains exactly how
-          PuggieType works out WPM, raw speed, accuracy and consistency, with
-          worked examples you can check with a calculator.
+          Every PuggieType result shows four numbers: wpm, raw, acc and
+          consistency. This page explains exactly how each one is worked out,
+          with worked examples you can check with a calculator.
+        </p>
+
+        <h2>WPM and accuracy in plain terms</h2>
+        <p>
+          WPM means words per minute. A "word" is any five characters, spaces
+          included, and only words you typed correctly count. Accuracy is the
+          share of your keypresses that were right, counted as you type, so a
+          typo you fixed still counts against it. Together they tell you how
+          fast you produced correct text and how cleanly you got there.
         </p>
 
         <h2>Calculate your WPM by hand</h2>
@@ -285,6 +308,33 @@
           went back and fixed all 9.
         </p>
         <pre class="formula" tabindex="0" role="region" aria-label="formula: accuracy worked example">171 / 180 x 100 = 95% accuracy</pre>
+
+        <h2>What is raw accuracy?</h2>
+        <p>
+          "Raw accuracy" isn't a separate number on PuggieType. The result
+          screen shows wpm, raw, acc and consistency. When people say "raw
+          accuracy", they usually mean one of two of those:
+        </p>
+        <ul>
+          <li>
+            <strong>raw</strong> (raw speed): counts every character you typed,
+            including mistakes and extra letters, as described above;
+          </li>
+          <li>
+            <strong>acc</strong> (accuracy): the share of your keypresses that
+            were right.
+          </li>
+        </ul>
+        <p>
+          The two describe the same typing from different sides. Raw shows how
+          fast your fingers moved, accuracy shows how many of those keypresses
+          were right, and WPM is what is left once words with a mistake are
+          thrown out. In the worked examples above, 68 raw against 60 WPM means
+          20 characters (4 standard words) went into words that had a mistake,
+          which is the 8 WPM gap over that 30-second test. A big gap between raw
+          and WPM usually means slips are costing you whole words. When raw and WPM are close and accuracy is
+          high, nearly everything you typed counted.
+        </p>
 
         <h2>Consistency: how steady your pace was</h2>
         <p>
@@ -414,6 +464,20 @@ consistency = 100 x (1 - tanh(0.174 + 0.0018 + 0.00003)) ≈ 82.6%</pre>
           Not by itself. Backspace is not counted as a correct or incorrect
           keypress. What lowers accuracy is the wrong key you pressed before
           deleting it.
+        </p>
+        <h3>What is raw accuracy?</h3>
+        <p>
+          PuggieType doesn't show a separate raw accuracy number. People usually
+          mean raw speed, which counts every character you typed including
+          mistakes, or accuracy, the share of your keypresses that were right.
+          Raw well above WPM, with lower accuracy, means slips are costing you
+          whole words.
+        </p>
+        <h3>What does acc mean on the result screen?</h3>
+        <p>
+          acc is short for accuracy: correct keypresses divided by all correct
+          and incorrect keypresses, as a percentage. 171 right out of 180 is
+          95%.
         </p>
         <h3>Why is my result marked invalid?</h3>
         <p>

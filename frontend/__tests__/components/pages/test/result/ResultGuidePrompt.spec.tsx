@@ -28,15 +28,26 @@ describe("ResultGuidePrompt", () => {
     getIsScreenshotting.mockReturnValue(false);
   });
 
-  it("renders one descriptive link", () => {
+  it("renders the tip link and the wpm/accuracy link in one line", () => {
     const { container } = render(() => <ResultGuidePrompt acc={98} />);
-    const links = container.querySelectorAll("a");
-    expect(links).toHaveLength(1);
+    expect(container.querySelectorAll("p")).toHaveLength(1);
+    const links = container.querySelectorAll("p a");
+    expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute("href", "/guide/type-faster");
     expect(links[0]).toHaveTextContent("practice plan for typing faster");
+    expect(links[1]).toHaveAttribute("href", "/guide/wpm-accuracy");
+    expect(links[1]).toHaveTextContent("How WPM and accuracy are worked out");
     expect(container.textContent).toBe(
-      "Want to get faster? Our guide has a practice plan for typing faster.",
+      "Want to get faster? Our guide has a practice plan for typing faster. How WPM and accuracy are worked out.",
     );
+  });
+
+  it("keeps the wpm/accuracy link below 95% too", () => {
+    const { container } = render(() => <ResultGuidePrompt acc={80} />);
+    const hrefs = [...container.querySelectorAll("a")].map((a) =>
+      a.getAttribute("href"),
+    );
+    expect(hrefs).toEqual(["/guide/improve-accuracy", "/guide/wpm-accuracy"]);
   });
 
   it("is left out of screenshots", () => {

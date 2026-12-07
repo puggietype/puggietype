@@ -128,7 +128,9 @@ describe("static routing", () => {
     const home = readFileSync(path.join(srcDir, "index.html"), "utf-8");
     expect(home).toContain('src="html/site-intro.html"');
     expect(intro).toContain("PuggieType is a free, minimalist typing test");
-    expect(intro).toContain('<a href="/guide/">typing guides</a>');
+    expect(intro).toContain(
+      '<a href="/guide/wpm-accuracy">WPM and accuracy guide</a>',
+    );
     const oldSlug = "/guide/typing-for-kids";
     expect(index).not.toContain(oldSlug);
     expect(footer).not.toContain(oldSlug);

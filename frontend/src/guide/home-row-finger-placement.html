@@ -77,7 +77,7 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "dateModified": "2026-11-18",
+        "dateModified": "2026-12-07",
         "headline": "Home row keys and finger placement on a keyboard",
         "description": "The home row keys are A S D F and J K L ;. Learn where to place your fingers, which finger presses each key, common mistakes and short drills.",
         "url": "https://puggietype.com/guide/home-row-finger-placement",
@@ -129,6 +129,14 @@
           },
           {
             "@type": "Question",
+            "name": "Which fingers go on which home row keys?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Left little finger on a, ring on s, middle on d and index on f. Right index on j, middle on k, ring on l and little finger on ;. Both thumbs rest over the space bar."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Why are there bumps on F and J?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -172,7 +180,7 @@
       <!-- prettier-ignore -->
       <main>
         <h1>Home row keys and finger placement on a keyboard</h1>
-        <p class="last-updated">Last updated <time datetime="2026-11-18">November 18, 2026</time></p>
+        <p class="last-updated">Last updated <time datetime="2026-12-07">December 7, 2026</time></p>
         <p class="lede">
           On a QWERTY keyboard, the home row keys are <kbd>a</kbd> <kbd>s</kbd>
           <kbd>d</kbd> <kbd>f</kbd> for the left hand and <kbd>j</kbd>
@@ -237,9 +245,107 @@
         <p>
           Each finger owns a column of keys that runs diagonally up and to the left
           from its home key, because the rows on a normal keyboard are staggered.
-          The table below is the usual assignment for a standard staggered QWERTY
-          keyboard.
+          The diagram and table below show the usual assignment for a standard
+          staggered QWERTY keyboard.
         </p>
+        <figure class="diagram">
+          <svg class="fingerMap" viewBox="0 0 490 200" role="img" aria-labelledby="fingerMapTitle fingerMapDesc">
+            <title id="fingerMapTitle">QWERTY finger zones and the home row</title>
+            <desc id="fingerMapDesc">The three letter rows of a QWERTY keyboard and the space bar. Each column of keys has its own pattern for the finger that presses it. Left hand: little finger Q A Z, ring finger W S X, middle finger E D C, index finger R T F G V B. Right hand: index finger Y U H J N M, middle finger I K comma, ring finger O L period, little finger P semicolon slash. The thumbs press the space bar. The home row keys A S D F and J K L semicolon are outlined, and F and J are marked with a short line for their raised bumps.</desc>
+            <defs>
+              <pattern id="fmRing" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="fingerMap-bg" width="7" height="7" />
+                <line class="fingerMap-hatch" x1="0" y1="0" x2="0" y2="7" />
+              </pattern>
+              <pattern id="fmMiddle" width="7" height="7" patternUnits="userSpaceOnUse">
+                <rect class="fingerMap-bg" width="7" height="7" />
+                <circle class="fingerMap-dot" cx="3.5" cy="3.5" r="1.3" />
+              </pattern>
+              <pattern id="fmIndex" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="fingerMap-indexBase" width="6" height="6" />
+                <line class="fingerMap-hatch" x1="0" y1="0" x2="0" y2="6" />
+                <line class="fingerMap-hatch" x1="0" y1="0" x2="6" y2="0" />
+              </pattern>
+            </defs>
+            <rect class="fingerMap-little" x="10" y="10" width="40" height="40" rx="5" />
+            <text x="30" y="36">Q</text>
+            <rect class="fingerMap-ring" x="54" y="10" width="40" height="40" rx="5" />
+            <text x="74" y="36">W</text>
+            <rect class="fingerMap-middle" x="98" y="10" width="40" height="40" rx="5" />
+            <text x="118" y="36">E</text>
+            <rect class="fingerMap-index" x="142" y="10" width="40" height="40" rx="5" />
+            <text x="162" y="36">R</text>
+            <rect class="fingerMap-index" x="186" y="10" width="40" height="40" rx="5" />
+            <text x="206" y="36">T</text>
+            <rect class="fingerMap-index" x="230" y="10" width="40" height="40" rx="5" />
+            <text x="250" y="36">Y</text>
+            <rect class="fingerMap-index" x="274" y="10" width="40" height="40" rx="5" />
+            <text x="294" y="36">U</text>
+            <rect class="fingerMap-middle" x="318" y="10" width="40" height="40" rx="5" />
+            <text x="338" y="36">I</text>
+            <rect class="fingerMap-ring" x="362" y="10" width="40" height="40" rx="5" />
+            <text x="382" y="36">O</text>
+            <rect class="fingerMap-little" x="406" y="10" width="40" height="40" rx="5" />
+            <text x="426" y="36">P</text>
+            <rect class="fingerMap-little fingerMap-home" x="21" y="58" width="40" height="40" rx="5" />
+            <text x="41" y="84">A</text>
+            <rect class="fingerMap-ring fingerMap-home" x="65" y="58" width="40" height="40" rx="5" />
+            <text x="85" y="84">S</text>
+            <rect class="fingerMap-middle fingerMap-home" x="109" y="58" width="40" height="40" rx="5" />
+            <text x="129" y="84">D</text>
+            <rect class="fingerMap-index fingerMap-home" x="153" y="58" width="40" height="40" rx="5" />
+            <text x="173" y="84">F</text>
+            <rect class="fingerMap-bump" x="166" y="90" width="14" height="3" rx="1.5" />
+            <rect class="fingerMap-index fingerMap-home" x="197" y="58" width="40" height="40" rx="5" />
+            <text x="217" y="84">G</text>
+            <rect class="fingerMap-index fingerMap-home" x="241" y="58" width="40" height="40" rx="5" />
+            <text x="261" y="84">H</text>
+            <rect class="fingerMap-index fingerMap-home" x="285" y="58" width="40" height="40" rx="5" />
+            <text x="305" y="84">J</text>
+            <rect class="fingerMap-bump" x="298" y="90" width="14" height="3" rx="1.5" />
+            <rect class="fingerMap-middle fingerMap-home" x="329" y="58" width="40" height="40" rx="5" />
+            <text x="349" y="84">K</text>
+            <rect class="fingerMap-ring fingerMap-home" x="373" y="58" width="40" height="40" rx="5" />
+            <text x="393" y="84">L</text>
+            <rect class="fingerMap-little fingerMap-home" x="417" y="58" width="40" height="40" rx="5" />
+            <text x="437" y="84">;</text>
+            <rect class="fingerMap-little" x="43" y="106" width="40" height="40" rx="5" />
+            <text x="63" y="132">Z</text>
+            <rect class="fingerMap-ring" x="87" y="106" width="40" height="40" rx="5" />
+            <text x="107" y="132">X</text>
+            <rect class="fingerMap-middle" x="131" y="106" width="40" height="40" rx="5" />
+            <text x="151" y="132">C</text>
+            <rect class="fingerMap-index" x="175" y="106" width="40" height="40" rx="5" />
+            <text x="195" y="132">V</text>
+            <rect class="fingerMap-index" x="219" y="106" width="40" height="40" rx="5" />
+            <text x="239" y="132">B</text>
+            <rect class="fingerMap-index" x="263" y="106" width="40" height="40" rx="5" />
+            <text x="283" y="132">N</text>
+            <rect class="fingerMap-index" x="307" y="106" width="40" height="40" rx="5" />
+            <text x="327" y="132">M</text>
+            <rect class="fingerMap-middle" x="351" y="106" width="40" height="40" rx="5" />
+            <text x="371" y="132">,</text>
+            <rect class="fingerMap-ring" x="395" y="106" width="40" height="40" rx="5" />
+            <text x="415" y="132">.</text>
+            <rect class="fingerMap-little" x="439" y="106" width="40" height="40" rx="5" />
+            <text x="459" y="132">/</text>
+            <rect class="fingerMap-thumb" x="131" y="154" width="216" height="36" rx="5" />
+            <text x="239" y="177">SPACE</text>
+            <polyline class="fingerMap-split" points="228,6 228,52 239,54 239,100 261,102 261,148" />
+          </svg>
+          <ul class="diagramLegend">
+            <li><svg aria-hidden="true" viewBox="0 0 16 16"><rect class="fingerMap-little" x="1" y="1" width="14" height="14" rx="3" /></svg>Little fingers: Q A Z (left), P ; / (right)</li>
+            <li><svg aria-hidden="true" viewBox="0 0 16 16"><rect class="fingerMap-ring" x="1" y="1" width="14" height="14" rx="3" /></svg>Ring fingers: W S X (left), O L . (right)</li>
+            <li><svg aria-hidden="true" viewBox="0 0 16 16"><rect class="fingerMap-middle" x="1" y="1" width="14" height="14" rx="3" /></svg>Middle fingers: E D C (left), I K , (right)</li>
+            <li><svg aria-hidden="true" viewBox="0 0 16 16"><rect class="fingerMap-index" x="1" y="1" width="14" height="14" rx="3" /></svg>Index fingers: R T F G V B (left), Y U H J N M (right)</li>
+            <li><svg aria-hidden="true" viewBox="0 0 16 16"><rect class="fingerMap-thumb" x="1" y="1" width="14" height="14" rx="3" /></svg>Thumbs: space</li>
+          </ul>
+          <figcaption>
+            The letter keys marked by finger, each with its own pattern. The dashed line splits the left
+            hand from the right, the home row is outlined, and the short lines
+            on F and J mark the bumps you can feel.
+          </figcaption>
+        </figure>
         <div class="tableWrap" tabindex="0" role="region" aria-label="table: QWERTY finger-to-key assignments">
           <table>
             <thead>
@@ -490,6 +596,31 @@
           explains how rooms and Quick Match work.
         </p>
 
+        <h3>A five-minute home row drill</h3>
+        <p>
+          Set up the drill in custom mode:
+        </p>
+        <ol>
+          <li>Open the <a href="/">typing test</a>.</li>
+          <li>
+            Click <strong>custom</strong> in the bar above the words, then click
+            <strong>change</strong>. On a phone, tap test settings, tap custom,
+            then tap change.
+          </li>
+          <li>Paste the drill text below into the box, choose random, set a limit of 50 words, and click <strong>ok</strong>.</li>
+        </ol>
+        <pre class="formula" tabindex="0" role="region" aria-label="drill text: home row words">as sad dad fad lad all fall hall glass flask ask had has gas half salad alfalfa</pre>
+        <p>
+          Every word uses only home row keys, so no finger should leave its
+          row except the index fingers reaching in for <kbd>g</kbd> and
+          <kbd>h</kbd>. Go slowly enough to stay above 95% accuracy. When it
+          feels easy, add the top row with words like "the", "you" and "were",
+          or work through the week-by-week plan in the
+          <a href="/guide/touch-typing-beginners">beginner's touch typing guide</a>.
+          For a daily routine to fit this into, see the
+          <a href="/guide/typing-tips">typing tips</a>.
+        </p>
+
         <h2>Frequently asked questions</h2>
         <h3>What is the home row?</h3>
         <p>
@@ -509,6 +640,13 @@
           Mostly. The thumbs cover <kbd>space</kbd>, and often <kbd>alt</kbd>
           and, on a Mac, <kbd>cmd</kbd>. Using one thumb for space or
           alternating both is fine.
+        </p>
+        <h3>Which fingers go on which home row keys?</h3>
+        <p>
+          Left little finger on <kbd>a</kbd>, ring on <kbd>s</kbd>, middle on
+          <kbd>d</kbd> and index on <kbd>f</kbd>. Right index on <kbd>j</kbd>,
+          middle on <kbd>k</kbd>, ring on <kbd>l</kbd> and little finger on
+          <kbd>;</kbd>. Both thumbs rest over the space bar.
         </p>
         <h3>Why are there bumps on F and J?</h3>
         <p>
