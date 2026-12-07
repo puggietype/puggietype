@@ -6,7 +6,7 @@ import { getIsScreenshotting } from "../../../../states/core";
 export const ACCURACY_TIP_THRESHOLD = 95;
 
 export const METRICS_GUIDE = {
-  linkText: "How WPM and accuracy are worked out",
+  linkText: "See how WPM and accuracy are worked out",
   href: "/guide/wpm-accuracy",
 };
 
