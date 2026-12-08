@@ -370,6 +370,137 @@ td {
   outline-offset: 2px;
 }
 
+// inline svg diagrams in guides: scale with the column, colours follow the theme
+.diagram {
+  margin: 1.5rem 0;
+
+  > svg {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    font-family: var(--font);
+  }
+
+  figcaption {
+    color: var(--sub-color);
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+  }
+}
+
+.diagramLegend {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+}
+
+// finger zones: each finger gets its own texture (not colour alone), the same
+// on both hands. Textures come from <pattern> defs in the diagram svg.
+.fingerMap {
+  text {
+    fill: var(--text-color);
+    font-size: 18px;
+    text-anchor: middle;
+  }
+}
+
+.fingerMap-little,
+.fingerMap-ring,
+.fingerMap-middle,
+.fingerMap-index,
+.fingerMap-thumb {
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.fingerMap-little,
+.fingerMap-bg {
+  fill: var(--sub-alt-color);
+}
+
+.fingerMap-ring {
+  fill: url("#fmRing");
+}
+
+.fingerMap-middle {
+  fill: url("#fmMiddle");
+}
+
+.fingerMap-index,
+.fingerMap-indexBase {
+  fill: var(--main-color);
+  fill-opacity: 0.35;
+}
+
+.fingerMap-index {
+  fill: url("#fmIndex");
+}
+
+.fingerMap-hatch {
+  stroke: var(--main-color);
+  stroke-width: 1.6;
+}
+
+.fingerMap-dot {
+  fill: var(--main-color);
+}
+
+.fingerMap-thumb {
+  fill: var(--sub-alt-color);
+}
+
+.fingerMap .fingerMap-home {
+  stroke: var(--main-color);
+  stroke-width: 3;
+}
+
+.fingerMap-bump {
+  fill: var(--text-color);
+  stroke: var(--text-color);
+  stroke-width: 1;
+}
+
+.fingerMap-split {
+  fill: none;
+  stroke: var(--sub-color);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.routineChart {
+  text {
+    fill: var(--text-color);
+    font-size: 15px;
+  }
+
+  .routineChart-axis {
+    fill: var(--sub-color);
+    font-size: 13px;
+  }
+}
+
+.routineChart-track {
+  fill: var(--sub-alt-color);
+}
+
+.routineChart-bar {
+  fill: var(--main-color);
+}
+
 @media (width < 600px) {
   .tableWrap table {
     min-width: 34rem;
