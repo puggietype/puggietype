@@ -47,10 +47,10 @@ export function ResultGuidePrompt(props: { acc: number }): JSXElement {
           {tip().linkText}
         </a>
         .{" "}
+        {/* the full stop sits inside the link so it never wraps onto a line of its own */}
         <a class="underline" href={METRICS_GUIDE.href}>
-          {METRICS_GUIDE.linkText}
+          {METRICS_GUIDE.linkText}.
         </a>
-        .
       </p>
     </Show>
   );

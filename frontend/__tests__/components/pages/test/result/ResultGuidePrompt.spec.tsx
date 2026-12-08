@@ -36,8 +36,9 @@ describe("ResultGuidePrompt", () => {
     expect(links[0]).toHaveAttribute("href", "/guide/type-faster");
     expect(links[0]).toHaveTextContent("practice plan for typing faster");
     expect(links[1]).toHaveAttribute("href", "/guide/wpm-accuracy");
-    expect(links[1]).toHaveTextContent(
-      "See how WPM and accuracy are worked out",
+    // the full stop is inside the link, so it can't wrap onto its own line
+    expect(links[1]?.textContent).toBe(
+      "See how WPM and accuracy are worked out.",
     );
     expect(container.textContent).toBe(
       "Want to get faster? Our guide has a practice plan for typing faster. See how WPM and accuracy are worked out.",
