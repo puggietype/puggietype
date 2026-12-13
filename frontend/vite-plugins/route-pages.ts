@@ -11,8 +11,8 @@ import { canonicalUrl } from "../src/ts/utils/site-url";
  * Writes dist/race.html and dist/leaderboards.html: copies of the final
  * index.html (same scripts, styles and app shell, so the app boots and routes
  * exactly as from /) with the route's own title, description, Open Graph and
- * Twitter tags, canonical url, and crawlable intro in place of the home page
- * intro. Pages serves them at /race and /leaderboards (no rewrite to / in
+ * Twitter tags, canonical url, JSON-LD, and crawlable intro in place of the
+ * home page's. Pages serves them at /race and /leaderboards (no rewrite to / in
  * static/_redirects for those paths).
  *
  * Must run after the plugins that rewrite index.html and before pages-headers
@@ -118,6 +118,25 @@ export function toRoutePageHtml(
     /<link\b[^>]*\brel=["']?canonical["']?[^>]*>/i,
     `<link rel="canonical" href="${url}">`,
     "canonical",
+  );
+  // the home page's WebSite block belongs on / only
+  const ld = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: route.title,
+    description: route.description,
+    url,
+    isPartOf: {
+      "@type": "WebSite",
+      name: "PuggieType",
+      url: canonicalUrl("/"),
+    },
+  }).replace(/</g, "\\u003c");
+  out = replaceOnce(
+    out,
+    /<script\b[^>]*\btype=["']?application\/ld\+json["']?[^>]*>[\s\S]*?<\/script>/i,
+    `<script type="application/ld+json">${ld}</script>`,
+    "JSON-LD",
   );
   out = replaceOnce(
     out,

@@ -117,6 +117,22 @@ describe("toRoutePageHtml", () => {
       expect(out).not.toMatch(/name="robots"/);
     });
 
+    it(`${route.path}: a WebPage JSON-LD block instead of the home WebSite`, () => {
+      const blocks = [
+        ...out.matchAll(
+          /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+        ),
+      ].map((m) => JSON.parse(m[1] ?? "") as Record<string, unknown>);
+      expect(blocks).toHaveLength(1);
+      expect(blocks[0]).toMatchObject({
+        "@type": "WebPage",
+        name: route.title,
+        description: route.description,
+        url,
+      });
+      expect(out).not.toContain('"@type": "WebSite",');
+    });
+
     it(`${route.path}: swaps the home intro for its own, same app shell`, () => {
       expect(out).not.toContain("A free minimalist typing test</h1>");
       expect(out.match(/id="siteIntro"/g)).toHaveLength(1);
@@ -136,7 +152,7 @@ describe("toRoutePageHtml", () => {
   it("handles minified html (unquoted attributes)", () => {
     const route = PRERENDERED_ROUTES[0] as (typeof PRERENDERED_ROUTES)[0];
     const out = toRoutePageHtml(
-      "<html><head><title>Home</title><meta name=name content=x><meta name=description content=x><meta property=og:title content=x><meta property=og:description content=x><meta property=og:url content=https://puggietype.com/><link rel=canonical href=https://puggietype.com/><meta name=twitter:title content=x><meta name=twitter:description content=x></head><body><div id=app></div><section id=siteIntro class=preload><h1>Home</h1></section><script type=module src=/js/app.js></script></body></html>",
+      '<html><head><title>Home</title><meta name=name content=x><meta name=description content=x><meta property=og:title content=x><meta property=og:description content=x><meta property=og:url content=https://puggietype.com/><link rel=canonical href=https://puggietype.com/><meta name=twitter:title content=x><meta name=twitter:description content=x><script type=application/ld+json>{"@type":"WebSite"}</script></head><body><div id=app></div><section id=siteIntro class=preload><h1>Home</h1></section><script type=module src=/js/app.js></script></body></html>',
       route,
       '<section id="siteIntro" data-page="race"><h1>Race</h1>\n  <p>x</p></section>',
     );
@@ -150,6 +166,7 @@ describe("toRoutePageHtml", () => {
     expect(out).toContain("<div id=app></div>");
     expect(out).toContain("<script type=module src=/js/app.js></script>");
     expect(out).not.toMatch(/content=x/);
+    expect(out).not.toContain('"@type":"WebSite"}');
   });
 
   it("fails the build when index.html lacks a tag it replaces", () => {
