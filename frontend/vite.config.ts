@@ -293,6 +293,10 @@ function getBuildOptions({
         // directory index: dist/guide/index.html is served at /guide/
         "guide/index": path.resolve(__dirname, "src/guide/index.html"),
         "guide/about": path.resolve(__dirname, "src/guide/about.html"),
+        "guide/editorial-policy": path.resolve(
+          __dirname,
+          "src/guide/editorial-policy.html",
+        ),
         "guide/wpm-accuracy": path.resolve(
           __dirname,
           "src/guide/wpm-accuracy.html",

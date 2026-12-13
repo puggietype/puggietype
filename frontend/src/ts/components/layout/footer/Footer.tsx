@@ -98,6 +98,9 @@ export function Footer(): JSXElement {
             <a class={linkClass} href="/guide/">
               guides
             </a>
+            <a class={linkClass} href="/guide/editorial-policy">
+              editorial policy
+            </a>
             <a class={linkClass} href="/contact">
               contact
             </a>

@@ -24,6 +24,7 @@ describe("static routing", () => {
   // plain html pages (src/<path>.html), served by pages at the clean url
   const staticPages = [
     "/guide/about",
+    "/guide/editorial-policy",
     "/faq",
     "/guide/wpm-accuracy",
     "/guide/typing-tips",
