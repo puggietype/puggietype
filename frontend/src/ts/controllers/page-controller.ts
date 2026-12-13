@@ -4,6 +4,7 @@ import { waitForShownPage } from "../components/pages/Pages";
 import * as Misc from "../utils/misc";
 import * as Strings from "../utils/strings";
 import { canonicalUrl } from "../utils/site-url";
+import { pageSeo, updateRouteMeta } from "../utils/route-meta";
 import {
   getActivePage,
   setActivePage,
@@ -174,8 +175,11 @@ function updateOpenGraphUrl(): void {
 }
 
 function updateTitle(nextPage: { id: string }): void {
+  const seo = pageSeo(nextPage.id);
   if (nextPage.id === "test") {
     Misc.updateTitle();
+  } else if (seo !== undefined) {
+    Misc.updateTitle(seo.title);
   } else {
     const titleString = Strings.capitalizeFirstLetterOfEachWord(nextPage.id);
     Misc.updateTitle(`${titleString} | puggietype`);
@@ -322,6 +326,7 @@ export async function change(
     setLoadingShown(false);
   });
   updateOpenGraphUrl();
+  updateRouteMeta(nextPage.id, window.location.pathname);
 
   //next page
   await nextPage.beforeShow({

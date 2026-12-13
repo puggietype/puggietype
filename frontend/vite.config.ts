@@ -34,6 +34,7 @@ import { injectPreload } from "./vite-plugins/inject-preload";
 import { inlineStaticPageCss } from "./vite-plugins/inline-static-css";
 import { steamAssetClearance } from "./vite-plugins/steam-asset-clearance";
 import { notFoundPage } from "./vite-plugins/not-found-page";
+import { routePages } from "./vite-plugins/route-pages";
 import { legalMarkdown } from "./vite-plugins/legal-markdown";
 import { KEEP_COMMENTS } from "./vite-plugins/email-off";
 import { staticConsentScript } from "./vite-plugins/static-consent-script";
@@ -247,6 +248,7 @@ function getPlugins({
     injectPreload(),
     inlineStaticPageCss(),
     notFoundPage(),
+    routePages(),
     accountsRedirects({ enabled: isAccountsEnabled(env) }),
     minifyJson(),
     pagesHeaders({

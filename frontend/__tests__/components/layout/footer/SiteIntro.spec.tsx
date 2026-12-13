@@ -63,6 +63,21 @@ describe("SiteIntro", () => {
     expect(wrapper.classList.contains("hidden")).toBe(false);
   });
 
+  it("a route intro shows only on the page named by data-page", () => {
+    document.getElementById("siteIntro")?.setAttribute("data-page", "race");
+    setPage("race");
+    const { container } = render(() => <SiteIntro />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.classList.contains("hidden")).toBe(false);
+
+    setPage("test");
+    expect(wrapper.classList.contains("hidden")).toBe(true);
+    setPage("leaderboards");
+    expect(wrapper.classList.contains("hidden")).toBe(true);
+    setPage("race");
+    expect(wrapper.classList.contains("hidden")).toBe(false);
+  });
+
   it("renders nothing without the static intro", () => {
     document.getElementById("siteIntro")?.remove();
     const { container } = render(() => <SiteIntro />);

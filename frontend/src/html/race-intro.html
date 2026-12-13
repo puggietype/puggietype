@@ -1,0 +1,74 @@
+<!--
+  intro for /race. vite-plugins/route-pages.ts swaps it in for
+  html/site-intro.html when it writes dist/race.html, so it keeps the same id
+  and styles. data-page tells SiteIntro.tsx which page shows it.
+-->
+<!-- prettier-ignore -->
+<section
+  id="siteIntro"
+  class="preload"
+  data-page="race"
+  aria-labelledby="siteIntroHeading"
+>
+  <h1 id="siteIntroHeading">Typing races with friends or other players</h1>
+  <h2>How a race works</h2>
+  <p>
+    A race is a typing test you take at the same time as other people. Everyone
+    types the same words, chosen by the server. After a short countdown the
+    keyboard unlocks and you all start together. While you type, you can see the
+    other players' carets in the text. A progress bar for each player shows how
+    far along they are and their live speed in words per minute. When the race
+    ends, the podium shows each player's place, speed, raw speed and accuracy.
+    In a timed race the place goes by speed; in a word count race it goes to
+    whoever finishes first.
+  </p>
+  <h2>Three ways to race</h2>
+  <p>
+    Quick Match puts you in a 30-second English race with players near your
+    speed. To find them, your browser sends the average speed of your last 10
+    valid 30-second English solo tests. If nobody suitable turns up within about
+    15 seconds, Pug Bots join the race. They are computer-controlled racers, and
+    each one carries a visible "Bot" label and the pace it aims for.
+  </p>
+  <p>
+    A private room is for racing people you know. Create one and share the
+    invite link or the room code. The host picks the test: 15, 30, 60 or 120
+    seconds, or 10, 25, 50 or 100 words, with optional punctuation and numbers
+    and a choice of language. Up to eight players can join. The host can start
+    once there are at least two players and everyone else is ready, and can
+    start a rematch when the race is over.
+  </p>
+  <p>
+    A host can also list their room in Open Rooms. The list shows each room's
+    settings, how many players are in it, any Pug Bots and how long ago it was
+    opened. It never shows nicknames.
+  </p>
+  <h2>No account needed</h2>
+  <p>
+    Racing is for ages 13 and over. You don't need an account: when you join,
+    you are given a random nickname. There is no typed chat. Race results are
+    not saved to an account and do not go on the leaderboards, which show solo
+    test scores only.
+  </p>
+  <h2>Fair play</h2>
+  <p>
+    The server checks every result instead of trusting the browser, and flags
+    speeds that aren't possible. You can't paste, copy or select text in the
+    typing area. Players can report someone for cheating, and a host can kick a
+    player from the lobby or the results screen.
+  </p>
+  <p>
+    The <a href="/guide/multiplayer">multiplayer guide</a> covers rooms, Quick Match and fair play in more detail. To see how your speed and accuracy are worked out, read <a href="/guide/wpm-accuracy">how WPM and accuracy work</a>.
+  </p>
+  <nav aria-label="guides">
+    <a href="/">Take a solo typing test</a>
+    <a href="/leaderboards">Leaderboards</a>
+    <a href="/guide/multiplayer">Multiplayer races</a>
+    <a href="/guide/wpm-accuracy">How WPM and accuracy work</a>
+    <a href="/guide/typing-test-math">Typing test math, in depth</a>
+    <a href="/guide/modes-settings">Modes and settings</a>
+    <a href="/guide/">All guides</a>
+    <a href="/faq">FAQ</a>
+    <a href="/guide/editorial-policy">Editorial policy</a>
+  </nav>
+</section>
