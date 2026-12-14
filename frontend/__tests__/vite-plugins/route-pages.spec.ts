@@ -49,10 +49,12 @@ describe("route intros", () => {
       .replace(/\s+/g, " ")
       .trim();
 
-    it(`${route.path}: one h1, tagged for its page, linking the guides`, () => {
+    it(`${route.path}: h2 heading under the page h1, tagged for its page, linking the guides`, () => {
       expect(intro).toMatch(/<section\s+id="siteIntro"\s+class="preload"/);
       expect(intro).toContain(`data-page="${route.page}"`);
-      expect(intro.match(/<h1\b/g)).toHaveLength(1);
+      // the route page renders its own h1 (leaderboards), the intro sits below
+      expect(intro).not.toMatch(/<h1\b/);
+      expect(intro).toMatch(/<h2 id="siteIntroHeading">/);
       expect(intro).toContain('href="/guide/wpm-accuracy"');
       expect(intro).toContain('href="/guide/editorial-policy"');
       expect(intro).not.toMatch(/<style|<script/i);
@@ -137,7 +139,7 @@ describe("toRoutePageHtml", () => {
       expect(out).not.toContain("A free minimalist typing test</h1>");
       expect(out.match(/id="siteIntro"/g)).toHaveLength(1);
       expect(out).toContain(`data-page="${route.page}"`);
-      expect(out.match(/<h1\b/g)).toHaveLength(1);
+      expect(out).not.toMatch(/<h1\b/);
       // the intro styles, app shell and app bundle are untouched
       expect(out).toContain("#siteIntro.preload");
       expect(out).toContain('<load src="html/app-shell.html" />');
@@ -224,7 +226,7 @@ describe.skipIf(!existsSync(path.join(dist, "race.html")))(
         expect(moduleScripts(page).length).toBeGreaterThan(0);
         expect(moduleScripts(page)).toEqual(moduleScripts(index));
         expect(stylesheets(page)).toEqual(stylesheets(index));
-        expect(page.match(/<h1\b/g)).toHaveLength(1);
+        expect(page).not.toMatch(/<h1\b/);
       });
     }
   },
