@@ -447,6 +447,15 @@ describe("core guides", () => {
           expect(main).toContain(`href="${other}"`);
         }
       });
+
+      it("has an iso datePublished no later than dateModified", () => {
+        const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+        const published = String(article?.["datePublished"]);
+        const modified = String(article?.["dateModified"]);
+        expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+        expect(published <= modified).toBe(true);
+      });
     });
   }
 
