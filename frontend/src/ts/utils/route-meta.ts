@@ -5,6 +5,7 @@ import {
   isIndexableAppPath,
   type RouteSeo,
 } from "../constants/route-seo";
+import { canonicalUrl } from "./site-url";
 
 /** Own title and description for pages with a prerendered route (race, leaderboards). */
 export function pageSeo(pageId: string): RouteSeo | undefined {
@@ -26,11 +27,23 @@ function setMeta(
 }
 
 /**
- * Keeps the head in step with client-side navigation: the description and
- * share tags of the shown page (the home page's for pages without their own),
- * and robots noindex everywhere except the indexable app paths.
+ * Keeps the head in step with client-side navigation and in-page URL
+ * changes (a race lobby's /r/CODE): canonical and og:url for the path, the
+ * description and share tags of the shown page (the home page's for pages
+ * without their own), and robots noindex everywhere except the indexable app
+ * paths.
  */
 export function updateRouteMeta(pageId: string, pathname: string): void {
+  const url = canonicalUrl(pathname);
+  setMeta("property", "og:url", url);
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (canonical === null) {
+    canonical = document.createElement("link");
+    canonical.setAttribute("rel", "canonical");
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute("href", url);
+
   const seo = pageSeo(pageId) ?? HOME_SEO;
   setMeta("name", "description", seo.description);
   setMeta("property", "og:title", seo.title);

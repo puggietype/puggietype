@@ -105,4 +105,25 @@ describe("updateRouteMeta", () => {
     expect(meta('meta[name="description"]')).toBe(HOME_SEO.description);
     expect(meta('meta[property="og:title"]')).toBe(HOME_SEO.title);
   });
+
+  it("points canonical and og:url at the path, as on a direct load", () => {
+    const canonical = (): string | null | undefined =>
+      document.head
+        .querySelector('link[rel="canonical"]')
+        ?.getAttribute("href");
+    updateRouteMeta("race", "/r/ABC234");
+    expect(canonical()).toBe("https://puggietype.com/r/ABC234");
+    expect(meta('meta[property="og:url"]')).toBe(
+      "https://puggietype.com/r/ABC234",
+    );
+    updateRouteMeta("race", "/race/");
+    expect(canonical()).toBe("https://puggietype.com/race");
+    expect(meta('meta[property="og:url"]')).toBe("https://puggietype.com/race");
+    expect(
+      document.head.querySelectorAll('link[rel="canonical"]'),
+    ).toHaveLength(1);
+    expect(
+      document.head.querySelectorAll('meta[property="og:url"]'),
+    ).toHaveLength(1);
+  });
 });

@@ -3,7 +3,6 @@ import { setInviteCode } from "../multiplayer/store";
 import { waitForShownPage } from "../components/pages/Pages";
 import * as Misc from "../utils/misc";
 import * as Strings from "../utils/strings";
-import { canonicalUrl } from "../utils/site-url";
 import { pageSeo, updateRouteMeta } from "../utils/route-meta";
 import {
   getActivePage,
@@ -153,26 +152,6 @@ const pages = {
     },
   }),
 };
-
-function updateOpenGraphUrl(): void {
-  const url = canonicalUrl(window.location.pathname);
-
-  let ogUrlTag = document.querySelector('meta[property="og:url"]');
-  if (ogUrlTag === null) {
-    ogUrlTag = document.createElement("meta");
-    ogUrlTag.setAttribute("property", "og:url");
-    document.head.appendChild(ogUrlTag);
-  }
-  ogUrlTag.setAttribute("content", url);
-
-  let canonicalTag = document.querySelector('link[rel="canonical"]');
-  if (canonicalTag === null) {
-    canonicalTag = document.createElement("link");
-    canonicalTag.setAttribute("rel", "canonical");
-    document.head.appendChild(canonicalTag);
-  }
-  canonicalTag.setAttribute("href", url);
-}
 
 function updateTitle(nextPage: { id: string }): void {
   const seo = pageSeo(nextPage.id);
@@ -325,7 +304,6 @@ export async function change(
     setActivePage(nextPage.id);
     setLoadingShown(false);
   });
-  updateOpenGraphUrl();
   updateRouteMeta(nextPage.id, window.location.pathname);
 
   //next page
