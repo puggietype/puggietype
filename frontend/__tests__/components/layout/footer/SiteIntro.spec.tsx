@@ -5,10 +5,12 @@ import { createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const [page, setPage] = createSignal("test");
+const [rendered, setRendered] = createSignal<string | undefined>("test");
 const [focus, setFocus] = createSignal(false);
 
 vi.mock("../../../../src/ts/states/core", () => ({
   getActivePage: () => page(),
+  getRenderedPage: () => rendered(),
 }));
 vi.mock("../../../../src/ts/states/test", () => ({
   getFocus: () => focus(),
@@ -19,6 +21,7 @@ import { SiteIntro } from "../../../../src/ts/components/layout/footer/SiteIntro
 describe("SiteIntro", () => {
   beforeEach(() => {
     setPage("test");
+    setRendered("test");
     setFocus(false);
     document.body.insertAdjacentHTML(
       "afterbegin",
@@ -66,6 +69,7 @@ describe("SiteIntro", () => {
   it("a route intro shows only on the page named by data-page", () => {
     document.getElementById("siteIntro")?.setAttribute("data-page", "race");
     setPage("race");
+    setRendered("race");
     const { container } = render(() => <SiteIntro />);
     const wrapper = container.firstElementChild as HTMLElement;
     expect(wrapper.classList.contains("hidden")).toBe(false);
@@ -75,6 +79,18 @@ describe("SiteIntro", () => {
     setPage("leaderboards");
     expect(wrapper.classList.contains("hidden")).toBe(true);
     setPage("race");
+    expect(wrapper.classList.contains("hidden")).toBe(false);
+  });
+
+  it("waits for its page to render, so it never sits in an empty page", () => {
+    document.getElementById("siteIntro")?.setAttribute("data-page", "race");
+    setPage("race");
+    setRendered(undefined);
+    const { container } = render(() => <SiteIntro />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.classList.contains("hidden")).toBe(true);
+
+    setRendered("race");
     expect(wrapper.classList.contains("hidden")).toBe(false);
   });
 

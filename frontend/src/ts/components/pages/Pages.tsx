@@ -3,6 +3,7 @@ import { animate } from "animejs";
 import {
   children,
   Component,
+  createEffect,
   createMemo,
   createSignal,
   ErrorBoundary,
@@ -15,7 +16,12 @@ import {
 import { Dynamic } from "solid-js/web";
 
 import { PageName } from "../../pages/page";
-import { getActivePage, isAuthenticated } from "../../states/core";
+import {
+  getActivePage,
+  getRenderedPage,
+  isAuthenticated,
+  setRenderedPage,
+} from "../../states/core";
 import { isLoadingShown } from "../../states/loading-page";
 import { cn } from "../../utils/cn";
 import { applyReducedMotion } from "../../utils/misc";
@@ -198,9 +204,30 @@ function Page(props: { name: PageName; entry: PageRegistryEntry }): JSXElement {
             </p>
           }
         >
-          <Dynamic component={props.entry.component} />
+          <PageContent name={props.name} component={props.entry.component} />
         </ErrorBoundary>
       </Show>
     </div>
   );
+}
+
+/**
+ * The page component, reporting once it put something in the DOM: a lazy
+ * page renders nothing until its chunk loads.
+ */
+function PageContent(props: {
+  name: PageName;
+  component: Component;
+}): JSXElement {
+  const content = children(() => <Dynamic component={props.component} />);
+  createEffect(() => {
+    // a lazy page not loaded yet resolves to ""
+    if (content.toArray().some((node) => node instanceof Node)) {
+      setRenderedPage(props.name);
+    }
+  });
+  onCleanup(() => {
+    if (getRenderedPage() === props.name) setRenderedPage(undefined);
+  });
+  return <>{content()}</>;
 }
