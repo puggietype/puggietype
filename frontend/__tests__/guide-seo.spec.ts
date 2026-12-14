@@ -410,3 +410,51 @@ describe("guide seo", () => {
     });
   }
 });
+
+const CORE_GUIDES = [
+  "/guide/touch-typing-beginners",
+  "/guide/home-row-finger-placement",
+  "/guide/wpm-accuracy",
+];
+
+describe("core guides", () => {
+  for (const p of CORE_GUIDES) {
+    describe(p, () => {
+      const html = renderPage(pageOf(p));
+      const main = mainOf(html);
+
+      it("keeps the title and description in search snippet range", () => {
+        const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+        expect(title.length).toBeLessThanOrEqual(60);
+        const description = meta(html, "name", "description")[0] ?? "";
+        expect(description.length).toBeGreaterThanOrEqual(140);
+        expect(description.length).toBeLessThanOrEqual(155);
+      });
+
+      it("has four to six faqs", () => {
+        const count = visibleFaq(main).length;
+        expect(count).toBeGreaterThanOrEqual(4);
+        expect(count).toBeLessThanOrEqual(6);
+      });
+
+      it("draws diagrams without dots, patterns or dashes", () => {
+        expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+      });
+
+      it("links to the other two core guides", () => {
+        for (const other of CORE_GUIDES) {
+          if (other === p) continue;
+          expect(main).toContain(`href="${other}"`);
+        }
+      });
+    });
+  }
+
+  it("keeps dot styles out of the guide stylesheet", () => {
+    const scss = readFileSync(
+      path.join(srcDir, "styles/static-page.scss"),
+      "utf-8",
+    );
+    expect(scss).not.toMatch(/stroke-dasharray|fingerMap-dot|dotted/);
+  });
+});
