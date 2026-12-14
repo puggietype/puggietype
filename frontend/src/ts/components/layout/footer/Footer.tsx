@@ -85,7 +85,7 @@ export function Footer(): JSXElement {
           </div>
           {/* plain links: the static pages need a full page load */}
           <nav
-            class="flex items-center gap-2 p-2"
+            class="flex w-max max-w-[calc(100vw-1rem)] flex-wrap items-center gap-2 p-2 lg:flex-nowrap"
             aria-label="guides"
             data-testid="guide-links"
           >
@@ -98,7 +98,10 @@ export function Footer(): JSXElement {
             <a class={linkClass} href="/guide/">
               guides
             </a>
-            <a class={linkClass} href="/guide/editorial-policy">
+            <a
+              class={cn(linkClass, "whitespace-nowrap")}
+              href="/guide/editorial-policy"
+            >
               editorial policy
             </a>
             <a class={linkClass} href="/contact">
