@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="google-adsense-account" content="ca-pub-8233445679738428" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WPM and accuracy: how typing speed is measured | PuggieType</title>
+    <title>WPM and accuracy explained: how speed is scored | PuggieType</title>
     <link rel="stylesheet" href="/styles/static-page.scss" />
     <link
       rel="preload"
@@ -24,17 +24,17 @@
     <link rel="icon" href="/images/favicon/favicon.svg" type="image/svg+xml" />
     <meta
       name="description"
-      content="What WPM means and how typing speed, raw speed, accuracy and consistency are calculated, with worked examples and a way to check your own result."
+      content="WPM and accuracy explained: how a typing test turns keypresses into words per minute, raw speed and accuracy, with worked examples and a drill to try."
     />
     <link rel="canonical" href="https://puggietype.com/guide/wpm-accuracy" />
     <meta property="og:site_name" content="puggietype" />
     <meta
       property="og:title"
-      content="WPM and accuracy: how typing speed is measured | PuggieType"
+      content="WPM and accuracy explained: how speed is scored | PuggieType"
     />
     <meta
       property="og:description"
-      content="What WPM means and how typing speed, raw speed, accuracy and consistency are calculated, with worked examples and a way to check your own result."
+      content="WPM and accuracy explained: how a typing test turns keypresses into words per minute, raw speed and accuracy, with worked examples and a drill to try."
     />
     <meta
       property="og:url"
@@ -55,11 +55,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="WPM and accuracy: how typing speed is measured | PuggieType"
+      content="WPM and accuracy explained: how speed is scored | PuggieType"
     />
     <meta
       name="twitter:description"
-      content="What WPM means and how typing speed, raw speed, accuracy and consistency are calculated, with worked examples and a way to check your own result."
+      content="WPM and accuracy explained: how a typing test turns keypresses into words per minute, raw speed and accuracy, with worked examples and a drill to try."
     />
     <meta
       name="twitter:image"
@@ -74,9 +74,9 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "dateModified": "2026-12-07",
-        "headline": "What WPM means and how speed and accuracy are calculated",
-        "description": "What WPM means and how typing speed, raw speed, accuracy and consistency are calculated, with worked examples and a way to check your own result.",
+        "dateModified": "2026-12-14",
+        "headline": "WPM and accuracy explained: how typing speed is calculated",
+        "description": "WPM and accuracy explained: how a typing test turns keypresses into words per minute, raw speed and accuracy, with worked examples and a drill to try.",
         "url": "https://puggietype.com/guide/wpm-accuracy",
         "mainEntityOfPage": "https://puggietype.com/guide/wpm-accuracy",
         "image": "https://puggietype.com/images/og/puggietype-share.png",
@@ -102,23 +102,15 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What does WPM stand for?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Words per minute. Typing tests count every five characters, including spaces, as one word, so texts with long and short words can be compared fairly."
-            }
-          },
-          {
-            "@type": "Question",
             "name": "How is WPM calculated?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Take the characters of the words you typed correctly, plus the space after each one, divide by 5, then divide by the test length in minutes. 150 correct characters in a 30-second test is 30 words in half a minute, which is 60 WPM."
+              "text": "WPM stands for words per minute. Take the characters of the words you typed correctly, plus the space after each one, divide by 5 to get standard words, then divide by the test length in minutes. 150 correct characters in a 30-second test is 30 words in half a minute, which is 60 WPM."
             }
           },
           {
             "@type": "Question",
-            "name": "What is the difference between WPM and raw?",
+            "name": "What is the difference between WPM and raw WPM?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "WPM counts only words you typed completely correctly. Raw counts every character you typed, including mistakes and extra letters. A big gap between them means many words were lost to small slips."
@@ -126,18 +118,18 @@
           },
           {
             "@type": "Question",
-            "name": "Why is my accuracy below 100% when my text is correct?",
+            "name": "How is typing accuracy calculated?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Accuracy is measured keypress by keypress, as you type. If you pressed a wrong key and then fixed it, the text ends up correct but the wrong keypress still counts against your accuracy."
+              "text": "Accuracy, shown as acc on the result screen, is correct keypresses divided by all correct and incorrect keypresses, as a percentage. 171 right out of 180 is 95%."
             }
           },
           {
             "@type": "Question",
-            "name": "Does backspace lower accuracy?",
+            "name": "Why is my accuracy below 100% when my text is correct?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Not by itself. Backspace is not counted as a correct or incorrect keypress. What lowers accuracy is the wrong key you pressed before deleting it."
+              "text": "Accuracy is measured keypress by keypress, as you type. If you pressed a wrong key and then fixed it, the text ends up correct but the wrong keypress still counts. Backspace itself is not counted either way; what lowers accuracy is the wrong key you pressed before deleting it."
             }
           },
           {
@@ -150,15 +142,7 @@
           },
           {
             "@type": "Question",
-            "name": "What does acc mean on the result screen?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "acc is short for accuracy: correct keypresses divided by all correct and incorrect keypresses, as a percentage. 171 right out of 180 is 95%."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why is my result marked invalid?",
+            "name": "Why is my typing test result marked invalid?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "The result screen marks a test invalid in cases such as these: it was too short (a timed test under 15 seconds or a word test under 10 words), you stopped typing for the last five seconds, accuracy was below 75%, the speed was implausibly high, or it was a repeat of the same test. You still see the numbers, but the result isn't used for the speed estimate that places you in Quick Match."
@@ -176,22 +160,76 @@
       <!-- prose: oxfmt's htmlWhitespaceSensitivity "ignore" would split "</a>." -->
       <!-- prettier-ignore -->
       <main>
-        <h1>What WPM means and how speed and accuracy are calculated</h1>
-        <p class="last-updated">Last updated <time datetime="2026-12-07">December 7, 2026</time></p>
+        <h1>WPM and accuracy explained: how typing speed is calculated</h1>
+        <p class="last-updated">Last updated <time datetime="2026-12-14">December 14, 2026</time></p>
         <p class="lede">
-          Every PuggieType result shows four main numbers: wpm, raw, acc and
-          consistency. This page explains exactly how each one is worked out,
-          with worked examples you can check with a calculator.
+          WPM (words per minute) is the number of correctly typed characters,
+          spaces included, divided by five and then by the test length in
+          minutes, so 150 correct characters in 30 seconds is 60 WPM. Accuracy is
+          the percentage of your keypresses that were right, counted as you type,
+          which means a typo you fixed with backspace still lowers it. Raw speed
+          uses the same formula as WPM but counts every character you typed,
+          right or wrong.
         </p>
+        <aside class="startHere" aria-label="start here">
+          <p><strong>Start here:</strong></p>
+          <ol>
+            <li><a href="/guide/touch-typing-beginners">Touch typing for beginners</a>: the method and an eight-week plan</li>
+            <li><a href="/guide/home-row-finger-placement">Home row finger placement</a>: where each finger rests and reaches</li>
+            <li><a href="/guide/wpm-accuracy" aria-current="page">WPM and accuracy explained</a>: what your results mean</li>
+          </ol>
+        </aside>
 
-        <h2>WPM and accuracy in plain terms</h2>
+        <h2>The four numbers on the result screen</h2>
         <p>
-          WPM means words per minute. A "word" is any five characters, spaces
-          included, and only words you typed correctly count. Accuracy is the
-          share of your keypresses that were right, counted as you type, so a
-          typo you fixed still counts against it. Together they tell you how
-          fast you produced correct text and how cleanly you got there.
+          Every PuggieType result shows four main numbers: <strong>wpm</strong>,
+          <strong>raw</strong>, <strong>acc</strong> and
+          <strong>consistency</strong>. WPM tells you how fast you produced
+          correct text. Raw tells you how fast your fingers were moving,
+          mistakes included. Accuracy tells you how cleanly you got there, and
+          consistency tells you how steady your pace was. The rest of this page
+          works out each one with examples you can check with a calculator.
         </p>
+        <figure class="diagram">
+          <svg class="scoreMap" viewBox="0 0 440 250" role="img" aria-labelledby="scoreMapTitle scoreMapDesc">
+            <title id="scoreMapTitle">How one short test feeds WPM, raw and accuracy</title>
+            <desc id="scoreMapDesc">The target text is "the pug ran ", twelve characters including three spaces. The typist typed "the pig ran ": eleven characters are correct and the i in pig is wrong. WPM counts only the eight characters of the two correct words, the and ran, with their spaces. Raw counts all twelve characters typed. Accuracy is eleven correct keypresses out of twelve, about 92%. Every five characters count as one word, so eight characters are 1.6 words and twelve characters are 2.4 words.</desc>
+            <text class="scoreMap-label" x="10" y="20">target</text>
+            <text class="scoreMap-label" x="10" y="72">typed</text>
+            <g class="scoreMap-target">
+              <text x="85" y="20">t</text><text x="113" y="20">h</text><text x="141" y="20">e</text><text x="169" y="20">␣</text>
+              <text x="197" y="20">p</text><text x="225" y="20">u</text><text x="253" y="20">g</text><text x="281" y="20">␣</text>
+              <text x="309" y="20">r</text><text x="337" y="20">a</text><text x="365" y="20">n</text><text x="393" y="20">␣</text>
+            </g>
+            <rect class="scoreMap-key" x="72" y="46" width="26" height="36" rx="4" /><text x="85" y="70">t</text>
+            <rect class="scoreMap-key" x="100" y="46" width="26" height="36" rx="4" /><text x="113" y="70">h</text>
+            <rect class="scoreMap-key" x="128" y="46" width="26" height="36" rx="4" /><text x="141" y="70">e</text>
+            <rect class="scoreMap-key" x="156" y="46" width="26" height="36" rx="4" /><text x="169" y="70">␣</text>
+            <rect class="scoreMap-key" x="184" y="46" width="26" height="36" rx="4" /><text x="197" y="70">p</text>
+            <rect class="scoreMap-key scoreMap-wrong" x="212" y="46" width="26" height="36" rx="4" /><text x="225" y="70">i</text>
+            <rect class="scoreMap-key" x="240" y="46" width="26" height="36" rx="4" /><text x="253" y="70">g</text>
+            <rect class="scoreMap-key" x="268" y="46" width="26" height="36" rx="4" /><text x="281" y="70">␣</text>
+            <rect class="scoreMap-key" x="296" y="46" width="26" height="36" rx="4" /><text x="309" y="70">r</text>
+            <rect class="scoreMap-key" x="324" y="46" width="26" height="36" rx="4" /><text x="337" y="70">a</text>
+            <rect class="scoreMap-key" x="352" y="46" width="26" height="36" rx="4" /><text x="365" y="70">n</text>
+            <rect class="scoreMap-key" x="380" y="46" width="26" height="36" rx="4" /><text x="393" y="70">␣</text>
+            <text class="scoreMap-note" x="225" y="100">wrong key</text>
+            <text class="scoreMap-label" x="10" y="132">WPM</text>
+            <rect class="scoreMap-bar" x="72" y="120" width="110" height="16" rx="3" />
+            <rect class="scoreMap-bar" x="296" y="120" width="110" height="16" rx="3" />
+            <text class="scoreMap-note" x="239" y="158">8 characters of correct words = 1.6 words</text>
+            <text class="scoreMap-label" x="10" y="186">raw</text>
+            <rect class="scoreMap-bar scoreMap-rawBar" x="72" y="174" width="334" height="16" rx="3" />
+            <text class="scoreMap-note" x="239" y="212">all 12 characters typed = 2.4 words</text>
+            <text class="scoreMap-label" x="10" y="240">acc</text>
+            <text class="scoreMap-sum" x="72" y="240">11 right of 12 keypresses ≈ 92%</text>
+          </svg>
+          <figcaption>
+            One wrong letter costs the whole word "pug" in WPM, but raw still
+            counts it, and accuracy loses one keypress out of twelve. Divide each
+            count of words by the test length in minutes to get a speed.
+          </figcaption>
+        </figure>
 
         <h2>Calculate your WPM by hand</h2>
         <p>
@@ -393,6 +431,26 @@ consistency = 100 x (1 - tanh(0.174 + 0.0018 + 0.00003)) ≈ 82.6%</pre>
           covers private rooms, Open Rooms and Quick Match; multiplayer is for ages
           13 and over.
         </p>
+        <h3>Why another typing test may give a different number</h3>
+        <p>
+          The five-character word is close to universal, but what happens to
+          mistakes is not. Many tests, including a lot of pre-employment ones,
+          first work out a gross speed from everything you typed and then
+          subtract a penalty for each error you left in the text, which gives a
+          net speed. PuggieType does something different: a word with a mistake
+          simply stops counting, and raw shows the gross side. A wrong letter in
+          a short word therefore costs less than one in a long word, while a
+          per-error penalty costs the same either way. Neither approach is
+          wrong, but it means a score from one site and a score from another are
+          not directly comparable. The
+          <a href="/guide/typing-test-for-jobs">job typing test guide</a>
+          compares gross and net speed in more detail.
+        </p>
+        <p>
+          Some tools also report characters per minute (CPM) instead of words.
+          Because a word is five characters, CPM is roughly five times WPM: 60
+          WPM is about 300 characters per minute.
+        </p>
 
         <h2>Reading your results</h2>
         <p>
@@ -428,43 +486,76 @@ consistency = 100 x (1 - tanh(0.174 + 0.0018 + 0.00003)) ≈ 82.6%</pre>
         </p>
         <p>
           If you are still looking at the keyboard, the biggest gain usually
-          comes from technique rather than speed drills: the
-          <a href="/guide/touch-typing-beginners">guide to learning touch typing</a>
-          and the <a href="/guide/home-row-finger-placement">home row finger placement guide</a>
-          are the place to start.
+          comes from technique rather than speed drills. The
+          <a href="/guide/touch-typing-beginners">touch typing for beginners guide</a>
+          shows how to learn to type without looking, and the
+          <a href="/guide/home-row-finger-placement">home row finger placement guide</a>
+          shows where each finger belongs. Both pay off in exactly the numbers
+          this page describes: fewer wrong keypresses means higher accuracy,
+          and fewer broken words means WPM closer to raw.
+        </p>
+
+        <h2>Drill: measure your own WPM and accuracy</h2>
+        <p>
+          This takes about five minutes and shows you which of the numbers is
+          holding you back. Use the same settings for all three runs.
+        </p>
+        <ol>
+          <li>
+            <strong>Baseline.</strong> Open the <a href="/">typing test</a>,
+            choose <strong>time</strong> and <strong>60</strong>, and make sure
+            punctuation and numbers are off. Type one test at your normal pace.
+            Write down wpm, raw and acc, and work out the gap between raw and
+            wpm.
+          </li>
+          <li>
+            <strong>Accuracy run.</strong> Take a second 60-second test at a pace
+            that feels a little too slow, aiming to finish above 97% accuracy.
+            Write down the same three numbers.
+          </li>
+          <li>
+            <strong>Compare.</strong> If the careful run gave you a similar or
+            higher WPM with a much smaller gap to raw, errors are costing you
+            more than speed is, and accuracy is what to train next. If WPM fell
+            clearly while accuracy barely moved, you were already typing cleanly
+            and can work on speed.
+          </li>
+        </ol>
+        <p>
+          You can check the arithmetic too. In a 60-second test the time is one
+          minute, so WPM times five is the number of characters that counted:
+          a 48 WPM result means about 240 characters of correct words and
+          spaces. Repeat the drill every week or two with the same settings,
+          rather than comparing single tests from different days.
         </p>
 
         <h2>Frequently asked questions</h2>
-        <h3>What does WPM stand for?</h3>
-        <p>
-          Words per minute. Typing tests count every five characters, including
-          spaces, as one word, so texts with long and short words can be compared
-          fairly.
-        </p>
         <h3>How is WPM calculated?</h3>
         <p>
-          Take the characters of the words you typed correctly, plus the space
-          after each one, divide by 5, then divide by the test length in minutes.
-          150 correct characters in a 30-second test is 30 words in half a minute,
-          which is 60 WPM.
+          WPM stands for words per minute. Take the characters of the words you
+          typed correctly, plus the space after each one, divide by 5 to get
+          standard words, then divide by the test length in minutes. 150 correct
+          characters in a 30-second test is 30 words in half a minute, which is
+          60 WPM.
         </p>
-        <h3>What is the difference between WPM and raw?</h3>
+        <h3>What is the difference between WPM and raw WPM?</h3>
         <p>
           WPM counts only words you typed completely correctly. Raw counts every
-          character you typed, including mistakes and extra letters. A big gap between them means many words
-          were lost to small slips.
+          character you typed, including mistakes and extra letters. A big gap
+          between them means many words were lost to small slips.
+        </p>
+        <h3>How is typing accuracy calculated?</h3>
+        <p>
+          Accuracy, shown as acc on the result screen, is correct keypresses
+          divided by all correct and incorrect keypresses, as a percentage. 171
+          right out of 180 is 95%.
         </p>
         <h3>Why is my accuracy below 100% when my text is correct?</h3>
         <p>
-          Accuracy is measured keypress by keypress, as you type. If you pressed a
-          wrong key and then fixed it, the text ends up correct but the wrong
-          keypress still counts against your accuracy.
-        </p>
-        <h3>Does backspace lower accuracy?</h3>
-        <p>
-          Not by itself. Backspace is not counted as a correct or incorrect
-          keypress. What lowers accuracy is the wrong key you pressed before
-          deleting it.
+          Accuracy is measured keypress by keypress, as you type. If you pressed
+          a wrong key and then fixed it, the text ends up correct but the wrong
+          keypress still counts. Backspace itself is not counted either way;
+          what lowers accuracy is the wrong key you pressed before deleting it.
         </p>
         <h3>What is raw accuracy?</h3>
         <p>
@@ -474,13 +565,7 @@ consistency = 100 x (1 - tanh(0.174 + 0.0018 + 0.00003)) ≈ 82.6%</pre>
           Raw well above WPM, with lower accuracy, means slips are costing you
           whole words.
         </p>
-        <h3>What does acc mean on the result screen?</h3>
-        <p>
-          acc is short for accuracy: correct keypresses divided by all correct
-          and incorrect keypresses, as a percentage. 171 right out of 180 is
-          95%.
-        </p>
-        <h3>Why is my result marked invalid?</h3>
+        <h3>Why is my typing test result marked invalid?</h3>
         <p>
           The result screen marks a test invalid in cases such as these: it was too short (a timed test under 15 seconds or a word test under 10 words), you stopped typing for the last five seconds, accuracy was below 75%, the speed was implausibly high, or it was a repeat of the same test. You still see the numbers, but the result isn't used for the speed estimate that places you in Quick Match.
         </p>
@@ -492,8 +577,8 @@ consistency = 100 x (1 - tanh(0.174 + 0.0018 + 0.00003)) ≈ 82.6%</pre>
           <li><a href="/guide/typing-test-for-jobs">How to prepare for a typing test for a job</a></li>
           <li><a href="/guide/improve-accuracy">How to improve typing accuracy</a></li>
           <li><a href="/guide/type-faster">How to type faster</a></li>
-          <li><a href="/guide/touch-typing-beginners">Touch typing: how to learn it, step by step</a></li>
-          <li><a href="/guide/home-row-finger-placement">Home row keys and finger placement</a></li>
+          <li><a href="/guide/touch-typing-beginners">Touch typing for beginners: a step-by-step plan</a></li>
+          <li><a href="/guide/home-row-finger-placement">Home row finger placement: where your hands go</a></li>
           <li><a href="/guide/multiplayer">Multiplayer typing races (ages 13+)</a></li>
         </ul>
       </main>
