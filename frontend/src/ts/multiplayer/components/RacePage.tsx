@@ -63,6 +63,8 @@ export function RacePage(): JSXElement {
 
   return (
     <div class="grid content-start gap-6 py-8" data-testid="race-page">
+      {/* the page's only h1, before the race home's h2s; hidden so the layout stays */}
+      <h1 class="sr-only">multiplayer typing race</h1>
       <Show
         when={MULTIPLAYER_ENABLED}
         fallback={
