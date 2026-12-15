@@ -464,8 +464,21 @@ test("a deliberate Accept still saves analytics on", async ({ page }) => {
   await page.goto("/");
   await page.locator("#wordsInput").waitFor();
   await page.waitForTimeout(500);
+  expect(
+    await page.evaluate(
+      () =>
+        (document
+          .getElementById("consent-accept")
+          ?.compareDocumentPosition(
+            document.getElementById("wordsInput") as Node,
+          ) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ),
+  ).toBeTruthy();
   let reachedAccept = false;
-  for (let step = 0; step < 40; step++) {
+  // the banner is the first focus stop of the document, before the test. From
+  // the words input Tab wraps past every intro and footer link to reach it, so
+  // the budget is that link count plus slack, not a focus-order threshold
+  for (let step = 0; step < 48; step++) {
     const id = await page.evaluate(() => document.activeElement?.id ?? "");
     if (id === "consent-accept") {
       reachedAccept = true;

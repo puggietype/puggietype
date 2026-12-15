@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
+import { PRERENDERED_ROUTES } from "../src/ts/constants/route-seo";
 
 const staticDir = path.resolve(__dirname, "../static");
 const srcDir = path.resolve(__dirname, "../src");
@@ -381,9 +382,11 @@ describe("guide seo", () => {
 
   it("stamps a sitemap lastmod equal to each page's dateModified", () => {
     for (const entry of sitemapEntries) {
-      const html = renderPage(
-        entry.path === "/" ? "index" : pageOf(entry.path),
-      );
+      // /race and /leaderboards are built from index.html (route-pages)
+      const fromIndex =
+        entry.path === "/" ||
+        PRERENDERED_ROUTES.some((r) => r.path === entry.path);
+      const html = renderPage(fromIndex ? "index" : pageOf(entry.path));
       const modified = /"dateModified": "(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
       expect(entry.lastmod, entry.path).toBe(modified);
     }

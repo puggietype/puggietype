@@ -6,6 +6,7 @@ import { Config } from "../config/store";
 import { saveFullConfigToLocalStorage } from "../config/persistence";
 import { navigationEvent } from "../events/navigation";
 import { getActivePage } from "../states/core";
+import { updateRouteMeta } from "../utils/route-meta";
 import {
   showErrorNotification,
   showNoticeNotification,
@@ -521,6 +522,8 @@ function syncRaceUrl(code: string | undefined): void {
   const path = code === undefined ? "/race" : `/r/${code}`;
   if (window.location.pathname !== path) {
     window.history.replaceState(window.history.state, "", path);
+    // as on a direct load of the path: /r/CODE noindex, /race indexable
+    updateRouteMeta("race", path);
   }
 }
 
