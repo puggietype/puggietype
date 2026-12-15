@@ -408,13 +408,20 @@ td {
   }
 }
 
-// finger zones: each finger gets its own texture (not colour alone), the same
-// on both hands. Textures come from <pattern> defs in the diagram svg.
+// finger zones: solid tints of the main colour, lightest for the little
+// fingers and strongest for the index fingers, so the order still reads in
+// greyscale. A finger number on every key is the non-colour cue.
 .fingerMap {
   text {
     fill: var(--text-color);
     font-size: 18px;
     text-anchor: middle;
+  }
+
+  .fingerMap-num {
+    fill: var(--text-color);
+    font-size: 10px;
+    text-anchor: start;
   }
 }
 
@@ -423,40 +430,25 @@ td {
 .fingerMap-middle,
 .fingerMap-index,
 .fingerMap-thumb {
+  fill: var(--main-color);
   stroke: var(--sub-color);
   stroke-width: 1;
 }
 
-.fingerMap-little,
-.fingerMap-bg {
-  fill: var(--sub-alt-color);
+.fingerMap-little {
+  fill-opacity: 0.1;
 }
 
 .fingerMap-ring {
-  fill: url("#fmRing");
+  fill-opacity: 0.22;
 }
 
 .fingerMap-middle {
-  fill: url("#fmMiddle");
-}
-
-.fingerMap-index,
-.fingerMap-indexBase {
-  fill: var(--main-color);
-  fill-opacity: 0.35;
+  fill-opacity: 0.34;
 }
 
 .fingerMap-index {
-  fill: url("#fmIndex");
-}
-
-.fingerMap-hatch {
-  stroke: var(--main-color);
-  stroke-width: 1.6;
-}
-
-.fingerMap-dot {
-  fill: var(--main-color);
+  fill-opacity: 0.48;
 }
 
 .fingerMap-thumb {
@@ -470,15 +462,108 @@ td {
 
 .fingerMap-bump {
   fill: var(--text-color);
-  stroke: var(--text-color);
-  stroke-width: 1;
 }
 
 .fingerMap-split {
   fill: none;
   stroke: var(--sub-color);
   stroke-width: 2;
-  stroke-dasharray: 5 4;
+}
+
+// wpm guide: one short test and what wpm, raw and accuracy count
+.scoreMap {
+  text {
+    fill: var(--text-color);
+    font-size: 17px;
+    text-anchor: middle;
+  }
+
+  .scoreMap-target text {
+    fill: var(--sub-color);
+  }
+
+  .scoreMap-label,
+  .scoreMap-sum {
+    font-size: 15px;
+    text-anchor: start;
+  }
+
+  .scoreMap-note {
+    fill: var(--sub-color);
+    font-size: 13px;
+  }
+}
+
+.scoreMap-key {
+  fill: var(--sub-alt-color);
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.scoreMap .scoreMap-wrong {
+  stroke: var(--error-color);
+  stroke-width: 3;
+}
+
+.scoreMap-bar {
+  fill: var(--main-color);
+}
+
+.scoreMap-rawBar {
+  fill: var(--sub-color);
+}
+
+// beginners guide: the learning path, one step per row
+.pathMap {
+  text {
+    fill: var(--text-color);
+    font-size: 15px;
+  }
+
+  .pathMap-num {
+    fill: var(--bg-color);
+    font-size: 15px;
+    text-anchor: middle;
+  }
+
+  .pathMap-when {
+    fill: var(--sub-color);
+    font-size: 13px;
+    text-anchor: end;
+  }
+}
+
+.pathMap-step {
+  fill: var(--sub-alt-color);
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.pathMap-badge {
+  fill: var(--main-color);
+}
+
+.pathMap-link {
+  stroke: var(--sub-color);
+  stroke-width: 2;
+}
+
+// compact "start here" path linking the three beginner guides
+.startHere {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--main-color);
+  background: var(--sub-alt-color);
+  border-radius: calc(var(--roundness) / 2);
+
+  p,
+  ol {
+    margin: 0;
+  }
+
+  ol {
+    padding-left: 1.25rem;
+  }
 }
 
 .routineChart {
