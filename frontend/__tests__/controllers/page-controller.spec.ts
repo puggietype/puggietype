@@ -53,4 +53,25 @@ describe("page-controller navigation guard", () => {
     expect(getActivePage()).toBe("about");
     expect(isNavigating()).toBe(false);
   });
+
+  it("sets robots noindex off the indexable paths, and removes it on them", async () => {
+    const robots = (): string | null | undefined =>
+      document.head
+        .querySelector('meta[name="robots"]')
+        ?.getAttribute("content");
+
+    window.history.pushState(null, "", "/settings");
+    const toSettings = change("settings");
+    shownPage.finish();
+    expect(await toSettings).toBe(true);
+    expect(robots()).toBe("noindex, follow");
+
+    shownPage.reset();
+    window.history.pushState(null, "", "/race");
+    const toRace = change("race");
+    shownPage.finish();
+    expect(await toRace).toBe(true);
+    expect(robots()).toBeUndefined();
+    expect(document.title).toContain("Typing races");
+  });
 });

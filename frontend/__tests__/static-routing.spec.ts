@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
+import { PRERENDERED_ROUTES } from "../src/ts/constants/route-seo";
 
 const staticDir = path.resolve(__dirname, "../static");
 const srcDir = path.resolve(__dirname, "../src");
@@ -23,6 +24,7 @@ describe("static routing", () => {
   // plain html pages (src/<path>.html), served by pages at the clean url
   const staticPages = [
     "/guide/about",
+    "/guide/editorial-policy",
     "/faq",
     "/guide/wpm-accuracy",
     "/guide/typing-tips",
@@ -55,6 +57,8 @@ describe("static routing", () => {
   it("lists the launch pages in the sitemap", () => {
     expect(sitemapPaths).toEqual([
       "/",
+      "/race",
+      "/leaderboards",
       "/guide/",
       ...staticPages,
       "/terms",
@@ -91,7 +95,10 @@ describe("static routing", () => {
             ? `${p.slice(1)}index`
             : p.slice(1);
       const servable =
-        existsSync(path.join(srcDir, `${page}.html`)) || rewrites.includes(p);
+        existsSync(path.join(srcDir, `${page}.html`)) ||
+        rewrites.includes(p) ||
+        // built from index.html by vite-plugins/route-pages.ts
+        PRERENDERED_ROUTES.some((route) => route.path === p);
       expect(servable, p).toBe(true);
     }
   });

@@ -660,6 +660,38 @@ describe("race lifecycle", () => {
     expect(window.location.pathname).toBe("/race");
   });
 
+  it("gives the lobby URL the meta of a direct /r/CODE load, and back", () => {
+    const head = (): Record<string, string | null | undefined> => ({
+      canonical: document.head
+        .querySelector('link[rel="canonical"]')
+        ?.getAttribute("href"),
+      ogUrl: document.head
+        .querySelector('meta[property="og:url"]')
+        ?.getAttribute("content"),
+      robots: document.head
+        .querySelector('meta[name="robots"]')
+        ?.getAttribute("content"),
+    });
+    document.head.innerHTML =
+      '<link rel="canonical" href="https://puggietype.com/race"><meta property="og:url" content="https://puggietype.com/race">';
+    engine.page = "race";
+    window.history.replaceState(null, "", "/race");
+    receive(roomState());
+    expect(head()).toEqual({
+      canonical: "https://puggietype.com/r/ABC234",
+      ogUrl: "https://puggietype.com/r/ABC234",
+      robots: "noindex, follow",
+    });
+    Race.leaveRoom();
+    expect(window.location.pathname).toBe("/race");
+    expect(head()).toEqual({
+      canonical: "https://puggietype.com/race",
+      ogUrl: "https://puggietype.com/race",
+      robots: undefined,
+    });
+    document.head.innerHTML = "";
+  });
+
   it("drops a dead invite code from the URL", () => {
     engine.page = "race";
     window.history.replaceState(null, "", "/r/ABCD2345");

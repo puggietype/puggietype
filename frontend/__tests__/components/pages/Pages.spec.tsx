@@ -1,5 +1,5 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { batch, JSXElement, onCleanup, onMount } from "solid-js";
+import { batch, JSXElement, lazy, onCleanup, onMount } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -8,7 +8,11 @@ import {
   waitForShownPage,
 } from "../../../src/ts/components/pages/Pages";
 import { PageName } from "../../../src/ts/pages/page";
-import { setActivePage, setUserId } from "../../../src/ts/states/core";
+import {
+  getRenderedPage,
+  setActivePage,
+  setUserId,
+} from "../../../src/ts/states/core";
 import { setLoadingShown } from "../../../src/ts/states/loading-page";
 
 type Fade = { el: HTMLElement; opacity: number; complete: () => void };
@@ -96,9 +100,12 @@ async function finishPageChange(): Promise<void> {
   await finishFade();
 }
 
-function renderPages(initial: PageName = "loading"): void {
+function renderPages(
+  initial: PageName = "loading",
+  pages: PageRegistry = registry,
+): void {
   setActivePage(initial);
-  render(() => <Pages registry={registry} />);
+  render(() => <Pages registry={pages} />);
 }
 
 describe("Pages", () => {
@@ -269,5 +276,42 @@ describe("Pages", () => {
     setUserId("uid");
     await flush();
     expect(events).toEqual(["mount account"]);
+  });
+
+  it("reports the shown page as rendered once its content is in", async () => {
+    renderPages("settings");
+    expect(getRenderedPage()).toBeUndefined();
+    await flush();
+    expect(getRenderedPage()).toBe("settings");
+
+    setActivePage("about");
+    expect(getRenderedPage()).toBeUndefined();
+    await finishPageChange();
+    expect(getRenderedPage()).toBe("about");
+  });
+
+  it("reports a lazy page as rendered only once its chunk loaded", async () => {
+    let load: (() => void) | undefined;
+    const race = lazy(
+      async () =>
+        new Promise<{ default: () => JSXElement }>((resolve) => {
+          load = () => resolve({ default: stubPage("race") });
+        }),
+    );
+    renderPages("race", { ...registry, race: { component: race } });
+    await flush();
+    expect(pagesInDom()).toEqual(["pageRace"]);
+    expect(getRenderedPage()).toBeUndefined();
+
+    load?.();
+    await flush();
+    expect(events).toEqual(["mount race"]);
+    expect(getRenderedPage()).toBe("race");
+  });
+
+  it("does not report a page needing authentication as rendered when signed out", async () => {
+    renderPages("account");
+    await flush();
+    expect(getRenderedPage()).toBeUndefined();
   });
 });

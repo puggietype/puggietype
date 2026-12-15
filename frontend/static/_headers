@@ -49,6 +49,52 @@
 /terms
   Cache-Control: public, max-age=0, must-revalidate
 
+/race
+  Cache-Control: public, max-age=0, must-revalidate
+
+/leaderboards
+  Cache-Control: public, max-age=0, must-revalidate
+
+# app routes that shouldn't show up in search (account pages, stats, race
+# invites, email links): noindex, but follow their links. The page
+# controller sets the same robots meta on client-side navigation
+# (src/ts/utils/route-meta.ts).
+/verify
+  X-Robots-Tag: noindex, follow
+
+/settings
+  X-Robots-Tag: noindex, follow
+
+/login
+  X-Robots-Tag: noindex, follow
+
+/account
+  X-Robots-Tag: noindex, follow
+
+/account/*
+  X-Robots-Tag: noindex, follow
+
+/account-settings
+  X-Robots-Tag: noindex, follow
+
+/profile
+  X-Robots-Tag: noindex, follow
+
+/profile/*
+  X-Robots-Tag: noindex, follow
+
+/r/*
+  X-Robots-Tag: noindex, follow
+
+/friends
+  X-Robots-Tag: noindex, follow
+
+/stats
+  X-Robots-Tag: noindex, follow
+
+/email-handler
+  X-Robots-Tag: noindex, follow
+
 /ads.txt
   Content-Type: text/plain; charset=utf-8
 
