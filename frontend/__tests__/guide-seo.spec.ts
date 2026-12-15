@@ -462,6 +462,26 @@ describe("core guides", () => {
     });
   }
 
+  // links are inline-block, so a colon after </a> drops to its own line at 320px
+  it("keeps each Start here colon on the same line as its link", () => {
+    const lists = [
+      ...CORE_GUIDES.map(
+        (p) =>
+          /<aside class="startHere"[\s\S]*?<\/aside>/.exec(
+            renderPage(pageOf(p)),
+          )?.[0] ?? "",
+      ),
+      /<h2>Start here<\/h2>[\s\S]*?<\/ol>/.exec(
+        renderPage("guide/index"),
+      )?.[0] ?? "",
+    ];
+    for (const list of lists) {
+      expect(list.match(/<li>/g)).toHaveLength(3);
+      expect(list).not.toMatch(/<\/a>:/);
+      expect(list.match(/(:|&#8288;)<\/a>|<\/a>&#8288;:/g)).toHaveLength(3);
+    }
+  });
+
   it("keeps dot styles out of the guide stylesheet", () => {
     const scss = readFileSync(
       path.join(srcDir, "styles/static-page.scss"),
