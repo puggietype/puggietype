@@ -18,12 +18,13 @@ import { CharacterImage } from "./CharacterImage";
 const NARROW_QUERY = "(max-width: 311.98px)";
 
 /**
- * "your dog" card: 8 dogs in a 4×2 radio grid, so phones see all of them above
- * the lobby's pinned Ready bar (2×4 only below 312px)
+ * "your dog" card: 8 dogs in a 4×2 radio grid, so phones see them all at once
+ * above the lobby's pinned Ready bar (2×4 only below 312px)
  */
 export function CharacterPicker(props: {
   selected: Character;
   locked: boolean;
+  class?: string;
 }): JSXElement {
   const radios: HTMLButtonElement[] = [];
   const narrow = matchMedia(NARROW_QUERY);
@@ -53,7 +54,10 @@ export function CharacterPicker(props: {
 
   return (
     <section
-      class="grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-sm:gap-3 max-sm:px-4 max-sm:py-3"
+      class={cn(
+        "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-sm:gap-3 max-sm:px-4 max-sm:py-3 max-xxs:gap-2",
+        props.class,
+      )}
       data-testid="mp-character-card"
       // ring + check colour: theme text, or black/white where text is under 3:1 on bg
       style={{ "--dog-pick": dogPickColor(getTheme()).css }}

@@ -65,7 +65,7 @@ export function RacePage(): JSXElement {
     <div
       // phones: less header space above the lobby, so its first screen (all
       // 8 dogs) clears the pinned Ready bar and the buttons floating above it
-      class="grid content-start gap-6 py-8 max-sm:has-[[data-testid=mp-lobby]]:pt-4"
+      class="grid content-start gap-6 py-8 max-sm:has-[[data-testid=mp-lobby]]:pt-4 max-xxs:has-[[data-testid=mp-lobby]]:pt-2"
       data-testid="race-page"
     >
       {/* the page's only h1, before the race home's h2s; hidden so the layout stays */}
