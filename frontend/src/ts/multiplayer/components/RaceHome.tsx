@@ -19,6 +19,7 @@ import { MAX_PLAYERS } from "../protocol";
 import {
   connect,
   createRoom,
+  enterPrivateRoom,
   joinQueue,
   joinRoom,
   unwatchOpenRooms,
@@ -29,6 +30,7 @@ import {
   connectionStatus,
   openRooms,
   openRoomsOn,
+  privateNicknamesOn,
   quickMatchOn,
 } from "../store";
 import { OpenRoomsList } from "./OpenRoomsList";
@@ -130,8 +132,10 @@ export function RaceHome(props: { code?: string }): JSXElement {
         <section class={CARD}>
           <h2 class={LABEL}>create a room</h2>
           <div class="text-sub">
-            race up to {MAX_PLAYERS} typists with an invite link. you get a
-            random pug name.
+            race up to {MAX_PLAYERS} typists with an invite link.{" "}
+            {privateNicknamesOn()
+              ? "pick a nickname for a private room, or keep your random pug name."
+              : "you get a random pug name."}
           </div>
           <Show when={openRoomsOn()}>
             <VisibilityChoice
@@ -149,7 +153,9 @@ export function RaceHome(props: { code?: string }): JSXElement {
               dataset={{ "data-testid": "mp-create" }}
               onClick={() => {
                 const open = openRoomsOn() && visibility() === "open";
-                withConnection(() => createRoom(undefined, { open }));
+                // an open room stays anonymous: no nickname prompt
+                if (open) withConnection(() => createRoom(undefined, { open }));
+                else enterPrivateRoom({ kind: "create" });
               }}
             />
           </div>
@@ -163,7 +169,7 @@ export function RaceHome(props: { code?: string }): JSXElement {
             onSubmit={(e) => {
               e.preventDefault();
               const c = validCode();
-              if (c !== undefined) withConnection(() => joinRoom(c));
+              if (c !== undefined) enterPrivateRoom({ kind: "join", code: c });
             }}
           >
             <input

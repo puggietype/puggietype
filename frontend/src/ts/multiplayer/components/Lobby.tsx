@@ -47,6 +47,7 @@ import {
 import { CharacterImage } from "./CharacterImage";
 import { CharacterPicker } from "./CharacterPicker";
 import { KickButton } from "./KickButton";
+import { LobbyNickname, lobbyNicknameEditable } from "./LobbyNickname";
 import { PlayerName } from "./PlayerName";
 import { QuickChat } from "./QuickChat";
 import { QuickChatBubble } from "./QuickChatBubble";
@@ -63,6 +64,9 @@ const CARD =
   "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:p-4";
 const LABEL = "text-sm tracking-wide text-sub";
 const REROLL_COOLDOWN_MS = 2000;
+/** phones: the not-yet-ready button sits on the bottom edge (safe-area aware) */
+const READY_PINNED =
+  "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:border-t max-sm:border-sub-alt max-sm:bg-bg max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]";
 
 function OptionButton(props: {
   text: string;
@@ -95,6 +99,10 @@ export function Lobby(props: { room: RoomState }): JSXElement {
   const racing = () =>
     props.room.phase === "countdown" || props.room.phase === "racing";
   const readOnly = () => !isHost() || away();
+  const showReady = () => !isHost();
+  /** until we press it, a phone keeps the ready button in reach at the bottom */
+  const readyPinned = () =>
+    showReady() && me()?.ready !== true && !racing() && me() !== undefined;
   const s = () => props.room.settings;
   const lengths = (): readonly number[] =>
     s().mode === "time" ? TIME_MODE2 : WORDS_MODE2;
@@ -146,8 +154,13 @@ export function Lobby(props: { room: RoomState }): JSXElement {
 
   return (
     <div
-      class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[1fr_1fr] xl:grid-cols-[3fr_2fr]"
+      class={cn(
+        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[1fr_1fr] xl:grid-cols-[3fr_2fr]",
+        // room for the pinned ready bar, so it never covers the last card
+        readyPinned() && "max-sm:pb-[calc(6rem+env(safe-area-inset-bottom))]",
+      )}
       data-testid="mp-lobby"
+      data-ready-pinned={String(readyPinned())}
     >
       <div class="grid content-start gap-6 max-md:grid-cols-[minmax(0,1fr)]">
         <section class={CARD}>
@@ -332,6 +345,9 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                 dataset={{ "data-testid": "mp-reroll" }}
                 onClick={reroll}
               />
+              <Show when={lobbyNicknameEditable(props.room)}>
+                <LobbyNickname me={p()} />
+              </Show>
             </div>
           )}
         </Show>
@@ -446,16 +462,23 @@ export function Lobby(props: { room: RoomState }): JSXElement {
             )}
           </For>
         </ul>
-        <QuickChat room={props.room} variant="lobby" />
-        <Show when={!isHost()}>
-          <ReadyButton
-            ready={me()?.ready === true}
-            text="Ready"
-            class="w-full"
-            disabled={racing()}
-            onToggle={setReady}
-          />
+        {/* right under the players, above quick chat: the first thing a joiner needs */}
+        <Show when={showReady()}>
+          <div
+            class={cn(readyPinned() && READY_PINNED)}
+            data-testid="mp-ready-wrap"
+            data-pinned={String(readyPinned())}
+          >
+            <ReadyButton
+              ready={me()?.ready === true}
+              text="Ready"
+              class="w-full"
+              disabled={racing()}
+              onToggle={setReady}
+            />
+          </div>
         </Show>
+        <QuickChat room={props.room} variant="lobby" />
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="text-sm text-sub" data-testid="mp-start-hint">
             {startHint()}

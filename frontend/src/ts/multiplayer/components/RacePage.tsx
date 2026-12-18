@@ -13,8 +13,7 @@ import { Fa } from "../../components/common/Fa";
 import { ageConfirmed } from "../age-gate";
 import { MULTIPLAYER_ENABLED } from "../flags";
 import {
-  connect,
-  joinRoom,
+  enterPrivateRoom,
   leaveQueue,
   leaveRoom,
   resumeSession,
@@ -26,12 +25,14 @@ import {
   race,
   raceFinished,
   meInLobby,
+  nicknameFlow,
   results,
   room,
   setInviteCode,
 } from "../store";
 import { AgeGate } from "./AgeGate";
 import { Lobby } from "./Lobby";
+import { NicknamePrompt } from "./NicknamePrompt";
 import { Podium } from "./Podium";
 import { QuickMatchQueue } from "./QuickMatchQueue";
 import { RaceHome } from "./RaceHome";
@@ -51,14 +52,13 @@ export function RacePage(): JSXElement {
   // navigating away gives up a Quick Match wait (no-op unless queued)
   onCleanup(leaveQueue);
 
-  // /r/CODE: join straight away (the server assigns a nickname)
+  // /r/CODE: join (after the nickname prompt when private nicknames are on)
   createEffect(() => {
     const code = inviteCode();
     if (code === undefined || !ageConfirmed() || !MULTIPLAYER_ENABLED) return;
     setInviteCode(undefined);
     if (room()?.code === code) return;
-    connect();
-    joinRoom(code);
+    enterPrivateRoom({ kind: "join", code });
   });
 
   return (
@@ -82,8 +82,17 @@ export function RacePage(): JSXElement {
           <Show
             when={room()}
             fallback={
-              <Show when={queue()} fallback={<RaceHome />}>
-                {(q) => <QuickMatchQueue state={q()} onCancel={leaveQueue} />}
+              <Show
+                when={nicknameFlow()}
+                fallback={
+                  <Show when={queue()} fallback={<RaceHome />}>
+                    {(q) => (
+                      <QuickMatchQueue state={q()} onCancel={leaveQueue} />
+                    )}
+                  </Show>
+                }
+              >
+                {(flow) => <NicknamePrompt flow={flow()} />}
               </Show>
             }
           >

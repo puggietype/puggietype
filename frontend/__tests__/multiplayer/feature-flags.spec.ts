@@ -119,6 +119,19 @@ describe("feature flags", () => {
     expect([...flags].sort()).toEqual(["openRooms", "quickMatch", "report"]);
   });
 
+  it("privateNicknames is on by default, off via ?flags=none", () => {
+    expect(FEATURE_FLAGS).toContain("privateNicknames");
+    expect(DEFAULT_OFF_FLAGS).not.toContain("privateNicknames");
+    expect(
+      resolveFlags("", memoryStorage(), undefined).has("privateNicknames"),
+    ).toBe(true);
+    expect(
+      resolveFlags("?flags=none", memoryStorage(), undefined).has(
+        "privateNicknames",
+      ),
+    ).toBe(false);
+  });
+
   it("quickChat is on by default, off via ?flags=none or a list without it", () => {
     expect(FEATURE_FLAGS).toContain("quickChat");
     expect(resolveFlags("", memoryStorage(), undefined).has("quickChat")).toBe(

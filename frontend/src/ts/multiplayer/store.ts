@@ -4,6 +4,7 @@ import { loadCharacter, saveCharacter } from "./character-storage";
 import { isFlagEnabled } from "./feature-flags";
 import { leaderboardSubmitBlocked } from "./leaderboards";
 import type { RoomsList } from "./open-rooms";
+import type { PrivateEntry } from "./private-nicknames";
 import {
   canSendQuickChat,
   loadHidden,
@@ -82,6 +83,33 @@ export const [myName, setMyName] = createSignal<string | undefined>(undefined, {
   name: "myName",
 });
 
+/** our generated pug name (welcome, or `generatedName` once a custom nickname is set) */
+export const [myGeneratedName, setMyGeneratedName] = createSignal<
+  string | undefined
+>(undefined, { name: "myGeneratedName" });
+
+/**
+ * The private-room nickname prompt: "connecting" waits for welcome (features and pug name),
+ * "prompt" shows it, "sending" waits for the create / join answer. `error` is the server's message.
+ */
+export type NicknameFlow = {
+  entry: PrivateEntry;
+  stage: "connecting" | "prompt" | "sending";
+  error?: string;
+};
+export const [nicknameFlow, setNicknameFlow] = createSignal<
+  NicknameFlow | undefined
+>(undefined, { name: "nicknameFlow" });
+
+/** lobby nickname edit: a `player:nickname` in flight, and the server's last rejection */
+export const [lobbyNicknamePending, setLobbyNicknamePending] = createSignal(
+  false,
+  { name: "lobbyNicknamePending" },
+);
+export const [lobbyNicknameError, setLobbyNicknameError] = createSignal<
+  string | undefined
+>(undefined, { name: "lobbyNicknameError" });
+
 /** the server we talked to publishes leaderboards */
 export function leaderboardsOn(): boolean {
   return serverFeatures()?.leaderboards === true;
@@ -113,6 +141,14 @@ export function reportOn(): boolean {
 /** quick-chat is on here (client flag) and on the server we talk to */
 export function quickChatOn(): boolean {
   return isFlagEnabled("quickChat") && serverFeatures()?.quickChat === true;
+}
+
+/** private-room nicknames are on here (client flag) and on the server we talk to */
+export function privateNicknamesOn(): boolean {
+  return (
+    isFlagEnabled("privateNicknames") &&
+    serverFeatures()?.privateNicknames === true
+  );
 }
 
 /** this tab is in the kids flow (a kids guide page, or arrived from one): quick-chat never shows */

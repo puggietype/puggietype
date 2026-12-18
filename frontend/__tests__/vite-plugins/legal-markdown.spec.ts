@@ -646,6 +646,38 @@ describe("legal-markdown", () => {
     expect(md).not.toContain("no analytics scripts");
   });
 
+  it("describes optional private-room nicknames and drops the can't-choose claims", () => {
+    const terms = readFileSync(path.join(legalDir, "terms.md"), "utf-8");
+    const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
+    const faq = readFileSync(path.join(srcDir, "faq.html"), "utf8");
+    for (const text of [terms, privacy, faq]) {
+      expect(text).not.toMatch(
+        /can't type your own\)|You can't type your own\./,
+      );
+      expect(text).toMatch(/2 to 16 characters/);
+      expect(text).toMatch(/profanity and reserved words/);
+      expect(text).toMatch(/Open Rooms, custom nicknames are cleared/);
+    }
+    expect(faq).not.toContain(
+      "No. The server gives you a random pug-themed name",
+    );
+    for (const text of [privacy, faq]) {
+      expect(text).toMatch(/localStorage/);
+      expect(text).toMatch(/stats/);
+    }
+    expect(privacy).toContain(
+      "It is never written to logs or stored, and never included in reports, stats or leaderboard scores.",
+    );
+    expect(privacy).toContain(
+      'Your last private-room nickname (localStorage "puggie-private-nickname")',
+    );
+    expect(terms).toContain("never a custom one");
+    // FAQ JSON-LD and visible answer stay identical
+    const answer = /Only in private rooms\. [^"<]+/.exec(faq)?.[0] ?? "";
+    expect(answer).not.toBe("");
+    expect(faq.split(answer).length - 1).toBe(2);
+  });
+
   it("has Legal's quick-chat clauses (C1-C5, L3) and no stale no-chat claims", () => {
     const terms = readFileSync(path.join(legalDir, "terms.md"), "utf-8");
     const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");

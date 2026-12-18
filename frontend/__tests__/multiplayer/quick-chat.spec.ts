@@ -137,6 +137,11 @@ describe("preset parity with the server list", () => {
 });
 
 describe("QUICK_CHAT_ITEMS", () => {
+  it('shows the ready line as "let\'s go!" (wire id stays ready)', () => {
+    expect(QUICK_CHAT_ITEMS.ready.id).toBe("ready");
+    expect(QUICK_CHAT_ITEMS.ready.text).toBe("let's go!");
+  });
+
   it("covers exactly the whitelisted ids", () => {
     expect(Object.keys(QUICK_CHAT_ITEMS).sort()).toEqual(
       [...QUICK_CHAT_LINES, ...QUICK_CHAT_EMOTES].sort(),

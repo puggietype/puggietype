@@ -63,6 +63,12 @@ export const DEFAULT_CHARACTER: Character = "puggie";
 export const CHARACTER_CHANGE_LIMIT = 10;
 export const CHARACTER_CHANGE_WINDOW_MS = 10_000;
 
+/** Private-room nicknames (flag): length rule the server enforces (code points, after trim). */
+export const NICKNAME_MIN_LENGTH = 2;
+export const NICKNAME_MAX_LENGTH = 16;
+/** Longest raw `nickname` string accepted on the wire; the 2-16 character rule is checked by the server. */
+export const NICKNAME_WIRE_MAX_LENGTH = 64;
+
 /** Open rooms: minimum gap (ms) between `rooms:list` pushes to one subscriber. */
 export const ROOMS_LIST_THROTTLE_MS = 1000;
 /** Open rooms: cap on entries in one `rooms:list`, most recent first. */
@@ -163,8 +169,15 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("room:create"),
     settings: SettingsPatchSchema.optional(),
+    /** Private nicknames (flag): custom name in this private room; blank = generated pug name. */
+    nickname: z.string().max(NICKNAME_WIRE_MAX_LENGTH).optional(),
   }),
-  z.object({ type: z.literal("room:join"), code: z.string().min(1).max(16) }),
+  z.object({
+    type: z.literal("room:join"),
+    code: z.string().min(1).max(16),
+    /** Private nicknames (flag): ignored by the server in listed / Quick Match rooms. */
+    nickname: z.string().max(NICKNAME_WIRE_MAX_LENGTH).optional(),
+  }),
   z.object({ type: z.literal("room:leave") }),
   /** Host, in lobby/results: kick someone. That player is barred from this code for 10 minutes. */
   z.object({
@@ -178,6 +191,11 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("player:toLobby") }),
   /** In lobby: ask the server for a different nickname (still unique within the room). */
   z.object({ type: z.literal("player:reroll") }),
+  /** Private nicknames (flag), lobby of a private unlisted bot-free room: set, or clear with "". */
+  z.object({
+    type: z.literal("player:nickname"),
+    nickname: z.string().max(NICKNAME_WIRE_MAX_LENGTH),
+  }),
   /** Choose a dog; allowed in lobby/results as long as you aren't marked ready. */
   z.object({ type: z.literal("player:character"), character: CharacterSchema }),
   /** Open rooms (flagged): host toggles listing during lobby; listed lobbies show in `rooms:list`. */
@@ -271,7 +289,12 @@ export interface Progress {
 
 export interface PlayerState {
   id: string;
+  /** Effective display name: the custom nickname in a private unlisted room, else the pug name. */
   name: string;
+  /** Present only when `name` is a custom nickname (private nicknames). */
+  isCustomName?: true;
+  /** The generated pug name; present only with `isCustomName`. */
+  generatedName?: string;
   /** True for server-run bot players (planned for Quick Match); currently never set. */
   isBot: boolean;
   color: PlayerColor;
@@ -369,6 +392,9 @@ export type ErrorCode =
   | "QUEUE_FULL"
   | "CANNOT_REPORT"
   | "ALREADY_REPORTED"
+  | "INVALID_NICKNAME"
+  | "NICKNAME_TAKEN"
+  | "NICKNAME_UNAVAILABLE"
   | "INTERNAL";
 
 export interface Features {
@@ -382,6 +408,8 @@ export interface Features {
   report: boolean;
   /** Disabled or absent: `chat:preset` returns FEATURE_DISABLED and the quick-chat UI is hidden. */
   quickChat?: boolean;
+  /** Disabled or absent: nicknames are ignored, `player:nickname` errors, the nickname UI is hidden. */
+  privateNicknames?: boolean;
   /** Ready / start from the results screen (`player:toLobby`); absent on older servers. */
   resultsReady?: boolean;
   /** Absent or false: leaderboard UI stays hidden and scores are not published. */
