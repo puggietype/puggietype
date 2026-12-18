@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render } from "@solidjs/testing-library";
+import { createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RoomState } from "../../../src/ts/multiplayer/protocol";
@@ -240,10 +241,24 @@ describe("ready button placement", () => {
     expect(wrap).toHaveAttribute("data-pinned", "true");
     expect(wrap).toHaveClass("max-sm:fixed", "max-sm:bottom-0");
     expect(wrap.className).toContain("env(safe-area-inset-bottom)");
-    // the lobby pads its bottom so the pinned bar never covers content
+    // compact bar, still a 48px tap target
+    expect(getByTestId("mp-ready")).toHaveClass("max-sm:h-12");
     const root = container.querySelector("[data-ready-pinned]");
     expect(root).toHaveAttribute("data-ready-pinned", "true");
-    expect(root?.className).toContain("max-sm:pb-");
+  });
+
+  it("flags <html> while pinned, for the page padding and floating buttons", () => {
+    const html = document.documentElement;
+    const [r, setR] = createSignal(room([player("host"), player("me")]));
+    Store.setMyId("me");
+    const { unmount } = render(() => <Lobby room={r()} />);
+    expect(html).toHaveAttribute("data-ready-pinned");
+    setR(room([player("host"), player("me", { ready: true })]));
+    expect(html).not.toHaveAttribute("data-ready-pinned");
+    setR(room([player("host"), player("me")]));
+    expect(html).toHaveAttribute("data-ready-pinned");
+    unmount();
+    expect(html).not.toHaveAttribute("data-ready-pinned");
   });
 
   it("unpins once ready", () => {
@@ -255,6 +270,8 @@ describe("ready button placement", () => {
       "false",
     );
     expect(getByTestId("mp-ready-wrap")).not.toHaveClass("max-sm:fixed");
+    expect(getByTestId("mp-ready")).not.toHaveClass("max-sm:h-12");
+    expect(document.documentElement).not.toHaveAttribute("data-ready-pinned");
     expect(container.querySelector("[data-ready-pinned]")).toHaveAttribute(
       "data-ready-pinned",
       "false",
@@ -267,6 +284,7 @@ describe("ready button placement", () => {
       "host",
     );
     expect(queryByTestId("mp-ready-wrap")).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute("data-ready-pinned");
   });
 
   it("quick chat starts collapsed in the lobby", () => {

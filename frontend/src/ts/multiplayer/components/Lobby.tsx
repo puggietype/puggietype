@@ -59,14 +59,24 @@ import { ReportButton } from "./ReportButton";
 import { LANGUAGES, PLAYER_BG, settingsSummary, PRIMARY_BUTTON } from "./ui";
 
 // below md the implicit grid column's min-content would push cards past a
-// narrow viewport: pin it to the container and tighten the padding
+// narrow viewport: pin it to the container and tighten the padding. Phones
+// tighten vertically too, so all 8 dogs clear the pinned Ready bar and the
+// floating command line button above it on a 320×667 screen
 const CARD =
-  "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:p-4";
+  "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:gap-3 max-sm:px-4 max-sm:py-3";
 const LABEL = "text-sm tracking-wide text-sub";
 const REROLL_COOLDOWN_MS = 2000;
-/** phones: the not-yet-ready button sits on the bottom edge (safe-area aware) */
+/**
+ * phones: the not-yet-ready button sits on the bottom edge (safe-area aware).
+ * 1px + 0.5rem + 3rem button + 0.5rem: keep in sync with --ready-bar-h
+ * (media-queries.scss), which lifts the floating buttons and the page bottom
+ */
 const READY_PINNED =
-  "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:border-t max-sm:border-sub-alt max-sm:bg-bg max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]";
+  "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:border-t max-sm:border-sub-alt max-sm:bg-bg max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))]";
+/** compact while pinned, still a 48px tap target */
+const READY_PINNED_BUTTON = "max-sm:h-12 max-sm:py-0";
+/** on <html> while pinned: the ready-pinned: variant (tailwind.css) and #app */
+const READY_PINNED_ATTR = "data-ready-pinned";
 
 function OptionButton(props: {
   text: string;
@@ -103,6 +113,10 @@ export function Lobby(props: { room: RoomState }): JSXElement {
   /** until we press it, a phone keeps the ready button in reach at the bottom */
   const readyPinned = () =>
     showReady() && me()?.ready !== true && !racing() && me() !== undefined;
+  createEffect(() => {
+    document.documentElement.toggleAttribute(READY_PINNED_ATTR, readyPinned());
+  });
+  onCleanup(() => document.documentElement.removeAttribute(READY_PINNED_ATTR));
   const s = () => props.room.settings;
   const lengths = (): readonly number[] =>
     s().mode === "time" ? TIME_MODE2 : WORDS_MODE2;
@@ -154,15 +168,11 @@ export function Lobby(props: { room: RoomState }): JSXElement {
 
   return (
     <div
-      class={cn(
-        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[1fr_1fr] xl:grid-cols-[3fr_2fr]",
-        // room for the pinned ready bar, so it never covers the last card
-        readyPinned() && "max-sm:pb-[calc(6rem+env(safe-area-inset-bottom))]",
-      )}
+      class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-sm:gap-4 md:grid-cols-[1fr_1fr] xl:grid-cols-[3fr_2fr]"
       data-testid="mp-lobby"
       data-ready-pinned={String(readyPinned())}
     >
-      <div class="grid content-start gap-6 max-md:grid-cols-[minmax(0,1fr)]">
+      <div class="grid content-start gap-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:gap-4">
         <section class={CARD}>
           <Show
             when={openRoomsOn()}
@@ -208,10 +218,10 @@ export function Lobby(props: { room: RoomState }): JSXElement {
               </Show>
             </div>
           </Show>
-          <div class="flex flex-wrap items-center gap-4">
+          <div class="flex flex-wrap items-center gap-4 max-sm:gap-3">
             <div
               // 8 letter-spaced chars: shrink with the viewport on phones
-              class="grow rounded bg-bg px-5 py-3 text-4xl font-(--font) tracking-[0.3em] whitespace-nowrap text-text max-sm:px-3 max-sm:text-[length:clamp(1.25rem,calc((100vw_-_6rem)/6.5),2.25rem)] max-sm:tracking-[0.15em]"
+              class="grow rounded bg-bg px-5 py-3 text-4xl font-(--font) tracking-[0.3em] whitespace-nowrap text-text max-sm:px-3 max-sm:py-2 max-sm:text-[length:clamp(1.25rem,calc((100vw_-_6rem)/6.5),2.25rem)] max-sm:tracking-[0.15em]"
               data-testid="mp-room-code"
             >
               {props.room.code}
@@ -472,7 +482,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
             <ReadyButton
               ready={me()?.ready === true}
               text="Ready"
-              class="w-full"
+              class={cn("w-full", readyPinned() && READY_PINNED_BUTTON)}
               disabled={racing()}
               onToggle={setReady}
             />

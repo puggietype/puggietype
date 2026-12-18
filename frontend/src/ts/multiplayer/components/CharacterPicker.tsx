@@ -14,10 +14,13 @@ import { setCharacter } from "../race";
 import { dogPickColor } from "../theme-contrast";
 import { CharacterImage } from "./CharacterImage";
 
-/** ≤390px the grid is 2 wide (max-[391px] below) */
-const NARROW_QUERY = "(max-width: 390px)";
+/** below 312px the grid is 2 wide (max-[312px] below) */
+const NARROW_QUERY = "(max-width: 311.98px)";
 
-/** "your dog" card: 8 dogs in a 4×2 radio grid (2×4 on narrow phones) */
+/**
+ * "your dog" card: 8 dogs in a 4×2 radio grid, so phones see all of them above
+ * the lobby's pinned Ready bar (2×4 only below 312px)
+ */
 export function CharacterPicker(props: {
   selected: Character;
   locked: boolean;
@@ -50,7 +53,7 @@ export function CharacterPicker(props: {
 
   return (
     <section
-      class="grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-sm:p-4"
+      class="grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-sm:gap-3 max-sm:px-4 max-sm:py-3"
       data-testid="mp-character-card"
       // ring + check colour: theme text, or black/white where text is under 3:1 on bg
       style={{ "--dog-pick": dogPickColor(getTheme()).css }}
@@ -77,7 +80,7 @@ export function CharacterPicker(props: {
         role="radiogroup"
         aria-labelledby="mp-character-label"
         aria-disabled={props.locked ? "true" : undefined}
-        class="grid w-fit grid-cols-4 gap-2 justify-self-center max-[391px]:grid-cols-2"
+        class="grid w-fit grid-cols-4 gap-2 justify-self-center max-[312px]:grid-cols-2"
         data-testid="mp-character-picker"
         title={props.locked ? "un-ready to change dog" : undefined}
       >
@@ -94,6 +97,8 @@ export function CharacterPicker(props: {
               tabIndex={c === props.selected ? 0 : -1}
               class={cn(
                 "group relative grid size-22 place-items-center rounded-lg border-2 bg-bg p-1 transition-[border-color,opacity,scale] max-[481px]:size-16",
+                // 4 × 56px + gaps fit a 320px phone (1rem page + card padding)
+                "max-[344px]:size-14",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main",
                 // selected: ring + scale + check, not colour alone (dogs are full colour)
                 c === props.selected

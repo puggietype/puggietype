@@ -26,6 +26,8 @@ export function Overlays(): JSXElement {
           // bottom right: result stats are left-aligned on phones. #app gets
           // matching bottom padding on touch devices (media-queries.scss)
           "fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-99 hidden h-12 w-12 rounded-full bg-main text-center leading-12 text-bg",
+          // phones: above the lobby's pinned Ready bar (Lobby.tsx)
+          "ready-pinned:bottom-[calc(var(--ready-bar-h)+0.75rem)]",
           {
             "opacity-0": getIsScreenshotting(),
           },

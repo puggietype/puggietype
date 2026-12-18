@@ -30,6 +30,8 @@ export function ScrollToTop(): JSXElement {
         class={cn(
           // on touch devices, stacked above the command line button (Overlays.tsx)
           "breakout pointer-events-auto mb-8 grid h-16 w-16 place-self-end rounded-full bg-sub-alt text-[2rem] text-sub ring-8 ring-bg hover:bg-text hover:text-bg pointer-coarse:mb-[calc(5rem+env(safe-area-inset-bottom))]",
+          // above the lobby's pinned Ready bar on phones (and that button)
+          "ready-pinned:mb-[calc(var(--ready-bar-h)+0.75rem)] ready-pinned:pointer-coarse:mb-[calc(var(--ready-bar-h)+4.75rem)]",
           {
             "pointer-events-none opacity-0":
               getActivePage() === "test" || !visible(),
