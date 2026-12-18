@@ -42,7 +42,8 @@ export function LobbyNickname(props: { me: PlayerState }): JSXElement {
       >
         <input
           // phones: narrower start so "use pug name" fits on the row from 390px
-          class="w-40 max-w-full min-w-0 grow rounded bg-bg px-3 py-1.5 font-(--font) text-text placeholder:text-sub max-sm:w-24"
+          // (below 331px: tick + "pug name", narrower still)
+          class="w-40 max-w-full min-w-0 grow rounded bg-bg px-3 py-1.5 font-(--font) text-text placeholder:text-sub max-sm:w-24 max-xxs:w-20"
           data-testid="mp-nickname-field"
           aria-label="nickname for this private room"
           aria-describedby="mpLobbyNicknameError"
@@ -55,16 +56,17 @@ export function LobbyNickname(props: { me: PlayerState }): JSXElement {
         />
         <Button
           type="submit"
-          text="save"
           fa={{ icon: "fa-check" }}
-          class="px-3 py-1.5 text-sm"
+          class="px-3 py-1.5 text-sm max-xxs:min-w-11"
           disabled={lobbyNicknamePending()}
           dataset={{ "data-testid": "mp-nickname-save" }}
-        />
+        >
+          {/* below 331px just the tick, so "pug name" fits on the row */}
+          <span class="max-xxs:sr-only">save</span>
+        </Button>
         <Show when={props.me.isCustomName === true}>
           <Button
             variant="text"
-            text="use pug name"
             fa={{ icon: "fa-undo" }}
             class="py-1 text-sm"
             disabled={lobbyNicknamePending()}
@@ -73,7 +75,12 @@ export function LobbyNickname(props: { me: PlayerState }): JSXElement {
               setValue("");
               setNickname("");
             }}
-          />
+          >
+            {/* below 331px "pug name", so it fits beside the field */}
+            <span>
+              <span class="max-xxs:sr-only">use </span>pug name
+            </span>
+          </Button>
         </Show>
       </form>
       <p

@@ -167,7 +167,10 @@ export function QuickChat(props: {
               checked={quickChatHidden()}
               onChange={(e) => setQuickChatHidden(e.currentTarget.checked)}
             />
-            hide quick-chat
+            {/* below 331px "hide", so it stays on the toggle's row */}
+            <span>
+              hide<span class="max-xxs:sr-only"> quick-chat</span>
+            </span>
           </label>
         </div>
         {/* the one polite live region; its text is only ever built from our own table */}

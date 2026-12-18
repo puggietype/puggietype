@@ -64,7 +64,7 @@ import { LANGUAGES, PLAYER_BG, settingsSummary, PRIMARY_BUTTON } from "./ui";
 // card down to the player list sit above the pinned Ready bar on a 320×667
 // screen
 const CARD =
-  "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:gap-3 max-sm:px-4 max-sm:py-3 max-xxs:gap-2";
+  "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:gap-3 max-sm:px-4 max-sm:py-3 max-xxs:gap-2 max-xxs:py-2.5";
 const LABEL = "text-sm tracking-wide text-sub";
 /**
  * md+ (2 columns): room code, dogs and settings stack on the left; the players
@@ -182,7 +182,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
   return (
     <div
       class={cn(
-        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-sm:gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[3fr_2fr]",
+        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-sm:gap-4 max-xxs:gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[3fr_2fr]",
         characterSelectOn()
           ? "md:grid-rows-[auto_auto_1fr]"
           : "md:grid-rows-[auto_1fr]",
@@ -233,21 +233,24 @@ export function Lobby(props: { room: RoomState }): JSXElement {
             </Show>
           </div>
         </Show>
-        <div class="flex flex-wrap items-center gap-4 max-sm:gap-3">
+        <div class="flex flex-wrap items-center gap-4 max-sm:gap-3 max-xxs:gap-2">
           <div
-            // 8 letter-spaced chars: shrink with the viewport on phones
-            class="grow rounded bg-bg px-5 py-3 text-4xl font-(--font) tracking-[0.3em] whitespace-nowrap text-text max-sm:px-3 max-sm:py-2 max-sm:text-[length:clamp(1.25rem,calc((100vw_-_6rem)/6.5),2.25rem)] max-sm:tracking-[0.15em]"
+            // 8 letter-spaced chars: shrink with the viewport on phones; below
+            // 331px smaller still, so the copy button fits on the same row
+            class="grow rounded bg-bg px-5 py-3 text-4xl font-(--font) tracking-[0.3em] whitespace-nowrap text-text max-sm:px-3 max-sm:py-2 max-sm:text-[length:clamp(1.25rem,calc((100vw_-_6rem)/6.5),2.25rem)] max-sm:tracking-[0.15em] max-xxs:text-[length:calc((100vw_-_9.5rem)/7)]"
             data-testid="mp-room-code"
           >
             {props.room.code}
           </div>
           <Button
-            text="copy invite"
             fa={{ icon: "fa-link" }}
-            class="px-5 py-3 max-xxs:py-2"
+            class="px-5 py-3 max-xxs:min-h-11 max-xxs:min-w-11 max-xxs:self-stretch max-xxs:px-3"
             dataset={{ "data-testid": "mp-copy-invite" }}
             onClick={copyInvite}
-          />
+          >
+            {/* below 331px just the icon, beside the code */}
+            <span class="max-xxs:sr-only">copy invite</span>
+          </Button>
         </div>
         <div class="text-sub">
           share the code or link · up to {MAX_PLAYERS} typists ·{" "}
