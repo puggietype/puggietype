@@ -133,6 +133,7 @@ import {
   setLobbyNicknamePending,
   setNicknameFlow,
   nicknameFlow,
+  kidsFlow,
   privateNicknamesOn,
   type RaceInfo,
 } from "./store";
@@ -252,11 +253,12 @@ let lobbyNickname: string | undefined;
  * Create or join a private room (create button, join by code, invite link). With private
  * nicknames on, the prompt asks for a nickname first; before welcome we can't tell, so wait.
  * Quick Match, open rooms and the Open Rooms list never come through here.
+ * The kids flow never picks a nickname: it goes straight in as with the flag off.
  */
 export function enterPrivateRoom(entry: PrivateEntry): void {
   connect();
   entryNickname = undefined;
-  if (!isFlagEnabled("privateNicknames")) {
+  if (!isFlagEnabled("privateNicknames") || kidsFlow()) {
     setNicknameFlow(undefined);
     sendEntry(entry, "");
     return;
@@ -287,7 +289,7 @@ function sendEntry(entry: PrivateEntry, nickname: string): void {
 export function submitNicknameEntry(raw: string): void {
   const flow = nicknameFlow();
   if (flow?.stage !== "prompt") return;
-  const nickname = cleanNickname(raw);
+  const nickname = kidsFlow() ? "" : cleanNickname(raw);
   entryNickname = nickname;
   setNicknameFlow({ entry: flow.entry, stage: "sending" });
   sendEntry(flow.entry, nickname);
@@ -302,7 +304,7 @@ export function cancelNicknameEntry(): void {
 export function setNickname(raw: string): void {
   const r = room();
   const me = r?.players.find((p) => p.id === myId());
-  if (r === undefined || me === undefined) return;
+  if (r === undefined || me === undefined || !privateNicknamesOn()) return;
   const nickname = cleanNickname(raw);
   setLobbyNicknameError(undefined);
   // nothing to change on the server: just keep the browser's copy in step
@@ -311,12 +313,18 @@ export function setNickname(raw: string): void {
       ? me.isCustomName !== true
       : me.isCustomName === true && sameNickname(me.name, nickname)
   ) {
-    saveNickname(browserStorage("local"), nickname);
+    rememberNickname(nickname);
     return;
   }
   lobbyNickname = nickname;
   setLobbyNicknamePending(true);
   send({ type: "player:nickname", nickname });
+}
+
+/** remember (or "" forget) this browser's nickname; the kids flow never stores one */
+function rememberNickname(nickname: string): void {
+  if (nickname !== "" && kidsFlow()) return;
+  saveNickname(browserStorage("local"), nickname);
 }
 
 function endLobbyNickname(error?: string): void {
@@ -332,9 +340,9 @@ function settleNicknames(msg: RoomState, seat: PlayerState): void {
   if (entryNickname !== undefined) {
     // "" (pug name) forgets the saved name; one the room ignored (listed) leaves it be
     if (entryNickname === "") {
-      saveNickname(browserStorage("local"), "");
+      rememberNickname("");
     } else if (seat.isCustomName === true) {
-      saveNickname(browserStorage("local"), seat.name);
+      rememberNickname(seat.name);
     }
     entryNickname = undefined;
     setNicknameFlow(undefined);
@@ -344,14 +352,14 @@ function settleNicknames(msg: RoomState, seat: PlayerState): void {
     // listed (names dropped) or the race started: nothing more will answer it
     endLobbyNickname();
   } else if (lobbyNickname === "" && seat.isCustomName !== true) {
-    saveNickname(browserStorage("local"), "");
+    rememberNickname("");
     endLobbyNickname();
   } else if (
     lobbyNickname !== "" &&
     seat.isCustomName === true &&
     sameNickname(seat.name, lobbyNickname)
   ) {
-    saveNickname(browserStorage("local"), seat.name);
+    rememberNickname(seat.name);
     endLobbyNickname();
   }
 }

@@ -143,15 +143,16 @@ export function quickChatOn(): boolean {
   return isFlagEnabled("quickChat") && serverFeatures()?.quickChat === true;
 }
 
-/** private-room nicknames are on here (client flag) and on the server we talk to */
+/** private-room nicknames are on here (client flag) and on the server we talk to, and never in the kids flow */
 export function privateNicknamesOn(): boolean {
   return (
     isFlagEnabled("privateNicknames") &&
-    serverFeatures()?.privateNicknames === true
+    serverFeatures()?.privateNicknames === true &&
+    !kidsFlow()
   );
 }
 
-/** this tab is in the kids flow (a kids guide page, or arrived from one): quick-chat never shows */
+/** this tab is in the kids flow (a kids guide page, or arrived from one): quick-chat and nicknames never show */
 export function kidsFlow(): boolean {
   try {
     return leaderboardSubmitBlocked(

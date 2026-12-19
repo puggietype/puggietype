@@ -83,6 +83,8 @@ vi.mock("../../src/ts/test/test-words", () => ({
 
 const Race = await import("../../src/ts/multiplayer/race");
 const Store = await import("../../src/ts/multiplayer/store");
+const { lobbyNicknameEditable } =
+  await import("../../src/ts/multiplayer/components/LobbyNickname");
 
 function receive(msg: ServerMessage): void {
   fakeClient.handlers?.onMessage(msg);
@@ -338,6 +340,67 @@ describe("setNickname (lobby)", () => {
     Race.setNickname("Speedy");
     receive(roomState({}, { open: true }));
     expect(Store.lobbyNicknamePending()).toBe(false);
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+});
+
+describe("kids flow", () => {
+  const currentRoom = (): RoomState => {
+    const r = Store.room();
+    if (r === undefined) throw new Error("no room");
+    return r;
+  };
+  beforeEach(() => {
+    sessionStorage.setItem("puggie-kids-flow", "1");
+  });
+  afterEach(() => {
+    sessionStorage.removeItem("puggie-kids-flow");
+  });
+
+  it("turns private nicknames off even with the flag and server on", () => {
+    receive(welcome(true));
+    expect(Store.kidsFlow()).toBe(true);
+    expect(Store.privateNicknamesOn()).toBe(false);
+    sessionStorage.removeItem("puggie-kids-flow");
+    expect(Store.privateNicknamesOn()).toBe(true);
+  });
+
+  it("skips the prompt (no connecting stage) and enters without a nickname", () => {
+    localStorage.setItem(KEY, "Speedy");
+    Race.enterPrivateRoom({ kind: "create" });
+    expect(Store.nicknameFlow()).toBeUndefined();
+    expect(fakeClient.sent).toEqual([
+      { type: "room:create", settings: undefined },
+    ]);
+    receive(welcome(true));
+    expect(Store.nicknameFlow()).toBeUndefined();
+    Race.enterPrivateRoom({ kind: "join", code: "ABCD2345" });
+    expect(Store.nicknameFlow()).toBeUndefined();
+    expect(lastSent()).toEqual({ type: "room:join", code: "ABCD2345" });
+  });
+
+  it("hides the lobby editor and setNickname sends nothing", () => {
+    receive(welcome(true));
+    receive(roomState());
+    fakeClient.sent = [];
+    expect(lobbyNicknameEditable(currentRoom())).toBe(false);
+    Race.setNickname("Speedy");
+    expect(fakeClient.sent).toEqual([]);
+    expect(Store.lobbyNicknamePending()).toBe(false);
+    sessionStorage.removeItem("puggie-kids-flow");
+    expect(lobbyNicknameEditable(currentRoom())).toBe(true);
+  });
+
+  it("never writes puggie-private-nickname, even if a prompt was already open", () => {
+    sessionStorage.removeItem("puggie-kids-flow");
+    receive(welcome(true));
+    Race.enterPrivateRoom({ kind: "create" });
+    expect(Store.nicknameFlow()?.stage).toBe("prompt");
+    sessionStorage.setItem("puggie-kids-flow", "1");
+    Race.submitNicknameEntry("Speedy");
+    expect(lastSent()).toEqual({ type: "room:create", settings: undefined });
+    // even a room that echoes a custom name back is not remembered
+    receive(roomState(custom("Speedy")));
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 });

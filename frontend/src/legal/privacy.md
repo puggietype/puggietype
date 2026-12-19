@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Effective date: November 20, 2026. Last updated: December 4, 2026._
+_Effective date: November 20, 2026. Last updated: December 18, 2026._
 
 ## Who we are
 PuggieType (puggietype.com) is responsible for the personal data described in this policy. For any privacy question or request, email privacy@puggietype.com.
@@ -145,4 +145,4 @@ Depending on where you live (for example under the EU or UK GDPR, or California'
 | Emails you send us | as long as needed to answer you, then deleted |
 
 ## Changes
-If we change this policy, we will update the effective date at the top of this page.
+If we change this policy, we will update the Last updated date at the top of this page.

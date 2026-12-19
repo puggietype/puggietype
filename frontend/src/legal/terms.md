@@ -1,6 +1,6 @@
 # Terms of Service
 
-_Effective date: November 20, 2026. Last updated: November 20, 2026. "We", "us" and "our" mean the PuggieType team._
+_Effective date: November 20, 2026. Last updated: December 18, 2026. "We", "us" and "our" mean the PuggieType team._
 
 ## 1. Age requirement
 PuggieType's solo typing test needs no account. You must be **at least 13 years old** to create an account or use multiplayer. If you are under 18, or under the age of majority where you live, use accounts and multiplayer only with the permission of a parent or guardian, who agrees to these Terms on your behalf.
