@@ -290,16 +290,31 @@ describe("QuickChat", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("lobby variant is always open with no toggle", () => {
-    const { getByTestId, queryByTestId } = renderPanel("lobby");
-    expect(queryByTestId("mp-quickchat-toggle")).toBeNull();
+  it("lobby variant also starts collapsed behind an aria-expanded toggle", () => {
+    const { getByTestId } = renderPanel("lobby");
+    const toggle = getByTestId("mp-quickchat-toggle");
+    expect(toggle.tagName).toBe("BUTTON");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute(
+      "aria-controls",
+      getByTestId("mp-quickchat-panel").id,
+    );
+    expect(getByTestId("mp-quickchat-panel")).toHaveClass("hidden");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(getByTestId("mp-quickchat-panel")).not.toHaveClass("hidden");
+    expect(getByTestId("mp-quickchat-panel")).toHaveTextContent("let's go!");
+  });
+
+  it("uses no dotted borders", () => {
+    const { container } = renderPanel("lobby");
+    expect(container.innerHTML).not.toMatch(/border-dotted|border-dashed/);
   });
 
   it("keeps the feed in a collapsed, keyboard-reachable history", () => {
     Store.setQuickChatFeed([entry("them", "gg"), entry("me", "e-paw")]);
     const { getByTestId } = renderPanel();
-    const history = getByTestId("mp-quickchat-history") as HTMLDetailsElement;
+    const history = getByTestId<HTMLDetailsElement>("mp-quickchat-history");
     const summary = getByTestId("mp-quickchat-history-toggle");
     expect(history.tagName).toBe("DETAILS");
     expect(history.open).toBe(false);

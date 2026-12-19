@@ -47,6 +47,7 @@ import {
 import { CharacterImage } from "./CharacterImage";
 import { CharacterPicker } from "./CharacterPicker";
 import { KickButton } from "./KickButton";
+import { LobbyNickname, lobbyNicknameEditable } from "./LobbyNickname";
 import { PlayerName } from "./PlayerName";
 import { QuickChat } from "./QuickChat";
 import { QuickChatBubble } from "./QuickChatBubble";
@@ -58,11 +59,37 @@ import { ReportButton } from "./ReportButton";
 import { LANGUAGES, PLAYER_BG, settingsSummary, PRIMARY_BUTTON } from "./ui";
 
 // below md the implicit grid column's min-content would push cards past a
-// narrow viewport: pin it to the container and tighten the padding
+// narrow viewport: pin it to the container and tighten the padding. Phones
+// tighten vertically too (most below 331px), so the room code and the players
+// card down to the player list sit above the pinned Ready bar on a 320×667
+// screen
 const CARD =
-  "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:p-4";
+  "grid content-start gap-4 rounded-lg bg-sub-alt p-6 max-md:grid-cols-[minmax(0,1fr)] max-sm:gap-3 max-sm:px-4 max-sm:py-3 max-xxs:gap-2 max-xxs:py-2.5";
 const LABEL = "text-sm tracking-wide text-sub";
+/**
+ * md+ (2 columns): room code, dogs and settings stack on the left; the players
+ * card spans every row on the right and the last row (1fr) absorbs any extra
+ * height, so the left cards keep their spacing. DOM order puts the players
+ * card second: on phones it sits under the room code, so the nickname editor
+ * and player list clear the pinned Ready bar; sm..md (1 column, Ready not
+ * pinned) still shows it last
+ */
+const LEFT_CARD = "md:col-start-1 md:self-start";
+const PLAYERS_CARD = "sm:max-md:order-last md:col-start-2 md:row-span-full";
 const REROLL_COOLDOWN_MS = 2000;
+/**
+ * phones: the not-yet-ready button sits on the bottom edge (safe-area aware).
+ * 1px + 0.5rem + 3rem button + 0.5rem: keep in sync with --ready-bar-h
+ * (media-queries.scss), which lifts the scroll-to-top button and the page
+ * bottom. Touch: the command line button (Overlays.tsx) sits in the bar, right
+ * of Ready (1rem inset + 3rem + 0.75rem gap)
+ */
+const READY_PINNED =
+  "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:border-t max-sm:border-sub-alt max-sm:bg-bg max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] max-sm:pointer-coarse:pr-[4.75rem]";
+/** compact while pinned, still a 48px tap target */
+const READY_PINNED_BUTTON = "max-sm:h-12 max-sm:py-0";
+/** on <html> while pinned: the ready-pinned: variant (tailwind.css) and #app */
+const READY_PINNED_ATTR = "data-ready-pinned";
 
 function OptionButton(props: {
   text: string;
@@ -95,6 +122,14 @@ export function Lobby(props: { room: RoomState }): JSXElement {
   const racing = () =>
     props.room.phase === "countdown" || props.room.phase === "racing";
   const readOnly = () => !isHost() || away();
+  const showReady = () => !isHost();
+  /** until we press it, a phone keeps the ready button in reach at the bottom */
+  const readyPinned = () =>
+    showReady() && me()?.ready !== true && !racing() && me() !== undefined;
+  createEffect(() => {
+    document.documentElement.toggleAttribute(READY_PINNED_ATTR, readyPinned());
+  });
+  onCleanup(() => document.documentElement.removeAttribute(READY_PINNED_ATTR));
   const s = () => props.room.settings;
   const lengths = (): readonly number[] =>
     s().mode === "time" ? TIME_MODE2 : WORDS_MODE2;
@@ -146,161 +181,86 @@ export function Lobby(props: { room: RoomState }): JSXElement {
 
   return (
     <div
-      class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[1fr_1fr] xl:grid-cols-[3fr_2fr]"
+      class={cn(
+        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-sm:gap-4 max-xxs:gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[3fr_2fr]",
+        characterSelectOn()
+          ? "md:grid-rows-[auto_auto_1fr]"
+          : "md:grid-rows-[auto_1fr]",
+      )}
       data-testid="mp-lobby"
+      data-ready-pinned={String(readyPinned())}
     >
-      <div class="grid content-start gap-6 max-md:grid-cols-[minmax(0,1fr)]">
-        <section class={CARD}>
-          <Show
-            when={openRoomsOn()}
-            fallback={<div class={LABEL}>private match</div>}
-          >
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class={LABEL}>
-                {props.room.open ? "open match" : "private match"}
-              </div>
-              <Show
-                when={isHost()}
-                fallback={
-                  <span
-                    class={cn(
-                      "rounded-full px-3 py-0.5 text-xs font-(--font)",
-                      props.room.open ? "bg-main text-bg" : "bg-bg text-sub",
-                    )}
-                    data-testid="mp-open-badge"
-                  >
-                    {props.room.open ? "open" : "private"}
-                  </span>
-                }
-              >
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-sub">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    class="size-4 cursor-pointer accent-main"
-                    data-testid="mp-open-toggle"
-                    checked={props.room.open}
-                    disabled={props.room.phase !== "lobby"}
-                    onChange={(e) => {
-                      const open = e.currentTarget.checked;
-                      // show the server's state until room:state confirms
-                      e.currentTarget.checked = props.room.open;
-                      setRoomOpen(open);
-                    }}
-                  />
-                  {
-                    "List in Open Rooms: anyone can see this room's code and join"
-                  }
-                </label>
-              </Show>
+      <section class={cn(CARD, LEFT_CARD)}>
+        <Show
+          when={openRoomsOn()}
+          fallback={<div class={LABEL}>private match</div>}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class={LABEL}>
+              {props.room.open ? "open match" : "private match"}
             </div>
-          </Show>
-          <div class="flex flex-wrap items-center gap-4">
-            <div
-              // 8 letter-spaced chars: shrink with the viewport on phones
-              class="grow rounded bg-bg px-5 py-3 text-4xl font-(--font) tracking-[0.3em] whitespace-nowrap text-text max-sm:px-3 max-sm:text-[length:clamp(1.25rem,calc((100vw_-_6rem)/6.5),2.25rem)] max-sm:tracking-[0.15em]"
-              data-testid="mp-room-code"
+            <Show
+              when={isHost()}
+              fallback={
+                <span
+                  class={cn(
+                    "rounded-full px-3 py-0.5 text-xs font-(--font)",
+                    props.room.open ? "bg-main text-bg" : "bg-bg text-sub",
+                  )}
+                  data-testid="mp-open-badge"
+                >
+                  {props.room.open ? "open" : "private"}
+                </span>
+              }
             >
-              {props.room.code}
-            </div>
-            <Button
-              text="copy invite"
-              fa={{ icon: "fa-link" }}
-              class="px-5 py-3"
-              dataset={{ "data-testid": "mp-copy-invite" }}
-              onClick={copyInvite}
-            />
-          </div>
-          <div class="text-sub">
-            share the code or link · up to {MAX_PLAYERS} typists ·{" "}
-            <span class="text-main" data-testid="mp-settings-summary">
-              {settingsSummary(s())}
-            </span>
-          </div>
-        </section>
-
-        <Show when={characterSelectOn()}>
-          <CharacterPicker
-            selected={me()?.character ?? DEFAULT_CHARACTER}
-            locked={me()?.ready === true || racing()}
-          />
-        </Show>
-
-        <section class={CARD} data-testid="mp-settings">
-          <div class="flex items-center justify-between">
-            <div class={LABEL}>race settings</div>
-            <Show when={readOnly()}>
-              <div class="text-sm text-sub">
-                <Fa icon="fa-lock" /> host picks
-              </div>
+              <label class="flex cursor-pointer items-center gap-2 text-sm text-sub">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  class="size-4 cursor-pointer accent-main"
+                  data-testid="mp-open-toggle"
+                  checked={props.room.open}
+                  disabled={props.room.phase !== "lobby"}
+                  onChange={(e) => {
+                    const open = e.currentTarget.checked;
+                    // show the server's state until room:state confirms
+                    e.currentTarget.checked = props.room.open;
+                    setRoomOpen(open);
+                  }}
+                />
+                {"List in Open Rooms: anyone can see this room's code and join"}
+              </label>
             </Show>
           </div>
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <div class="flex">
-              <OptionButton
-                text="time"
-                active={s().mode === "time"}
-                disabled={readOnly()}
-                testId="mp-mode-time"
-                onClick={() => change({ mode: "time" })}
-              />
-              <OptionButton
-                text="words"
-                active={s().mode === "words"}
-                disabled={readOnly()}
-                testId="mp-mode-words"
-                onClick={() => change({ mode: "words" })}
-              />
-            </div>
-            <div class="flex">
-              <For each={lengths()}>
-                {(n) => (
-                  <OptionButton
-                    text={String(n)}
-                    active={s().mode2 === n}
-                    disabled={readOnly()}
-                    testId={`mp-length-${n}`}
-                    onClick={() => change({ mode2: n })}
-                  />
-                )}
-              </For>
-            </div>
-            <div class="flex">
-              <OptionButton
-                text="punctuation"
-                active={s().punctuation}
-                disabled={readOnly()}
-                testId="mp-punctuation"
-                onClick={() => change({ punctuation: !s().punctuation })}
-              />
-              <OptionButton
-                text="numbers"
-                active={s().numbers}
-                disabled={readOnly()}
-                testId="mp-numbers"
-                onClick={() => change({ numbers: !s().numbers })}
-              />
-            </div>
-            <select
-              class="max-w-full rounded bg-bg px-3 py-1.5 font-(--font) text-text disabled:opacity-100"
-              data-testid="mp-language"
-              aria-label="language"
-              disabled={readOnly()}
-              value={s().language}
-              onChange={(e) => change({ language: e.currentTarget.value })}
-            >
-              <Show when={!LANGUAGES.some((l) => l === s().language)}>
-                <option value={s().language}>{s().language}</option>
-              </Show>
-              <For each={LANGUAGES}>
-                {(l) => <option value={l}>{l.replace(/_/g, " ")}</option>}
-              </For>
-            </select>
+        </Show>
+        <div class="flex flex-wrap items-center gap-4 max-sm:gap-3 max-xxs:gap-2">
+          <div
+            // 8 letter-spaced chars: shrink with the viewport on phones; below
+            // 331px smaller still, so the copy button fits on the same row
+            class="grow rounded bg-bg px-5 py-3 text-4xl font-(--font) tracking-[0.3em] whitespace-nowrap text-text max-sm:px-3 max-sm:py-2 max-sm:text-[length:clamp(1.25rem,calc((100vw_-_6rem)/6.5),2.25rem)] max-sm:tracking-[0.15em] max-xxs:text-[length:calc((100vw_-_9.5rem)/7)]"
+            data-testid="mp-room-code"
+          >
+            {props.room.code}
           </div>
-        </section>
-      </div>
+          <Button
+            fa={{ icon: "fa-link" }}
+            class="px-5 py-3 max-xxs:min-h-11 max-xxs:min-w-11 max-xxs:self-stretch max-xxs:px-3"
+            dataset={{ "data-testid": "mp-copy-invite" }}
+            onClick={copyInvite}
+          >
+            {/* below 331px just the icon, beside the code */}
+            <span class="max-xxs:sr-only">copy invite</span>
+          </Button>
+        </div>
+        <div class="text-sub">
+          share the code or link · up to {MAX_PLAYERS} typists ·{" "}
+          <span class="text-main" data-testid="mp-settings-summary">
+            {settingsSummary(s())}
+          </span>
+        </div>
+      </section>
 
-      <section class={CARD}>
+      <section class={cn(CARD, PLAYERS_CARD)}>
         <Show when={away()}>
           <div
             class="rounded bg-bg px-4 py-3 text-sub"
@@ -325,13 +285,18 @@ export function Lobby(props: { room: RoomState }): JSXElement {
               </span>
               <Button
                 variant="text"
-                text="new name"
                 fa={{ icon: "fa-dice" }}
                 class="py-1 text-sm"
                 disabled={rerollCooling() || away()}
                 dataset={{ "data-testid": "mp-reroll" }}
                 onClick={reroll}
-              />
+              >
+                {/* below 331px just the dice, so it fits beside the name */}
+                <span class="max-xxs:sr-only">new name</span>
+              </Button>
+              <Show when={lobbyNicknameEditable(props.room)}>
+                <LobbyNickname me={p()} />
+              </Show>
             </div>
           )}
         </Show>
@@ -354,7 +319,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                 class={cn(
                   // wraps: pill + kick drop to a right-aligned 2nd line, never overlap the name
                   "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded bg-bg px-4",
-                  props.room.players.length > 4 ? "py-2" : "py-3",
+                  props.room.players.length > 4 ? "py-2" : "py-3 max-sm:py-2",
                   !p.connected && "opacity-50",
                 )}
                 data-testid="mp-player"
@@ -446,16 +411,23 @@ export function Lobby(props: { room: RoomState }): JSXElement {
             )}
           </For>
         </ul>
-        <QuickChat room={props.room} variant="lobby" />
-        <Show when={!isHost()}>
-          <ReadyButton
-            ready={me()?.ready === true}
-            text="Ready"
-            class="w-full"
-            disabled={racing()}
-            onToggle={setReady}
-          />
+        {/* right under the players, above quick chat: the first thing a joiner needs */}
+        <Show when={showReady()}>
+          <div
+            class={cn(readyPinned() && READY_PINNED)}
+            data-testid="mp-ready-wrap"
+            data-pinned={String(readyPinned())}
+          >
+            <ReadyButton
+              ready={me()?.ready === true}
+              text="Ready"
+              class={cn("w-full", readyPinned() && READY_PINNED_BUTTON)}
+              disabled={racing()}
+              onToggle={setReady}
+            />
+          </div>
         </Show>
+        <QuickChat room={props.room} variant="lobby" />
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="text-sm text-sub" data-testid="mp-start-hint">
             {startHint()}
@@ -486,6 +458,86 @@ export function Lobby(props: { room: RoomState }): JSXElement {
           frame="idle"
           class="mx-auto mt-2 h-36 w-36"
         />
+      </section>
+
+      <Show when={characterSelectOn()}>
+        <CharacterPicker
+          selected={me()?.character ?? DEFAULT_CHARACTER}
+          locked={me()?.ready === true || racing()}
+        />
+      </Show>
+
+      <section class={cn(CARD, LEFT_CARD)} data-testid="mp-settings">
+        <div class="flex items-center justify-between">
+          <div class={LABEL}>race settings</div>
+          <Show when={readOnly()}>
+            <div class="text-sm text-sub">
+              <Fa icon="fa-lock" /> host picks
+            </div>
+          </Show>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div class="flex">
+            <OptionButton
+              text="time"
+              active={s().mode === "time"}
+              disabled={readOnly()}
+              testId="mp-mode-time"
+              onClick={() => change({ mode: "time" })}
+            />
+            <OptionButton
+              text="words"
+              active={s().mode === "words"}
+              disabled={readOnly()}
+              testId="mp-mode-words"
+              onClick={() => change({ mode: "words" })}
+            />
+          </div>
+          <div class="flex">
+            <For each={lengths()}>
+              {(n) => (
+                <OptionButton
+                  text={String(n)}
+                  active={s().mode2 === n}
+                  disabled={readOnly()}
+                  testId={`mp-length-${n}`}
+                  onClick={() => change({ mode2: n })}
+                />
+              )}
+            </For>
+          </div>
+          <div class="flex">
+            <OptionButton
+              text="punctuation"
+              active={s().punctuation}
+              disabled={readOnly()}
+              testId="mp-punctuation"
+              onClick={() => change({ punctuation: !s().punctuation })}
+            />
+            <OptionButton
+              text="numbers"
+              active={s().numbers}
+              disabled={readOnly()}
+              testId="mp-numbers"
+              onClick={() => change({ numbers: !s().numbers })}
+            />
+          </div>
+          <select
+            class="max-w-full rounded bg-bg px-3 py-1.5 font-(--font) text-text disabled:opacity-100"
+            data-testid="mp-language"
+            aria-label="language"
+            disabled={readOnly()}
+            value={s().language}
+            onChange={(e) => change({ language: e.currentTarget.value })}
+          >
+            <Show when={!LANGUAGES.some((l) => l === s().language)}>
+              <option value={s().language}>{s().language}</option>
+            </Show>
+            <For each={LANGUAGES}>
+              {(l) => <option value={l}>{l.replace(/_/g, " ")}</option>}
+            </For>
+          </select>
+        </div>
       </section>
     </div>
   );

@@ -54,6 +54,15 @@ import {
   type RacePosition,
 } from "./helpers";
 import { parseRoomsList } from "./open-rooms";
+import {
+  cleanNickname,
+  ENTRY_NICKNAME_ERRORS,
+  LOBBY_NICKNAME_ERRORS,
+  nicknameRoomEligible,
+  saveNickname,
+  sameNickname,
+  type PrivateEntry,
+} from "./private-nicknames";
 import type {
   Character,
   ClientMessage,
@@ -101,6 +110,7 @@ import {
   setCountdown,
   setLastError,
   setMyId,
+  setMyGeneratedName,
   setMyName,
   setMutedPlayersSignal,
   setOpenRooms,
@@ -119,6 +129,12 @@ import {
   setRoom,
   setSavedCharacter,
   setServerFeatures,
+  setLobbyNicknameError,
+  setLobbyNicknamePending,
+  setNicknameFlow,
+  nicknameFlow,
+  kidsFlow,
+  privateNicknamesOn,
   type RaceInfo,
 } from "./store";
 
@@ -210,15 +226,142 @@ export function connect(): void {
 
 export function createRoom(
   settings?: SettingsPatch,
-  opts: { open?: boolean } = {},
+  opts: { open?: boolean; nickname?: string } = {},
 ): void {
   openOnCreate = opts.open === true && openRoomsOn();
-  send({ type: "room:create", settings });
+  const nickname = opts.nickname ?? "";
+  send({
+    type: "room:create",
+    settings,
+    ...(nickname === "" ? {} : { nickname }),
+  });
 }
 
-export function joinRoom(code: string): void {
+export function joinRoom(code: string, nickname = ""): void {
   openOnCreate = false;
-  send({ type: "room:join", code });
+  send({ type: "room:join", code, ...(nickname === "" ? {} : { nickname }) });
+}
+
+// ---------------------------------------------------------------- private-room nicknames
+
+/** the nickname our create / join carried; settled by the room:state or error answering it */
+let entryNickname: string | undefined;
+/** the nickname our `player:nickname` carried ("" clears) */
+let lobbyNickname: string | undefined;
+
+/**
+ * Create or join a private room (create button, join by code, invite link). With private
+ * nicknames on, the prompt asks for a nickname first; before welcome we can't tell, so wait.
+ * Quick Match, open rooms and the Open Rooms list never come through here.
+ * The kids flow never picks a nickname: it goes straight in as with the flag off.
+ */
+export function enterPrivateRoom(entry: PrivateEntry): void {
+  connect();
+  entryNickname = undefined;
+  if (!isFlagEnabled("privateNicknames") || kidsFlow()) {
+    setNicknameFlow(undefined);
+    sendEntry(entry, "");
+    return;
+  }
+  // welcome sets myId: until then the server's features and our pug name are unknown
+  if (myId() === undefined) {
+    setNicknameFlow({ entry, stage: "connecting" });
+    return;
+  }
+  routeEntry(entry);
+}
+
+function routeEntry(entry: PrivateEntry): void {
+  if (privateNicknamesOn()) {
+    setNicknameFlow({ entry, stage: "prompt" });
+    return;
+  }
+  setNicknameFlow(undefined);
+  sendEntry(entry, "");
+}
+
+function sendEntry(entry: PrivateEntry, nickname: string): void {
+  if (entry.kind === "create") createRoom(undefined, { nickname });
+  else joinRoom(entry.code, nickname);
+}
+
+/** the prompt's answer: a nickname, or "" to play under the pug name */
+export function submitNicknameEntry(raw: string): void {
+  const flow = nicknameFlow();
+  if (flow?.stage !== "prompt") return;
+  const nickname = kidsFlow() ? "" : cleanNickname(raw);
+  entryNickname = nickname;
+  setNicknameFlow({ entry: flow.entry, stage: "sending" });
+  sendEntry(flow.entry, nickname);
+}
+
+export function cancelNicknameEntry(): void {
+  entryNickname = undefined;
+  setNicknameFlow(undefined);
+}
+
+/** lobby: set ("" clears back to the pug name) our nickname in this private room */
+export function setNickname(raw: string): void {
+  const r = room();
+  const me = r?.players.find((p) => p.id === myId());
+  if (r === undefined || me === undefined || !privateNicknamesOn()) return;
+  const nickname = cleanNickname(raw);
+  setLobbyNicknameError(undefined);
+  // nothing to change on the server: just keep the browser's copy in step
+  if (
+    nickname === ""
+      ? me.isCustomName !== true
+      : me.isCustomName === true && sameNickname(me.name, nickname)
+  ) {
+    rememberNickname(nickname);
+    return;
+  }
+  lobbyNickname = nickname;
+  setLobbyNicknamePending(true);
+  send({ type: "player:nickname", nickname });
+}
+
+/** remember (or "" forget) this browser's nickname; the kids flow never stores one */
+function rememberNickname(nickname: string): void {
+  if (nickname !== "" && kidsFlow()) return;
+  saveNickname(browserStorage("local"), nickname);
+}
+
+function endLobbyNickname(error?: string): void {
+  lobbyNickname = undefined;
+  batch(() => {
+    setLobbyNicknamePending(false);
+    setLobbyNicknameError(error);
+  });
+}
+
+/** our seat in a fresh room:state: settle a create / join or lobby nickname it answers */
+function settleNicknames(msg: RoomState, seat: PlayerState): void {
+  if (entryNickname !== undefined) {
+    // "" (pug name) forgets the saved name; one the room ignored (listed) leaves it be
+    if (entryNickname === "") {
+      rememberNickname("");
+    } else if (seat.isCustomName === true) {
+      rememberNickname(seat.name);
+    }
+    entryNickname = undefined;
+    setNicknameFlow(undefined);
+  }
+  if (lobbyNickname === undefined) return;
+  if (!nicknameRoomEligible(msg) || msg.phase !== "lobby") {
+    // listed (names dropped) or the race started: nothing more will answer it
+    endLobbyNickname();
+  } else if (lobbyNickname === "" && seat.isCustomName !== true) {
+    rememberNickname("");
+    endLobbyNickname();
+  } else if (
+    lobbyNickname !== "" &&
+    seat.isCustomName === true &&
+    sameNickname(seat.name, lobbyNickname)
+  ) {
+    rememberNickname(seat.name);
+    endLobbyNickname();
+  }
 }
 
 export function leaveRoom(): void {
@@ -538,6 +681,7 @@ function dropRoom(): void {
   endRace();
   pendingReports = [];
   resetQuickChat();
+  endLobbyNickname();
   batch(() => {
     setRoom(undefined);
     setResults(undefined);
@@ -555,8 +699,14 @@ function handleMessage(msg: ServerMessage): void {
       batch(() => {
         setMyId(msg.playerId);
         setMyName(msg.name);
+        setMyGeneratedName(msg.name);
         setServerFeatures(msg.features);
       });
+      // an invite link / create / join was waiting to learn the nickname feature
+      {
+        const flow = nicknameFlow();
+        if (flow?.stage === "connecting") routeEntry(flow.entry);
+      }
       // a fresh socket: the old subscription is gone
       roomsSubscribed = false;
       requestRoomsList();
@@ -611,9 +761,14 @@ function handleMessage(msg: ServerMessage): void {
         setQuickChatLatest(new Map());
       }
       setQueue(undefined);
-      setRoom(withRoomDefaults(msg));
-      const seat = msg.players.find((p) => p.id === myId());
-      if (seat !== undefined) setMyName(seat.name);
+      const next = withRoomDefaults(msg);
+      setRoom(next);
+      const seat = next.players.find((p) => p.id === myId());
+      if (seat !== undefined) {
+        setMyName(seat.name);
+        setMyGeneratedName(seat.generatedName ?? seat.name);
+        settleNicknames(next, seat);
+      }
       sessionStorage.setItem(ROOM_KEY, msg.code);
       // the host lands here from /race: make the URL shareable and reloadable
       syncRaceUrl(msg.code);
@@ -663,6 +818,22 @@ function handleMessage(msg: ServerMessage): void {
         // answers our oldest quick-chat send; silent (a phase flip is not an error worth a toast)
         pendingQuickChats--;
         if (msg.code === "RATE_LIMITED") showQuickChatSlowHint();
+        return;
+      }
+      {
+        const flow = nicknameFlow();
+        if (flow?.stage === "sending") {
+          entryNickname = undefined;
+          // a nickname problem: back to the prompt, code and typed name kept
+          if (ENTRY_NICKNAME_ERRORS.has(msg.code)) {
+            setNicknameFlow({ ...flow, stage: "prompt", error: msg.message });
+            return;
+          }
+          setNicknameFlow(undefined);
+        }
+      }
+      if (lobbyNickname !== undefined && LOBBY_NICKNAME_ERRORS.has(msg.code)) {
+        endLobbyNickname(msg.message);
         return;
       }
       if (queue()?.phase === "joining" && QUEUE_JOIN_ERRORS.has(msg.code)) {

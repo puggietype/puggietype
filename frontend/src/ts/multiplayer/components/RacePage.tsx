@@ -13,8 +13,7 @@ import { Fa } from "../../components/common/Fa";
 import { ageConfirmed } from "../age-gate";
 import { MULTIPLAYER_ENABLED } from "../flags";
 import {
-  connect,
-  joinRoom,
+  enterPrivateRoom,
   leaveQueue,
   leaveRoom,
   resumeSession,
@@ -26,12 +25,14 @@ import {
   race,
   raceFinished,
   meInLobby,
+  nicknameFlow,
   results,
   room,
   setInviteCode,
 } from "../store";
 import { AgeGate } from "./AgeGate";
 import { Lobby } from "./Lobby";
+import { NicknamePrompt } from "./NicknamePrompt";
 import { Podium } from "./Podium";
 import { QuickMatchQueue } from "./QuickMatchQueue";
 import { RaceHome } from "./RaceHome";
@@ -51,18 +52,22 @@ export function RacePage(): JSXElement {
   // navigating away gives up a Quick Match wait (no-op unless queued)
   onCleanup(leaveQueue);
 
-  // /r/CODE: join straight away (the server assigns a nickname)
+  // /r/CODE: join (after the nickname prompt when private nicknames are on)
   createEffect(() => {
     const code = inviteCode();
     if (code === undefined || !ageConfirmed() || !MULTIPLAYER_ENABLED) return;
     setInviteCode(undefined);
     if (room()?.code === code) return;
-    connect();
-    joinRoom(code);
+    enterPrivateRoom({ kind: "join", code });
   });
 
   return (
-    <div class="grid content-start gap-6 py-8" data-testid="race-page">
+    <div
+      // phones: less header space above the lobby, so its first screen (all
+      // 8 dogs) clears the pinned Ready bar and the buttons floating above it
+      class="grid content-start gap-6 py-8 max-sm:has-[[data-testid=mp-lobby]]:pt-4 max-xxs:has-[[data-testid=mp-lobby]]:pt-2"
+      data-testid="race-page"
+    >
       {/* the page's only h1, before the race home's h2s; hidden so the layout stays */}
       <h1 class="sr-only">multiplayer typing race</h1>
       <Show
@@ -82,8 +87,17 @@ export function RacePage(): JSXElement {
           <Show
             when={room()}
             fallback={
-              <Show when={queue()} fallback={<RaceHome />}>
-                {(q) => <QuickMatchQueue state={q()} onCancel={leaveQueue} />}
+              <Show
+                when={nicknameFlow()}
+                fallback={
+                  <Show when={queue()} fallback={<RaceHome />}>
+                    {(q) => (
+                      <QuickMatchQueue state={q()} onCancel={leaveQueue} />
+                    )}
+                  </Show>
+                }
+              >
+                {(flow) => <NicknamePrompt flow={flow()} />}
               </Show>
             }
           >

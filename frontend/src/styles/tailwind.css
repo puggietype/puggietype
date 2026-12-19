@@ -61,6 +61,16 @@
   }
 }
 
+/* phones while the multiplayer lobby pins its Ready bar to the bottom edge
+   (Lobby.tsx sets html[data-ready-pinned], media-queries.scss --ready-bar-h) */
+@custom-variant ready-pinned {
+  @media (width < theme(--breakpoint-sm)) {
+    html[data-ready-pinned] & {
+      @slot;
+    }
+  }
+}
+
 @utility rounded-double {
   border-radius: calc(var(--roundness) * 2);
 }

@@ -20,6 +20,7 @@ export const FEATURE_FLAGS = [
   "ghostRace",
   "resultCards",
   "personalStats",
+  "privateNicknames",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 

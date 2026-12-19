@@ -68,3 +68,19 @@ body {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
+
+// phones: the multiplayer lobby pins its Ready bar to the bottom edge until
+// you press it (Lobby.tsx sets html[data-ready-pinned]). Bar height: 1px border
+// + 0.5rem + 3rem button + 0.5rem + safe area (READY_PINNED). The touch command
+// line button moves into the bar and scroll-to-top sits above it (ready-pinned:
+// variant). The page bottom (footer) scrolls clear of both: 0.75rem gap + 4rem
+// button + 0.5rem ring + 0.75rem
+@media (width < 721px) {
+  html[data-ready-pinned] {
+    --ready-bar-h: calc(4rem + 1px + env(safe-area-inset-bottom));
+
+    #app {
+      padding-bottom: calc(var(--ready-bar-h) + 6rem);
+    }
+  }
+}
