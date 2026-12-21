@@ -855,6 +855,53 @@ body:has(#pt-consent-banner) #app {
   fill: var(--sub-alt-color);
 }
 
+// type-faster guide: CHI 2018 rollover and backspace levers (solid bars/lines only)
+.leversChart {
+  text {
+    fill: var(--text-color);
+    font-size: 12.5px;
+  }
+
+  .leversChart-heading {
+    fill: var(--sub-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .leversChart-val {
+    fill: var(--sub-color);
+    font-size: 12px;
+  }
+
+  .leversChart-focus {
+    fill: var(--main-color);
+    font-weight: 600;
+  }
+}
+
+.leversChart-track {
+  fill: var(--sub-alt-color);
+}
+
+.leversChart-bar {
+  fill: var(--sub-color);
+  fill-opacity: 0.65;
+}
+
+.leversChart-mid {
+  fill-opacity: 0.85;
+}
+
+.leversChart-accent {
+  fill: var(--main-color);
+  fill-opacity: 1;
+}
+
+.leversChart-axisLine {
+  stroke: var(--sub-color);
+  stroke-width: 1.5;
+}
+
 .consentBanner {
   position: fixed;
   z-index: 20;
