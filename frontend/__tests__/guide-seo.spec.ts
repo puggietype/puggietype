@@ -32,6 +32,7 @@ const FAQ_REQUIRED = [
   "/guide/touch-typing-beginners",
   "/guide/wpm-accuracy",
   "/guide/home-row-finger-placement",
+  "/guide/multiplayer",
 ];
 // wording Legal asked us not to use: superlatives, unsourced stats, health
 // claims, ad/tracking promises and brand or affiliation claims
@@ -480,6 +481,51 @@ describe("core guides", () => {
       expect(list).not.toMatch(/<\/a>:/);
       expect(list.match(/(:|&#8288;)<\/a>|<\/a>&#8288;:/g)).toHaveLength(3);
     }
+  });
+
+  describe("/guide/multiplayer", () => {
+    const html = renderPage("guide/multiplayer");
+    const main = mainOf(html);
+
+    it("keeps the title and description in search snippet range", () => {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title.length).toBeLessThanOrEqual(60);
+      const description = meta(html, "name", "description")[0] ?? "";
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(155);
+    });
+
+    it("has four to six faqs", () => {
+      const count = visibleFaq(main).length;
+      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeLessThanOrEqual(6);
+    });
+
+    it("draws its diagram without dots, patterns or dashes", () => {
+      expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+    });
+
+    it("covers all four multiplayer modes and cites Dhakal et al. CHI 2018", () => {
+      expect(main).toContain("Private Rooms");
+      expect(main).toContain("Quick Match");
+      expect(main).toContain("Open Rooms");
+      expect(main).toContain("Pug Bots");
+      expect(main).toContain("Dhakal et al., CHI 2018");
+      expect(main).toContain("51.56");
+      expect(main).toContain("168,960");
+      expect(main).toContain(
+        "PuggieType does not publish a site-wide player mean",
+      );
+    });
+
+    it("has an iso datePublished no later than dateModified", () => {
+      const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+      const published = String(article?.["datePublished"]);
+      const modified = String(article?.["dateModified"]);
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+      expect(published <= modified).toBe(true);
+    });
   });
 
   it("keeps dot styles out of the guide stylesheet", () => {

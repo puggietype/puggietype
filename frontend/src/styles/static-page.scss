@@ -586,6 +586,119 @@ td {
   fill: var(--main-color);
 }
 
+// guide hero launch callout
+.guideCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--main-color);
+  background: var(--sub-alt-color);
+  border-radius: calc(var(--roundness) / 2);
+}
+
+.guideCta-copy {
+  flex: 1 1 18rem;
+}
+
+.guideCta-title {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.guideCta-note {
+  margin: 0;
+  color: var(--sub-color);
+  font-size: 0.92rem;
+}
+
+.guideCta-button {
+  color: var(--bg-color);
+  background: var(--main-color);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bg-color);
+    background: var(--text-color);
+  }
+}
+
+// multiplayer guide: four-step race flow diagram (solid bars/blocks/lines only)
+.raceFlowChart {
+  text {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .raceFlowChart-step {
+    fill: var(--sub-color);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .raceFlowChart-focusText {
+    fill: var(--main-color);
+  }
+
+  .raceFlowChart-label {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .raceFlowChart-metaTitle {
+    fill: var(--text-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .raceFlowChart-meta {
+    fill: var(--sub-color);
+    font-size: 11.5px;
+  }
+}
+
+.raceFlowChart-box {
+  fill: var(--sub-alt-color);
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.raceFlowChart-focusBox {
+  stroke: var(--main-color);
+  stroke-width: 1.5;
+}
+
+.raceFlowChart-bar {
+  fill: var(--sub-color);
+}
+
+.raceFlowChart-focusBar {
+  fill: var(--main-color);
+}
+
+.raceFlowChart-line {
+  stroke: var(--sub-color);
+  stroke-width: 2;
+}
+
+.raceFlowChart-arrow {
+  fill: var(--sub-color);
+}
+
+.raceFlowChart-strip {
+  fill: var(--sub-alt-color);
+}
+
 @media (width < 600px) {
   .tableWrap table {
     min-width: 34rem;
@@ -696,15 +809,4 @@ body:has(#pt-consent-banner) #app {
     outline: 2px solid var(--text-color);
     outline-offset: 2px;
   }
-}
-
-@media (width < 480px) {
-  header #logo .text {
-    display: none;
-  }
-}
-
-kbd {
-  border: 1px solid var(--sub-color);
-  font-size: 0.85em;
 }
