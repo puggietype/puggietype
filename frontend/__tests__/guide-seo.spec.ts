@@ -26,6 +26,7 @@ const SEO_PAGES = [
   "/guide/touch-typing-beginners",
   "/guide/wpm-accuracy",
   "/guide/average-typing-speed",
+  "/guide/1-minute-typing-test",
   "/guide/home-row-finger-placement",
   "/guide/multiplayer",
 ];
@@ -33,6 +34,7 @@ const FAQ_REQUIRED = [
   "/guide/touch-typing-beginners",
   "/guide/wpm-accuracy",
   "/guide/average-typing-speed",
+  "/guide/1-minute-typing-test",
   "/guide/home-row-finger-placement",
 ];
 // wording Legal asked us not to use: superlatives, unsourced stats, health
