@@ -788,6 +788,73 @@ body:has(#pt-consent-banner) #app {
   stroke-width: 1.5;
 }
 
+// multiplayer guide: four-step race flow diagram (solid bars/blocks/lines only)
+.raceFlowChart {
+  text {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .raceFlowChart-step {
+    fill: var(--sub-color);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .raceFlowChart-focusText {
+    fill: var(--main-color);
+  }
+
+  .raceFlowChart-label {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .raceFlowChart-metaTitle {
+    fill: var(--text-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .raceFlowChart-meta {
+    fill: var(--sub-color);
+    font-size: 11.5px;
+  }
+}
+
+.raceFlowChart-box {
+  fill: var(--sub-alt-color);
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.raceFlowChart-focusBox {
+  stroke: var(--main-color);
+  stroke-width: 1.5;
+}
+
+.raceFlowChart-bar {
+  fill: var(--sub-color);
+}
+
+.raceFlowChart-focusBar {
+  fill: var(--main-color);
+}
+
+.raceFlowChart-line {
+  stroke: var(--sub-color);
+  stroke-width: 2;
+}
+
+.raceFlowChart-arrow {
+  fill: var(--sub-color);
+}
+
+.raceFlowChart-strip {
+  fill: var(--sub-alt-color);
+}
+
 .consentBanner {
   position: fixed;
   z-index: 20;
