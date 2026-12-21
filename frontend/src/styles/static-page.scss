@@ -586,6 +586,99 @@ td {
   fill: var(--main-color);
 }
 
+// guide hero launch callout
+.guideCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--main-color);
+  background: var(--sub-alt-color);
+  border-radius: calc(var(--roundness) / 2);
+}
+
+.guideCta-copy {
+  flex: 1 1 18rem;
+}
+
+.guideCta-title {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.guideCta-note {
+  margin: 0;
+  color: var(--sub-color);
+  font-size: 0.92rem;
+}
+
+.guideCta-button {
+  color: var(--bg-color);
+  background: var(--main-color);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bg-color);
+    background: var(--text-color);
+  }
+}
+
+// type-faster guide: CHI 2018 rollover and backspace levers (solid bars/lines only)
+.leversChart {
+  text {
+    fill: var(--text-color);
+    font-size: 12.5px;
+  }
+
+  .leversChart-heading {
+    fill: var(--sub-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .leversChart-val {
+    fill: var(--sub-color);
+    font-size: 12px;
+  }
+
+  .leversChart-focus {
+    fill: var(--main-color);
+    font-weight: 600;
+  }
+}
+
+.leversChart-track {
+  fill: var(--sub-alt-color);
+}
+
+.leversChart-bar {
+  fill: var(--sub-color);
+  fill-opacity: 0.65;
+}
+
+.leversChart-mid {
+  fill-opacity: 0.85;
+}
+
+.leversChart-accent {
+  fill: var(--main-color);
+  fill-opacity: 1;
+}
+
+.leversChart-axisLine {
+  stroke: var(--sub-color);
+  stroke-width: 1.5;
+}
+
 @media (width < 600px) {
   .tableWrap table {
     min-width: 34rem;
