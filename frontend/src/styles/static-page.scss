@@ -586,6 +586,104 @@ td {
   fill: var(--main-color);
 }
 
+// guide hero launch callout
+.guideCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--main-color);
+  background: var(--sub-alt-color);
+  border-radius: calc(var(--roundness) / 2);
+}
+
+.guideCta-copy {
+  flex: 1 1 18rem;
+}
+
+.guideCta-title {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.guideCta-note {
+  margin: 0;
+  color: var(--sub-color);
+  font-size: 0.92rem;
+}
+
+.guideCta-button {
+  color: var(--bg-color);
+  background: var(--main-color);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bg-color);
+    background: var(--text-color);
+  }
+}
+
+// keyboard-layouts guide: home-row comparison diagram (solid rects/lines only)
+.layoutChart {
+  text {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .layoutChart-heading {
+    fill: var(--sub-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .layoutChart-label {
+    fill: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .layoutChart-char {
+    fill: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .layoutChart-charSame {
+    fill: var(--bg-color);
+  }
+
+  .layoutChart-note {
+    fill: var(--sub-color);
+    font-size: 11.5px;
+  }
+}
+
+.layoutChart-key {
+  fill: var(--sub-alt-color);
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.layoutChart-same {
+  fill: var(--main-color);
+  stroke: var(--main-color);
+}
+
+.layoutChart-divider {
+  stroke: var(--sub-color);
+  stroke-width: 1.5;
+}
+
 @media (width < 600px) {
   .tableWrap table {
     min-width: 34rem;
