@@ -301,6 +301,10 @@ function getBuildOptions({
           __dirname,
           "src/guide/wpm-accuracy.html",
         ),
+        "guide/average-typing-speed": path.resolve(
+          __dirname,
+          "src/guide/average-typing-speed.html",
+        ),
         "guide/typing-tips": path.resolve(
           __dirname,
           "src/guide/typing-tips.html",

@@ -27,6 +27,7 @@ describe("static routing", () => {
     "/guide/editorial-policy",
     "/faq",
     "/guide/wpm-accuracy",
+    "/guide/average-typing-speed",
     "/guide/typing-tips",
     "/guide/multiplayer",
     "/guide/modes-settings",
