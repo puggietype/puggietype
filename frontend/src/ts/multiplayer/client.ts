@@ -2,7 +2,7 @@ import { isAgeConfirmed } from "./age-gate";
 import { computeClockOffset, type ClockSample } from "./clock";
 import { CONFIGURED_WS_URL } from "./flags";
 import { leaderboardSubmitBlocked } from "./leaderboards";
-import { leaderboardsOn, type ConnectionStatus } from "./store";
+import type { ConnectionStatus } from "./store";
 import { isFlagEnabled } from "./feature-flags";
 import { wsUrl } from "./helpers";
 import {
@@ -138,12 +138,10 @@ export class MultiplayerClient {
       ...(isFlagEnabled("characterSelect")
         ? { character: loadCharacter() }
         : {}),
-      // only after welcome.features.leaderboards. Unknown hello keys are safe:
-      // the server (prod at 149852b) parses hello with a plain z.object, which
-      // strips them (puggietype-server src/protocol.ts:105-107), so older
-      // servers ignore kidsGuide and protocol/engine/platform
-      ...(leaderboardsOn() &&
-      leaderboardSubmitBlocked(
+      // Always send kidsGuide on hello (including the first hello before welcome)
+      // so the server locks kids-guide sessions immediately. Older servers parse
+      // hello with a plain z.object, which strips unknown keys.
+      ...(leaderboardSubmitBlocked(
         window.location.pathname,
         document.referrer,
         sessionStorage,

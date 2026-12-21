@@ -143,6 +143,11 @@ export function quickChatOn(): boolean {
   return isFlagEnabled("quickChat") && serverFeatures()?.quickChat === true;
 }
 
+/** true between createRoom({ open: true }) and the room:state that confirms open:true (prevents private-room UI flash) */
+export const [openingRoom, setOpeningRoom] = createSignal(false, {
+  name: "openingRoom",
+});
+
 /** private-room nicknames are on here (client flag) and on the server we talk to, and never in the kids flow */
 export function privateNicknamesOn(): boolean {
   return (

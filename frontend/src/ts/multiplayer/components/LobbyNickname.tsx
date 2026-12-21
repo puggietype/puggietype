@@ -10,13 +10,17 @@ import {
   browserStorage,
   lobbyNicknameError,
   lobbyNicknamePending,
+  openingRoom,
   privateNicknamesOn,
 } from "../store";
 
 /** private, unlisted, bot-free lobby with the flag on: the only place a nickname can change */
 export function lobbyNicknameEditable(room: RoomState): boolean {
   return (
-    privateNicknamesOn() && room.phase === "lobby" && nicknameRoomEligible(room)
+    privateNicknamesOn() &&
+    room.phase === "lobby" &&
+    !openingRoom() &&
+    nicknameRoomEligible(room)
   );
 }
 
