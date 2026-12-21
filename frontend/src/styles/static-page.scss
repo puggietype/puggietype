@@ -586,6 +586,108 @@ td {
   fill: var(--main-color);
 }
 
+// average typing speed guide: horizontal tier bars with study landmarks (solid lines, no dots)
+.speedChart {
+  text {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .speedChart-axis {
+    fill: var(--sub-color);
+    font-size: 12px;
+    text-anchor: middle;
+  }
+
+  .speedChart-note {
+    fill: var(--sub-color);
+    font-size: 11px;
+    text-anchor: middle;
+  }
+
+  .speedChart-meanLabel {
+    fill: var(--text-color);
+  }
+}
+
+.speedChart-track {
+  fill: var(--sub-alt-color);
+}
+
+.speedChart-bar {
+  fill: var(--main-color);
+}
+
+.speedChart-t1 {
+  fill-opacity: 0.35;
+}
+
+.speedChart-t2 {
+  fill-opacity: 0.5;
+}
+
+.speedChart-t3 {
+  fill-opacity: 0.68;
+}
+
+.speedChart-t4 {
+  fill-opacity: 0.84;
+}
+
+.speedChart-t5 {
+  fill-opacity: 1;
+}
+
+.speedChart-mark {
+  stroke: var(--sub-color);
+  stroke-width: 1.5;
+}
+
+.speedChart-mean {
+  stroke: var(--text-color);
+  stroke-width: 2;
+}
+
+@media (width < 600px) {
+  .tableWrap table {
+    min-width: 34rem;
+  }
+}
+
+.siteFooter {
+  color: var(--sub-color);
+  font-size: 0.85rem;
+  margin-top: 4rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--sub-alt-color);
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-top: 1.5rem;
+  }
+
+  .consentSettings {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--main-color);
+    cursor: pointer;
+  }
+
+  .consentSettings:hover {
+    color: var(--text-color);
+  }
+}
+
+body:has(#pt-consent-banner) #app {
+  height: calc(100dvh - var(--consent-banner-block, 4.5rem));
+  min-height: 0;
+  overflow: auto;
+}
+
 // guide hero launch callout
 .guideCta {
   display: flex;
@@ -630,6 +732,127 @@ td {
     color: var(--bg-color);
     background: var(--text-color);
   }
+}
+
+// 1-minute guide: single-word typo cost across timed lengths (solid bars/lines only)
+.durationChart {
+  text {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .durationChart-axis {
+    fill: var(--sub-color);
+    font-size: 12px;
+    text-anchor: middle;
+  }
+
+  .durationChart-val {
+    fill: var(--sub-color);
+    font-size: 12px;
+  }
+
+  .durationChart-focus {
+    fill: var(--main-color);
+    font-weight: 600;
+  }
+}
+
+.durationChart-track {
+  fill: var(--sub-alt-color);
+}
+
+.durationChart-bar {
+  fill: var(--sub-color);
+}
+
+.durationChart-15 {
+  fill-opacity: 0.9;
+}
+
+.durationChart-30 {
+  fill-opacity: 0.72;
+}
+
+.durationChart-60 {
+  fill: var(--main-color);
+  fill-opacity: 1;
+}
+
+.durationChart-120 {
+  fill-opacity: 0.55;
+}
+
+.durationChart-axisLine {
+  stroke: var(--sub-color);
+  stroke-width: 1.5;
+}
+
+// multiplayer guide: four-step race flow diagram (solid bars/blocks/lines only)
+.raceFlowChart {
+  text {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .raceFlowChart-step {
+    fill: var(--sub-color);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .raceFlowChart-focusText {
+    fill: var(--main-color);
+  }
+
+  .raceFlowChart-label {
+    fill: var(--text-color);
+    font-size: 13px;
+  }
+
+  .raceFlowChart-metaTitle {
+    fill: var(--text-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .raceFlowChart-meta {
+    fill: var(--sub-color);
+    font-size: 11.5px;
+  }
+}
+
+.raceFlowChart-box {
+  fill: var(--sub-alt-color);
+  stroke: var(--sub-color);
+  stroke-width: 1;
+}
+
+.raceFlowChart-focusBox {
+  stroke: var(--main-color);
+  stroke-width: 1.5;
+}
+
+.raceFlowChart-bar {
+  fill: var(--sub-color);
+}
+
+.raceFlowChart-focusBar {
+  fill: var(--main-color);
+}
+
+.raceFlowChart-line {
+  stroke: var(--sub-color);
+  stroke-width: 2;
+}
+
+.raceFlowChart-arrow {
+  fill: var(--sub-color);
+}
+
+.raceFlowChart-strip {
+  fill: var(--sub-alt-color);
 }
 
 // type-faster guide: CHI 2018 rollover and backspace levers (solid bars/lines only)
@@ -677,46 +900,6 @@ td {
 .leversChart-axisLine {
   stroke: var(--sub-color);
   stroke-width: 1.5;
-}
-
-@media (width < 600px) {
-  .tableWrap table {
-    min-width: 34rem;
-  }
-}
-
-.siteFooter {
-  color: var(--sub-color);
-  font-size: 0.85rem;
-  margin-top: 4rem;
-  padding-bottom: 2rem;
-  border-top: 1px solid var(--sub-alt-color);
-
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    padding-top: 1.5rem;
-  }
-
-  .consentSettings {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: var(--main-color);
-    cursor: pointer;
-  }
-
-  .consentSettings:hover {
-    color: var(--text-color);
-  }
-}
-
-body:has(#pt-consent-banner) #app {
-  height: calc(100dvh - var(--consent-banner-block, 4.5rem));
-  min-height: 0;
-  overflow: auto;
 }
 
 .consentBanner {
