@@ -404,3 +404,67 @@ describe("kids flow", () => {
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 });
+
+describe("open room creation never flashes the nickname editor (F3)", () => {
+  const currentRoom = (): RoomState => {
+    const r = Store.room();
+    if (r === undefined) throw new Error("no room");
+    return r;
+  };
+
+  it("hides lobbyNicknameEditable while open:true is in flight after createRoom({ open: true })", () => {
+    clientFlags.add("openRooms");
+    receive({
+      type: "welcome",
+      playerId: "me",
+      sessionToken: "t",
+      name: "ZippyPug42",
+      protocol: 1,
+      features: {
+        characterSelect: false,
+        openRooms: true,
+        quickMatch: false,
+        report: false,
+        privateNicknames: true,
+      },
+    });
+    Race.createRoom(undefined, { open: true });
+    expect(Store.openingRoom()).toBe(true);
+    // Server replies with initial room:state (open: false) before room:setOpen completes
+    receive(roomState({}, { open: false }));
+    expect(Store.openingRoom()).toBe(true);
+    expect(lobbyNicknameEditable(currentRoom())).toBe(false);
+    expect(lastSent()).toEqual({ type: "room:setOpen", open: true });
+    // Once room:state arrives with open: true, openingRoom clears and editor stays hidden
+    receive(roomState({}, { open: true }));
+    expect(Store.openingRoom()).toBe(false);
+    expect(lobbyNicknameEditable(currentRoom())).toBe(false);
+  });
+
+  it("resets openingRoom on error or leave so a later private room still shows the editor", () => {
+    clientFlags.add("openRooms");
+    receive({
+      type: "welcome",
+      playerId: "me",
+      sessionToken: "t",
+      name: "ZippyPug42",
+      protocol: 1,
+      features: {
+        characterSelect: false,
+        openRooms: true,
+        quickMatch: false,
+        report: false,
+        privateNicknames: true,
+      },
+    });
+    Race.createRoom(undefined, { open: true });
+    expect(Store.openingRoom()).toBe(true);
+    receive({ type: "error", code: "BAD_MESSAGE", message: "boom" });
+    expect(Store.openingRoom()).toBe(false);
+
+    Race.createRoom(undefined, { open: false });
+    receive(roomState({}, { open: false }));
+    expect(Store.openingRoom()).toBe(false);
+    expect(lobbyNicknameEditable(currentRoom())).toBe(true);
+  });
+});

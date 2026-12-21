@@ -42,6 +42,7 @@ import {
   isHost,
   myCharacter,
   myId,
+  openingRoom,
   openRoomsOn,
 } from "../store";
 import { CharacterImage } from "./CharacterImage";
@@ -197,7 +198,9 @@ export function Lobby(props: { room: RoomState }): JSXElement {
         >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class={LABEL}>
-              {props.room.open ? "open match" : "private match"}
+              {props.room.open || openingRoom()
+                ? "open match"
+                : "private match"}
             </div>
             <Show
               when={isHost()}
@@ -283,17 +286,19 @@ export function Lobby(props: { room: RoomState }): JSXElement {
               >
                 {p().name}
               </span>
-              <Button
-                variant="text"
-                fa={{ icon: "fa-dice" }}
-                class="py-1 text-sm"
-                disabled={rerollCooling() || away()}
-                dataset={{ "data-testid": "mp-reroll" }}
-                onClick={reroll}
-              >
-                {/* below 331px just the dice, so it fits beside the name */}
-                <span class="max-xxs:sr-only">new name</span>
-              </Button>
+              <Show when={p().isCustomName !== true}>
+                <Button
+                  variant="text"
+                  fa={{ icon: "fa-dice" }}
+                  class="py-1 text-sm"
+                  disabled={rerollCooling() || away()}
+                  dataset={{ "data-testid": "mp-reroll" }}
+                  onClick={reroll}
+                >
+                  {/* below 331px just the dice, so it fits beside the name */}
+                  <span class="max-xxs:sr-only">new name</span>
+                </Button>
+              </Show>
               <Show when={lobbyNicknameEditable(props.room)}>
                 <LobbyNickname me={p()} />
               </Show>

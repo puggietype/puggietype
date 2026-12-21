@@ -348,18 +348,25 @@ describe("NicknamePrompt", () => {
     expect(Race.submitNicknameEntry).toHaveBeenCalledWith("Speedy");
   });
 
-  it("one character is too short: inline hint, submit disabled", () => {
+  it("one character is too short: inline hint, aria-invalid true, submit disabled (F2)", () => {
     const { getByTestId } = prompt({
       entry: { kind: "create" },
       stage: "prompt",
     });
-    fireEvent.input(getByTestId("mp-nickname-input"), {
-      target: { value: "x" },
-    });
+    const input = getByTestId("mp-nickname-input");
+    expect(input).toHaveAttribute("aria-invalid", "false");
+    fireEvent.input(input, { target: { value: "x" } });
+    expect(input).toHaveAttribute("aria-invalid", "true");
     expect(getByTestId("mp-nickname-submit")).toBeDisabled();
     expect(getByTestId("mp-nickname-error")).toHaveTextContent(
       "use at least 2 characters",
     );
+    // valid 2-char input clears aria-invalid
+    fireEvent.input(input, { target: { value: "xy" } });
+    expect(input).toHaveAttribute("aria-invalid", "false");
+    // blank input also clears aria-invalid
+    fireEvent.input(input, { target: { value: "" } });
+    expect(input).toHaveAttribute("aria-invalid", "false");
   });
 
   it("play as the pug name submits blank", () => {
