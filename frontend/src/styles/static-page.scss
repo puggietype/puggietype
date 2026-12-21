@@ -810,3 +810,14 @@ body:has(#pt-consent-banner) #app {
     outline-offset: 2px;
   }
 }
+
+@media (width < 480px) {
+  header #logo .text {
+    display: none;
+  }
+}
+
+kbd {
+  border: 1px solid var(--sub-color);
+  font-size: 0.85em;
+}
