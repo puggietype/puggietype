@@ -129,14 +129,16 @@ export function requestSoloSubmit(_action: "next" | "retry" | "submit"): void {
 }
 
 /**
- * kidsGuide on hello and race:finish. Omitted unless this server said
- * welcome.features.leaderboards, so an older server is not sent unknown keys.
+ * kidsGuide on race:finish. Always sent when the tab is in a kids flow, even
+ * if welcome.features.leaderboards is false (aligns race:finish with R2 on
+ * hello). The server's plain z.object schema strips unknown keys, so older
+ * servers ignore kidsGuide safely.
  */
 export function finishLeaderboardFields(options: {
   kids: boolean;
-  leaderboards: boolean;
+  leaderboards?: boolean;
 }): { kidsGuide?: true } {
-  if (!options.leaderboards || !options.kids) return {};
+  if (!options.kids) return {};
   return { kidsGuide: true };
 }
 
