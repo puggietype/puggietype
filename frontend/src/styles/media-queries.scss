@@ -84,3 +84,44 @@ body {
     }
   }
 }
+
+// QA 2026-12-21 post-deploy F1 (P2): on a first visit at 320px the open consent
+// banner turns #pageRace into a transformed, shortened scrollport, which becomes
+// the containing block for the fixed Ready bar. The bar then sits mid-screen
+// over the player list. Below 331px, while the banner is open, keep Ready in
+// normal flow under the players so every player row stays visible, and tighten
+// the lobby's vertical spacing so Ready still fits above the banner. Wider
+// phones (390/412) are unaffected and keep the pinned bar.
+@media (width < 331px) {
+  html[data-ready-pinned] body[data-consent-banner] {
+    [data-testid="mp-ready-wrap"][data-pinned="true"] {
+      position: static !important;
+      inset: auto !important;
+      z-index: auto !important;
+      padding: 0 !important;
+      border-top: 0 !important;
+      background: transparent !important;
+    }
+
+    [data-testid="race-page"]:has([data-testid="mp-lobby"]) {
+      padding-top: 0 !important;
+      row-gap: 0.25rem !important;
+    }
+
+    [data-testid="mp-lobby"] {
+      row-gap: 0.25rem !important;
+
+      > section {
+        row-gap: 0.25rem !important;
+        padding-top: 0.375rem !important;
+        padding-bottom: 0.375rem !important;
+      }
+
+      // player rows wrap the "waiting" badge onto a second line at 320px;
+      // keep each row on one line (names already truncate) to free ~48px
+      [data-testid="mp-player"] {
+        flex-wrap: nowrap !important;
+      }
+    }
+  }
+}
