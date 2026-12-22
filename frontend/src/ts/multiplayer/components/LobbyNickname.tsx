@@ -47,7 +47,7 @@ export function LobbyNickname(props: { me: PlayerState }): JSXElement {
         <input
           // phones: narrower start so "use pug name" fits on the row from 390px
           // (below 331px: tick + "pug name", narrower still)
-          class="w-40 max-w-full min-w-0 grow rounded bg-bg px-3 py-1.5 font-(--font) text-text placeholder:text-sub max-sm:w-24 max-xxs:w-20"
+          class="w-40 max-w-full min-w-0 grow rounded bg-bg px-3 py-1.5 font-(--font) text-text placeholder:text-sub max-sm:w-24 max-xxs:w-20 max-xxs:px-1.5"
           data-testid="mp-nickname-field"
           aria-label="nickname for this private room"
           aria-describedby="mpLobbyNicknameError"

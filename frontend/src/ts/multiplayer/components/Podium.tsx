@@ -265,6 +265,11 @@ export function Podium(props: {
                                   "max-w-[calc(100%-2.75rem)] font-bold",
                                 // bot halves may wrap between them, never inside
                                 isBot(r) ? "min-w-min" : "min-w-0 truncate",
+                                // desktop side-by-side podium (>= 1280px): show the
+                                // whole name; the You pill wraps under it if needed
+                                // (QA 2026-12-21 post-deploy F5)
+                                !isBot(r) &&
+                                  "min-[1280px]:max-w-none min-[1280px]:shrink-0 min-[1280px]:overflow-visible",
                               )}
                               title={r.name}
                               aria-label={isBot(r) ? displayName(r) : undefined}

@@ -125,3 +125,61 @@ body {
     }
   }
 }
+
+// QA 2026-12-21 post-deploy F2 (P3): at 320px with the consent banner open the
+// join prompt's "join room" button starts below the banner (it can be scrolled
+// into view, but is not visible at first). Below 331px, while the banner is
+// open, drop the race page's top padding above the prompt and tighten the
+// prompt's own padding and gaps so back, "play as ..." and "join room" all sit
+// above the banner without scrolling. The prompt stays scrollable.
+@media (width < 331px) {
+  body[data-consent-banner] {
+    [data-testid="race-page"]:has([data-testid="mp-nickname-prompt"]) {
+      padding-top: 0.25rem !important;
+    }
+
+    [data-testid="mp-nickname-prompt"] {
+      gap: 0.5rem !important;
+      padding-top: 0.75rem !important;
+      padding-bottom: 0.75rem !important;
+
+      form {
+        gap: 0.5rem !important;
+      }
+
+      // the empty error line keeps its height only when there is a message
+      #mpNicknameError:empty {
+        display: none;
+      }
+
+      form > div:last-child {
+        gap: 0.5rem !important;
+      }
+    }
+  }
+}
+
+// QA 2026-12-21 post-deploy F4 (P3): on touch phones, once Ready is pressed (or
+// on the results screen) the floating ">_" command line button returns to the
+// bottom-right corner and can sit on top of the right end of the quick-chat
+// header, covering "hide quick-chat". While Ready is not pinned, keep the
+// quick-chat header's right side clear of the button (1rem inset + 3rem button
+// + 0.5rem gap, less the card and panel padding). Both controls stay tappable
+// and keep their labels.
+@media (width < 640px) and (hover: none) and (pointer: coarse) {
+  html:not([data-ready-pinned]) [data-testid="mp-quickchat"] > div:first-child {
+    padding-right: 3.5rem;
+  }
+}
+
+// QA 2026-12-21 post-deploy F3 (P3), custom-nickname case: below 331px a player
+// with a custom nickname also sees "pug name" beside the field, which squeezes
+// the field so an emptied field shows only "nicknam" of its placeholder. Give
+// the field its own full-width line there; the tick and "pug name" go below.
+@media (width < 331px) {
+  [data-testid="mp-nickname-edit"]
+    form:has([data-testid="mp-nickname-clear"])
+    [data-testid="mp-nickname-field"] {
+    flex-basis: 100%;
+  }
+}
