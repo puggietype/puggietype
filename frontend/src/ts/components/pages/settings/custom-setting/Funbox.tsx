@@ -75,7 +75,8 @@ export function Funbox(): JSXElement {
                     }}
                     disabled={disabled()}
                     balloon={{
-                      text: funbox.description,
+                      // starts with the visible name (WCAG 2.5.3)
+                      text: `${text()}: ${funbox.description}`,
                       length: "xlarge",
                     }}
                     class="w-full"

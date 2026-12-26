@@ -32,7 +32,7 @@ import {
 import { showSimpleModal } from "../../../../states/simple-modal";
 import { getTheme, setTheme, updateThemeColor } from "../../../../states/theme";
 import { cn } from "../../../../utils/cn";
-import { hexToHSL } from "../../../../utils/colors";
+import { getReadableTextColor, hexToHSL } from "../../../../utils/colors";
 import { shareOrigin } from "../../../../utils/site-url";
 import {
   normalizeName,
@@ -328,10 +328,15 @@ function CustomThemeButton(props: { theme: CustomTheme }): JSXElement {
         "--main": themeColors().main,
         "--sub": themeColors().sub,
         "--text": themeColors().text,
+        "--label": getReadableTextColor(themeColors().bg, [
+          themeColors().main,
+          themeColors().text,
+          themeColors().sub,
+        ]),
       }}
       class={cn(
         "group/theme grid grid-cols-[auto_1fr_auto] justify-between p-0 ring-4 ring-transparent",
-        "bg-(--bg) text-(--main)",
+        "bg-(--bg) text-(--label)",
         "hover:ring-(--main)",
         "transition-[opacity,color,background,box-shadow] duration-125",
       )}
@@ -452,10 +457,16 @@ function ThemeButton(props: { theme: ThemeWithName }): JSXElement {
         "--main": props.theme.main,
         "--sub": props.theme.sub,
         "--text": props.theme.text,
+        // label color that reaches 4.5:1 on the tile bg, main when it can
+        "--label": getReadableTextColor(props.theme.bg, [
+          props.theme.main,
+          props.theme.text,
+          props.theme.sub,
+        ]),
       }}
       class={cn(
         "group/theme grid grid-cols-[1fr_auto_1fr] justify-between p-1 ring-4 ring-transparent",
-        "bg-(--bg) text-(--main)",
+        "bg-(--bg) text-(--label)",
         // "hover:bg-(--text) hover:text-(--bg)",
         "hover:ring-(--main)",
         "transition-[opacity,color,background,box-shadow] duration-125",

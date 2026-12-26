@@ -8,11 +8,12 @@ import { isDevEnvironment } from "../../../utils/env";
 import { PugHead } from "../../common/PugHead";
 
 export function Logo(): JSXElement {
+  const tagline = isDevEnvironment() ? "localhost" : "type fast. stay cute.";
   return (
     <a
       href={`${location.origin}/`}
       class="-m-2 flex h-6 w-max gap-2 rounded-[0.8rem] p-2 focus-visible:**:data-[ui-element='logoSubtext']:text-transparent"
-      aria-label="puggietype home"
+      aria-label={`${tagline} puggietype home`}
       router-link
       style={{
         "box-sizing": "content-box",
@@ -41,8 +42,10 @@ export function Logo(): JSXElement {
           )}
           data-ui-element="logoSubtext"
         >
-          {isDevEnvironment() ? "localhost" : "type fast. stay cute."}
+          {tagline}
         </div>
+        {/* space keeps textContent "<tagline> puggietype" so the accessible
+            name starts with the visible text (WCAG 2.5.3); flex ignores it */}{" "}
         <span
           class={cn(
             "text-[2rem] leading-[0.75] text-text transition-colors duration-250",

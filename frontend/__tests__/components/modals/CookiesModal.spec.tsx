@@ -87,6 +87,26 @@ describe("CookiesModal", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("keeps focus in the banner when switching to more options and back", () => {
+    const { dialog } = renderModal();
+    const more = [...dialog.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "more options",
+    );
+    if (more === undefined) throw new Error("more options missing");
+    more.focus();
+    fireEvent.click(more);
+    const analytics = dialog.querySelector("input[type='checkbox']");
+    expect(analytics).not.toBeNull();
+    expect(document.activeElement).toBe(analytics);
+    const back = [...dialog.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "back",
+    );
+    if (back === undefined) throw new Error("back missing");
+    back.focus();
+    fireEvent.click(back);
+    expect(document.activeElement?.textContent?.trim()).toBe("more options");
+  });
+
   it("Escape still rejects and restores focus when ResizeObserver is unavailable", () => {
     const hadObserver = "ResizeObserver" in globalThis;
     const previous = globalThis.ResizeObserver;

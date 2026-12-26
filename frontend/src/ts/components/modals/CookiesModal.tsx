@@ -29,6 +29,14 @@ let fitToken = 0;
 let fitFrame = 0;
 let layoutObserver: MutationObserver | undefined;
 
+/** The toggled panel unmounts the focused button: move focus to its swap. */
+function focusInBanner(selector: string): void {
+  document
+    .getElementById("CookiesModal")
+    ?.querySelector<HTMLElement>(selector)
+    ?.focus();
+}
+
 function draftFrom(stored: ConsentRecord | null): ConsentRecord {
   const base: ConsentRecord = stored ?? {
     security: true,
@@ -422,7 +430,10 @@ export function CookiesModal(): JSXElement {
             accepted={accepted()}
             setAccepted={setAccepted}
             save={save}
-            onBack={() => setShowSettings(false)}
+            onBack={() => {
+              setShowSettings(false);
+              focusInBanner("#consent-more");
+            }}
           />
         }
       >
@@ -452,10 +463,14 @@ export function CookiesModal(): JSXElement {
             />
           </div>
           <Button
+            id="consent-more"
             text="more options"
             variant="text"
             class="shrink-0"
-            onClick={() => setShowSettings(true)}
+            onClick={() => {
+              setShowSettings(true);
+              focusInBanner("input[type='checkbox']");
+            }}
           />
         </div>
       </Show>
