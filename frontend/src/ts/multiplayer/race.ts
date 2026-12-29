@@ -113,6 +113,7 @@ import {
   setMyGeneratedName,
   setMyName,
   setMutedPlayersSignal,
+  setOpeningRoom,
   setOpenRooms,
   setOpponentProgress,
   setQueue,
@@ -229,6 +230,7 @@ export function createRoom(
   opts: { open?: boolean; nickname?: string } = {},
 ): void {
   openOnCreate = opts.open === true && openRoomsOn();
+  setOpeningRoom(openOnCreate);
   const nickname = opts.nickname ?? "";
   send({
     type: "room:create",
@@ -239,6 +241,7 @@ export function createRoom(
 
 export function joinRoom(code: string, nickname = ""): void {
   openOnCreate = false;
+  setOpeningRoom(false);
   send({ type: "room:join", code, ...(nickname === "" ? {} : { nickname }) });
 }
 
@@ -675,6 +678,7 @@ function dropRoom(): void {
   // kick or a replaced session: do not send leaderboard:consent
   cancelLeaderboardConsent();
   openOnCreate = false;
+  setOpeningRoom(false);
   const wasRacing = isRaceActive();
   sessionStorage.removeItem(ROOM_KEY);
   syncRaceUrl(undefined);
@@ -775,7 +779,13 @@ function handleMessage(msg: ServerMessage): void {
       // the room we just created: list it right away
       if (openOnCreate && msg.hostId === myId()) {
         openOnCreate = false;
-        if (!msg.open) setRoomOpen(true);
+        if (!msg.open) {
+          setRoomOpen(true);
+        } else {
+          setOpeningRoom(false);
+        }
+      } else if (msg.open || msg.hostId !== myId()) {
+        setOpeningRoom(false);
       }
       if (msg.phase === "lobby" && prev?.phase !== "lobby") {
         // rematch (or a fresh join): back to the lobby
@@ -809,6 +819,7 @@ function handleMessage(msg: ServerMessage): void {
     case "error":
       setLastError(msg.message);
       openOnCreate = false;
+      setOpeningRoom(false);
       if (pendingReports.length > 0 && REPORT_ERRORS.has(msg.code)) {
         // already reported counts as done: the button stays settled
         settleReport(msg.code === "ALREADY_REPORTED");

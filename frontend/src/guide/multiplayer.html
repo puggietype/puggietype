@@ -24,7 +24,7 @@
     <link rel="icon" href="/images/favicon/favicon.svg" type="image/svg+xml" />
     <meta
       name="description"
-      content="Race friends in a private room with an invite link, join an Open Room, or use Quick Match by speed. No account needed. For ages 13 and over."
+      content="Race friends in private rooms, join Open Rooms, or use Quick Match on PuggieType. Compare the 3 race modes plus Pug Bots, pacing, and privacy. Ages 13+."
     />
     <link rel="canonical" href="https://puggietype.com/guide/multiplayer" />
     <meta property="og:site_name" content="puggietype" />
@@ -34,7 +34,7 @@
     />
     <meta
       property="og:description"
-      content="Race friends in a private room with an invite link, join an Open Room, or use Quick Match by speed. No account needed. For ages 13 and over."
+      content="Race friends in private rooms, join Open Rooms, or use Quick Match on PuggieType. Compare the 3 race modes plus Pug Bots, pacing, and privacy. Ages 13+."
     />
     <meta
       property="og:url"
@@ -59,7 +59,7 @@
     />
     <meta
       name="twitter:description"
-      content="Race friends in a private room with an invite link, join an Open Room, or use Quick Match by speed. No account needed. For ages 13 and over."
+      content="Race friends in private rooms, join Open Rooms, or use Quick Match on PuggieType. Compare the 3 race modes plus Pug Bots, pacing, and privacy. Ages 13+."
     />
     <meta
       name="twitter:image"
@@ -74,9 +74,10 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "dateModified": "2026-11-18",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-21",
         "headline": "Multiplayer typing races: private rooms, Open Rooms and Quick Match",
-        "description": "Race friends in a private room with an invite link, join an Open Room, or use Quick Match by speed. No account needed. For ages 13 and over.",
+        "description": "Race friends in private rooms, join Open Rooms, or use Quick Match on PuggieType. Compare the 3 race modes plus Pug Bots, pacing, and privacy. Ages 13+.",
         "url": "https://puggietype.com/guide/multiplayer",
         "mainEntityOfPage": "https://puggietype.com/guide/multiplayer",
         "image": "https://puggietype.com/images/og/puggietype-share.png",
@@ -95,6 +96,54 @@
         }
       }
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need an account to play PuggieType multiplayer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Open the race page, confirm that you are 13 or older, and join or create a room immediately. If you are under 18, play only with a parent's or guardian's permission. You get a random pug name automatically, and no account or sign-in is required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I invite friends to a private typing race?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open the race page, keep visibility set to Private, and click Create room. You receive an 8-character room code (without look-alike characters 0, O, 1, I or L) and a shareable puggietype.com/r/CODE invite link. Up to eight players can join while the room is open."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can players chat or use custom nicknames in multiplayer rooms?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There is no typed chat in multiplayer. In a private room that isn't listed in Open Rooms and has no bots, you can pick an optional temporary nickname of 2 to 16 characters (filtered for profanity and reserved words, kept in server memory only) and send preset quick-chat lines or emotes that anyone can mute or hide. Open Rooms and Quick Match stay anonymous with random pug names."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Quick Match find opponents near my typing speed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Quick Match runs 30-second English races without punctuation or numbers. Your browser sends the mean of your last 10 valid 30-second English solo tests (or 50 WPM if you have none yet), and the server refines its estimate as you race. Search widens over 10 seconds, and Pug Bots fill open seats after about 15 seconds if needed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if my connection drops or I leave mid-race?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If your connection drops, you have 20 seconds to reconnect before your seat is released. Reloading or closing the tab during a race asks for confirmation first. If you leave a race, you sit out until the next race in a private room, and a Quick Match race cannot be rejoined."
+            }
+          }
+        ]
+      }
+    </script>
     <!--/email_off-->
   </head>
 
@@ -105,213 +154,408 @@
       <!-- prettier-ignore -->
       <main>
         <h1>Multiplayer typing races: private rooms, Open Rooms and Quick Match</h1>
-        <p class="last-updated">Last updated <time datetime="2026-11-18">November 18, 2026</time></p>
+        <p class="last-updated">Last updated <time datetime="2026-12-21">December 21, 2026</time></p>
         <p class="lede">
-          Racing is where PuggieType differs most from a plain typing test. You
-          can race friends in a private room, join someone else's Open Room, or
-          let Quick Match find players near your speed. Multiplayer is for ages
-          13 and over. This guide covers the three ways to race, what happens
-          during a race, and the rules that keep results fair.
+          Race friends in a private room with an invite link, drop into an Open
+          Room, or let Quick Match pair you with typists near your speed.
+          Multiplayer is free, needs no account, and is for ages 13 and over.
+          This guide compares the three race modes and Pug Bots, walks through private rooms
+          step by step, and covers pacing, fair play, and privacy.
         </p>
 
-        <h2>Before you start</h2>
-        <p>
-          Multiplayer lives on the <a href="/race">race page</a>. You don't need an
-          account. The first time you open it, you are asked to confirm that you are
-          13 or older; multiplayer is not available to younger players. If you are under 18, play only with a parent's or guardian's permission (see the <a href="/terms">terms</a>). Your browser
-          then connects to our game server and you are given a random nickname such
-          as "ZippyPug42". You can reroll it in the lobby if you don't like the
-          one you got. In a private room (not Quick Match, Open Rooms or a room
-          with bots) you can also pick an optional, temporary nickname of 2 to 16
-          characters, filtered for profanity and reserved words. Your browser
-          remembers it in localStorage for next time, and you can clear it by
-          going back to your pug name. Our server keeps it in memory only: it is
-          never logged or stored, and never put in reports, stats or the
-          leaderboard. Listing a room in Open Rooms clears custom nicknames, so
-          public play and the leaderboards stay anonymous.
-          There is no typed chat, and you can't type your own messages to other players. In private rooms, you can send quick-chat: fixed, friendly preset lines and emotes that anyone can mute or hide.
-        </p>
+        <aside class="guideCta" aria-label="Start a multiplayer race">
+          <div class="guideCta-copy">
+            <p class="guideCta-title">Start a live multiplayer race</p>
+            <p class="guideCta-note">
+              Open <a href="/race">PuggieType Multiplayer</a> directly (or click
+              <strong>Race</strong> in the navigation bar on the
+              <a href="/">home page</a>), confirm you are 13 or older, and click
+              <strong>find match</strong> or <strong>Create room</strong>.
+            </p>
+          </div>
+          <a class="guideCta-button" href="/race">Open multiplayer</a>
+        </aside>
 
-        <h2>Three ways to race</h2>
-        <h3>Private rooms</h3>
+        <h2>Compare the three multiplayer modes and Pug Bots</h2>
         <p>
-          Create a room and you become its host. The room gets an 8-character code
-          made of letters and digits that are hard to confuse (no 0, O, 1, I or L),
-          and an invite link of the form <code>puggietype.com/r/CODE</code>. Use the
-          "copy invite" button and send the link to the people you want to race;
-          opening it takes them straight into your lobby. Anyone with the link or
-          code can join while the room is open, so share it only with people you
-          want in the race. Private rooms are a good fit for a group of friends, a class warm-up for students 13 and over, or a quick contest at work.
+          Every race runs on the same synchronized word list with live colored
+          carets, progress bars, and server-verified results. Choose the mode
+          that fits who you want to race and how much setup you want.
         </p>
-        <p>The host chooses the race settings:</p>
-        <ul>
-          <li>a timed race of 15, 30, 60 or 120 seconds, or a race of 10, 25, 50 or 100 words;</li>
-          <li>punctuation and numbers, each on or off;</li>
-          <li>the word language.</li>
-        </ul>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">How you join</th>
+                <th scope="col">Player count</th>
+                <th scope="col">Good fit for</th>
+                <th scope="col">Account required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Private Rooms</strong></td>
+                <td>Host clicks Create room and shares the 8-character code or <code>puggietype.com/r/CODE</code> link</td>
+                <td>2 to 8 players</td>
+                <td>Friends, class warm-ups (ages 13+), or quick office contests with custom settings</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><strong>Quick Match</strong></td>
+                <td>Click <strong>find match</strong> on <a href="/race">/race</a> for a 30-second English race</td>
+                <td>Up to 8 players (Pug Bots join after ~15s if needed)</td>
+                <td>Instant head-to-head races matched near your speed with zero setup</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><strong>Open Rooms</strong></td>
+                <td>Pick a waiting lobby from the Open Rooms list on <a href="/race">/race</a>, or toggle your room to Open</td>
+                <td>Up to 8 seats, humans and any Pug Bots</td>
+                <td>Dropping into a public lobby with custom durations, word counts, or languages</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><strong>Pug Bots (Quick Match fill)</strong></td>
+                <td>Server-run bots (<code>Pug Bot · ~NN wpm</code>) fill Quick Match seats when few human players match within ~15 seconds</td>
+                <td>You plus server-paced Pug Bots</td>
+                <td>Practicing live race pacing whenever players at your speed are scarce</td>
+                <td>None</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="diagram">
+          <svg
+            class="raceFlowChart"
+            viewBox="0 0 640 206"
+            role="img"
+            aria-labelledby="raceFlowTitle raceFlowDesc"
+          >
+            <title id="raceFlowTitle">PuggieType multiplayer race flow from lobby to podium</title>
+            <desc id="raceFlowDesc">Four-step flow diagram showing how a PuggieType multiplayer race runs: Step 1 Open /race and create a private room, join by code, pick an Open Room, or click find match; Step 2 Lobby ready check for 2 to 8 players with optional private-room nickname; Step 3 Synchronized countdown with locked keyboards; Step 4 Live race on shared words followed by the podium and optional rematch.</desc>
+
+            <rect class="raceFlowChart-box" x="12" y="18" width="136" height="96" rx="6" />
+            <rect class="raceFlowChart-bar" x="12" y="18" width="136" height="6" rx="3" />
+            <text class="raceFlowChart-step" x="24" y="44">1. JOIN</text>
+            <text class="raceFlowChart-label" x="24" y="66">Create room,</text>
+            <text class="raceFlowChart-label" x="24" y="84">share code, or</text>
+            <text class="raceFlowChart-label" x="24" y="102">find match</text>
+
+            <line class="raceFlowChart-line" x1="148" y1="66" x2="168" y2="66" />
+            <polygon class="raceFlowChart-arrow" points="168,61 176,66 168,71" />
+
+            <rect class="raceFlowChart-box" x="176" y="18" width="136" height="96" rx="6" />
+            <rect class="raceFlowChart-bar" x="176" y="18" width="136" height="6" rx="3" />
+            <text class="raceFlowChart-step" x="188" y="44">2. READY</text>
+            <text class="raceFlowChart-label" x="188" y="66">2 to 8 players,</text>
+            <text class="raceFlowChart-label" x="188" y="84">pick dog, press</text>
+            <text class="raceFlowChart-label" x="188" y="102">Ready in lobby</text>
+
+            <line class="raceFlowChart-line" x1="312" y1="66" x2="332" y2="66" />
+            <polygon class="raceFlowChart-arrow" points="332,61 340,66 332,71" />
+
+            <rect class="raceFlowChart-box" x="340" y="18" width="136" height="96" rx="6" />
+            <rect class="raceFlowChart-bar" x="340" y="18" width="136" height="6" rx="3" />
+            <text class="raceFlowChart-step" x="352" y="44">3. COUNTDOWN</text>
+            <text class="raceFlowChart-label" x="352" y="66">Synced start on</text>
+            <text class="raceFlowChart-label" x="352" y="84">every screen;</text>
+            <text class="raceFlowChart-label" x="352" y="102">keys locked</text>
+
+            <line class="raceFlowChart-line" x1="476" y1="66" x2="496" y2="66" />
+            <polygon class="raceFlowChart-arrow" points="496,61 504,66 496,71" />
+
+            <rect class="raceFlowChart-box raceFlowChart-focusBox" x="504" y="18" width="124" height="96" rx="6" />
+            <rect class="raceFlowChart-bar raceFlowChart-focusBar" x="504" y="18" width="124" height="6" rx="3" />
+            <text class="raceFlowChart-step raceFlowChart-focusText" x="516" y="44">4. PODIUM</text>
+            <text class="raceFlowChart-label" x="516" y="66">Same words,</text>
+            <text class="raceFlowChart-label" x="516" y="84">verified WPM,</text>
+            <text class="raceFlowChart-label" x="516" y="102">host rematch</text>
+
+            <rect class="raceFlowChart-strip" x="12" y="138" width="616" height="52" rx="6" />
+            <text class="raceFlowChart-metaTitle" x="24" y="160">Room guardrails across every race</text>
+            <text class="raceFlowChart-meta" x="24" y="180">No account needed  |  Ages 13+  |  No typed chat  |  Paste blocked  |  20s reconnect window</text>
+          </svg>
+          <figcaption>
+            Every multiplayer room follows the same four-stage flow, from
+            lobby setup through synchronized countdown to server-checked podium
+            results.
+          </figcaption>
+        </figure>
+
+        <h2>How private rooms work, step by step</h2>
         <p>
-          The default is a 30-second English race without punctuation or numbers.
-          For more on what these options change, see
-          <a href="/guide/modes-settings">modes and settings</a>.
+          Private rooms are unlisted lobbies built for racing people you know.
+          Anyone with the invite link or code can join while the room is open,
+          so share it only with people you want in the race.
+        </p>
+        <ol>
+          <li>
+            <strong>Create a room.</strong> Open the <a href="/race">race page</a>,
+            keep visibility on Private, and click <strong>Create room</strong>.
+            You become the host and get an 8-character code made of letters and
+            digits that are hard to confuse (no 0, O, 1, I or L), plus an invite
+            link of the form <code>puggietype.com/r/CODE</code>.
+          </li>
+          <li>
+            <strong>Pick duration and mode.</strong> The host chooses the race
+            settings: a timed race of 15, 30, 60 or 120 seconds, or a word race
+            of 10, 25, 50 or 100 words; punctuation and numbers, each on or off;
+            and the word language. The default is a 30-second English race
+            without punctuation or numbers. See
+            <a href="/guide/modes-settings">modes and settings</a> for what each
+            option changes.
+          </li>
+          <li>
+            <strong>Share the room code or link.</strong> Click
+            <strong>copy invite</strong> and send the link to your group.
+            Opening the link drops friends straight into your lobby, or they can
+            type the 8-character code into <strong>join by code</strong> on
+            <a href="/race">/race</a>. Up to eight players fit in one room.
+          </li>
+          <li>
+            <strong>Set an optional room-only nickname.</strong> You are given
+            a random nickname such as "ZippyPug42", and you can reroll it in the
+            lobby if you don't like the one you got. In a private room (not
+            Quick Match, Open Rooms or a room with bots) you can also pick an
+            optional, temporary nickname of 2 to 16 characters, filtered for
+            profanity and reserved words. Your browser remembers it in
+            <code>localStorage</code> for next time, and you can clear it by
+            going back to your pug name. Our server keeps it in memory only: it
+            is never logged or stored, and never put in reports, stats or the
+            leaderboard.
+          </li>
+          <li>
+            <strong>Complete the Ready check.</strong> Players can pick their
+            dog in the lobby and press the <strong>Ready</strong> button right
+            under the player list (on phones, Ready stays pinned at the bottom
+            until pressed). Optional quick-chat preset lines and emotes start
+            collapsed behind a toggle and can be muted or hidden by anyone. Once
+            there are at least two players and everyone except the host is
+            ready, the host starts the race.
+          </li>
+          <li>
+            <strong>Race and rematch.</strong> A synchronized countdown runs on
+            every screen with keyboards locked until zero. Everyone types the
+            same server-chosen words while live colored carets, progress bars,
+            and dogs track each player's pace. The progress bars stay visible
+            even while the rest of the page fades out to keep you focused. When
+            the race ends, the podium shows place, WPM, raw speed, and accuracy
+            (timed races rank by speed; word races rank by who finished first).
+            The <a href="/guide/wpm-accuracy">WPM and accuracy guide</a>
+            explains how these numbers are calculated. The host can start a
+            rematch with the same room, or anyone can leave.
+          </li>
+        </ol>
+
+        <h2>Quick Match, Open Rooms and Pug Bots</h2>
+        <h3>Quick Match</h3>
+        <p>
+          Quick Match pairs you with strangers near your speed with no setup.
+          Every Quick Match race uses 30 seconds of English words without
+          punctuation or numbers so every result is directly comparable.
+        </p>
+        <p>
+          To find fair opponents, your browser sends the mean speed of your last
+          10 valid 30-second English solo tests. If you have none yet, it
+          assumes 50 WPM. As you race, the server builds its own estimate of
+          your pace from your races and leans on that, so matching gets closer
+          the more you play. Search starts in your speed band and widens over
+          the first 10 seconds. If nobody suitable turns up within about 15
+          seconds, Pug Bots join so you are never left waiting.
         </p>
         <h3>Open Rooms</h3>
         <p>
-          A host can list their room publicly in Open Rooms. Quick Match rooms that return to the lobby after a race are listed there too. The Open Rooms list shows
-          each listed room's settings, how many players are in it out of the
-          maximum, any Pug Bots, and roughly how long ago it was opened. It never
-          shows nicknames. A room is listed only while it is waiting in the lobby
-          and has a free seat. Anyone can join a listed room, so it is a simple
-          way to find a game when you don't have people of your own to invite.
+          A host can list their room publicly in Open Rooms. Quick Match rooms
+          that return to the lobby after a race are listed there too. The Open
+          Rooms list on <a href="/race">/race</a> shows each listed room's
+          settings, how many human players are in it out of eight, any Pug Bots,
+          and roughly how long ago it was opened. It never shows nicknames. A
+          room appears only while it is waiting in the lobby and has a free
+          seat. Listing a room in Open Rooms clears custom nicknames, so public
+          play and the leaderboards stay anonymous.
         </p>
-        <h3>Quick Match</h3>
+        <h3>Pug Bots</h3>
         <p>
-          Quick Match puts you in a race with strangers near your speed, with no
-          setup. Quick Match races always use the same settings, 30 seconds of
-          English words without punctuation or numbers, so every result is
-          comparable.
-        </p>
-        <p>
-          To find you a fair opponent, your browser sends the average speed of your
-          last 10 valid 30-second English solo tests. If you have none yet, it
-          assumes 50 wpm. As you race, the server also builds its own estimate of
-          your speed from your races and leans on that, so the matching gets more
-          accurate the more you play. Matching starts with players in your own speed
-          band and widens over the first 10 seconds. A race begins as soon as enough
-          similar players are waiting. If nobody suitable turns up within about 15
-          seconds, Pug Bots join the race so you are never left waiting.
-        </p>
-        <p>
-          A good habit before your first Quick Match: take a few solo 30-second
-          English tests on the <a href="/">home page</a>. That gives matchmaking a
-          real number instead of the 50 wpm guess.
+          Pug Bots are computer-controlled racers named
+          <code>Pug Bot · ~NN wpm</code>, where the number is the pace they aim
+          for, and they always carry a visible "Bot" label. Their typing is
+          generated by the server with natural speed variations and occasional
+          mistakes, and is not based on any recorded player. Bots never count in
+          human player counts and cannot be reported.
         </p>
 
-        <h2>Pug Bots</h2>
+        <h2>Fair matchups and pacing tips for live races</h2>
         <p>
-          Pug Bots are computer-controlled racers. They are always named "Pug Bot ·
-          ~NN wpm", where the number is the pace they aim for, and they always carry
-          a visible "Bot" label. Their typing is generated by the server, with small
-          speed variations and the occasional mistake, and is not based on any
-          recorded player. Bots never count as people in player counts and can't be
-          reported.
+          Typing head to head feels different from solo practice. Watching a
+          rival's caret surge ahead tempts most people to mash faster, which
+          usually backfires: leaving a single six-letter word mistyped drops
+          seven characters (the word plus its space) from PuggieType's net WPM,
+          and frantically backspacing mid-word breaks rhythm for the next two or
+          three words too. Holding 96–98% accuracy at a steady cadence almost
+          always beats a noisy burst.
         </p>
-
-        <h2>How a race runs</h2>
-        <ol>
-          <li>
-            <strong>Lobby.</strong> Players join and press ready. The lobby shows
-            who is in, who is ready and who is host. The host can start once there
-            are at least two players and everyone else is ready.
-          </li>
-          <li>
-            <strong>Countdown.</strong> A synchronized countdown runs on every
-            screen. Your keyboard is locked until it reaches zero, so nobody gets a
-            head start.
-          </li>
-          <li>
-            <strong>Race.</strong> Everyone types the same words, chosen by the
-            server. You see each opponent's caret moving through the text in its
-            own color, a progress bar for everyone with their name, and your
-            opponents' dogs tapping away faster as they speed up. The progress bars
-            stay visible even while the rest of the page fades out to keep you
-            focused.
-          </li>
-          <li>
-            <strong>Podium.</strong> When the race ends, a podium shows each
-            player's place, speed, raw speed and accuracy. In timed races, places are
-            decided by speed; in word races, by who finished first. The
-            <a href="/guide/wpm-accuracy">WPM and accuracy guide</a> explains how
-            these numbers are calculated. The host can start a rematch with the
-            same room, or anyone can leave.
-          </li>
-        </ol>
         <p>
-          If your connection drops, you have 20 seconds to reconnect before your seat
-          is given up. Reloading or closing the tab during a race asks for
-          confirmation first. If you do leave a race, for example with the
-          browser's back button, you can't go back into it: in a private room you
-          sit out until the next race, and a Quick Match race can't be rejoined.
-        </p>
-
-        <h2>Fair play</h2>
-        <p>
-          Racing is only fun if results are real, so several protections run in the
-          background:
+          In large-scale typing research (Dhakal et al., CHI 2018, studying
+          168,960 volunteers), participants typed at a mean of
+          <strong>51.56 WPM</strong> with a standard deviation of
+          <strong>20.20 WPM</strong>, a wide spread, so friends in the same
+          room can type at quite different speeds.
+          PuggieType does not publish a site-wide player mean, so use your own
+          recent solo results to gauge where you sit relative to your group.
         </p>
         <ul>
           <li>
-            <strong>The server checks every result.</strong> It receives what each
-            player typed and recomputes their speed against the shared word list. It
-            flags results whose claimed speed doesn't match, speeds above 300 wpm,
-            progress that jumps faster than a human can type, and finishes before the
-            start.
+            <strong>15 seconds or 10–25 words:</strong> Short sprints amplify
+            one mistake, which keeps rounds lively and gives cleaner typists a
+            real chance to upset quicker friends.
           </li>
           <li>
-            <strong>Paste is blocked.</strong> You can't paste, copy or select text in
-            the typing area.
+            <strong>30 seconds or 25–50 words:</strong> The balanced default for
+            mixed-speed groups — long enough to find a groove, short enough to
+            run five or six rematches in a quick break.
           </li>
           <li>
-            <strong>Same rules for everyone.</strong> Settings that change the
-            difficulty or end a test early, such as funboxes, stop on error and
+            <strong>60 seconds or 50–100 words:</strong> Rewards steady
+            endurance and low error rates over opening bursts; works well when
+            everyone in the room is within roughly 10–15 WPM of each other.
+          </li>
+          <li>
+            <strong>Warm up before Quick Match:</strong> Run a few solo
+            30-second English tests on the <a href="/">home page</a> first so
+            Quick Match reads your real pace instead of the 50 WPM fallback.
+          </li>
+          <li>
+            <strong>Stay connected:</strong> If your connection drops mid-race,
+            you have 20 seconds to reconnect before your seat is given up.
+            Reloading or closing the tab asks for confirmation first; leaving a
+            race puts you on the sidelines until the next round in a private
+            room, and a Quick Match race cannot be rejoined.
+          </li>
+        </ul>
+
+        <h2>Safety, fair play and privacy</h2>
+        <p>
+          Multiplayer is for ages 13 and over. The first time you open
+          <a href="/race">/race</a>, you are asked to confirm that you are 13 or
+          older; multiplayer is not available to younger players. If you are
+          under 18, play only with a parent's or guardian's permission (see the
+          <a href="/terms">terms</a>).
+        </p>
+        <ul>
+          <li>
+            <strong>No account required, no typed chat.</strong> You never sign
+            in to race. There is no typed chat, and you can't type your own messages to other players. In private rooms, you can send quick-chat: fixed, friendly preset lines and emotes that anyone can mute or hide.
+          </li>
+          <li>
+            <strong>Private codes stay unlisted.</strong> Private rooms never
+            appear in the Open Rooms directory; only people you share the code
+            or invite link with can join.
+          </li>
+          <li>
+            <strong>Server-checked results.</strong> The server receives what
+            each player typed and recomputes speed against the shared word list.
+            It flags mismatched speeds, speeds above 300 WPM, progress that
+            jumps faster than a human can type, and finishes before the start.
+          </li>
+          <li>
+            <strong>Paste blocked and uniform rules.</strong> You cannot paste,
+            copy, or select text in the typing area. Settings that alter
+            difficulty or end a test early, such as funboxes, stop on error, and
             minimum speed, are switched off during a race.
           </li>
           <li>
-            <strong>Reporting.</strong> You can report a player in your room for
-            cheating, being away from the keyboard, an offensive name or something
-            else. You choose a reason from a list; there is no free text.
-          </li>
-          <li>
-            <strong>Hosts can remove players.</strong> A host can kick a player from
-            the lobby or the results screen. That player can't rejoin the same room
-            for 10 minutes.
+            <strong>Preset reporting and host kick.</strong> You can report a
+            player in your room for cheating, being away from the keyboard, an
+            offensive name, or something else by picking from a fixed list (no
+            free text). A host can remove a player from the lobby or results
+            screen, blocking them from rejoining that room for 10 minutes.
           </li>
         </ul>
         <p>
-          Players who are reported for cheating by several different people, or who
-          are repeatedly flagged by the server's checks, are matched only with Pug
-          Bots in Quick Match for the rest of their session. Rooms close shortly
-          after everyone has left, or after an hour without activity.
+          Players who are reported for cheating by several different people, or
+          who are repeatedly flagged by the server's checks, are matched only
+          with Pug Bots in Quick Match for the rest of their session. Rooms
+          close shortly after everyone has left, or after an hour without
+          activity.
         </p>
 
-        <h2>What is stored</h2>
+        <h3>What is stored</h3>
         <p>
-          Race results are not saved to an account. The current website no longer submits
-          multiplayer race results to Ranks, whose interface shows solo test scores only.
-          Multiplayer scores submitted earlier may stay in our database (hosted by Neon in Oregon, USA)
-          until their board period ends, and all-time scores are kept for up to 12 months. Nicknames, room codes and
-          other race data stay in the game server's memory only while your
-          session or room exists. Player reports are kept for 7 days and then deleted. A stored report never includes who sent it: no nickname, player ID or IP address of the reporter. For cheating reports only, so we can count how many different players reported someone, the server keeps a one-way hash of each reporter's connection (or, if no connection address is available, their temporary session ID), in memory only, until the reported player's session ends. The <a href="/privacy">privacy policy</a> has the full list, and
-          the <a href="/terms">terms</a> describe what isn't allowed.
+          Race results are not saved to an account. The current website no
+          longer submits multiplayer race results to Ranks, whose interface
+          shows solo test scores only. Multiplayer scores submitted earlier may
+          stay in our database (hosted by Neon in Oregon, USA) until their board
+          period ends, and all-time scores are kept for up to 12 months.
+          Nicknames, room codes and other race data stay in the game server's
+          memory only while your session or room exists. Custom private-room
+          nicknames are remembered locally in your browser's
+          <code>localStorage</code> until you clear them; our server keeps them
+          in memory only and never puts them in logs, reports, stats or the
+          leaderboard. Player reports are kept for 7 days and then deleted. A
+          stored report never includes who sent it: no nickname, player ID or IP
+          address of the reporter. For cheating reports only, so we can count
+          how many different players reported someone, the server keeps a
+          one-way hash of each reporter's connection (or, if no connection
+          address is available, their temporary session ID), in memory only,
+          until the reported player's session ends. The
+          <a href="/privacy">privacy policy</a> has the full list, and the
+          <a href="/terms">terms</a> describe what isn't allowed.
         </p>
 
         <h2>Common problems</h2>
         <ul>
           <li>
             <strong>Can't join a room.</strong> The room may have closed or be
-            full (eight players), or the host may have removed you. If you join a
-            private room while a race is running, you sit out until the next race.
-            If you typed the code by hand, check it: codes never contain 0, O, 1,
-            I or L.
+            full (eight players), or the host may have removed you. If you join
+            a private room while a race is running, you sit out until the next
+            race. If you typed the code by hand, check it: codes never contain
+            0, O, 1, I or L.
           </li>
           <li>
-            <strong>Can't start.</strong> Everyone except the host needs to be ready,
-            and the room needs at least two players.
+            <strong>Can't start.</strong> Everyone except the host needs to be
+            ready, and the room needs at least two players.
           </li>
           <li>
-            <strong>Matched with bots only.</strong> Few players at your speed were
-            online during the 15-second window. Try again in a few minutes.
+            <strong>Matched with bots only.</strong> Few players at your speed
+            were online during the 15-second window. Try again in a few minutes.
           </li>
         </ul>
         <p>
-          Something else not working? The <a href="/faq">FAQ</a> covers more cases,
-          and the <a href="/contact">contact page</a> explains what to send us.
+          Something else not working? The <a href="/faq">FAQ</a> covers more
+          cases, and the <a href="/contact">contact page</a> explains what to
+          send us.
+        </p>
+
+        <h2>Frequently asked questions</h2>
+        <h3>Do I need an account to play PuggieType multiplayer?</h3>
+        <p>
+          No. Open the race page, confirm that you are 13 or older, and join or create a room immediately. If you are under 18, play only with a parent's or guardian's permission. You get a random pug name automatically, and no account or sign-in is required.
+        </p>
+        <h3>How do I invite friends to a private typing race?</h3>
+        <p>
+          Open the race page, keep visibility set to Private, and click Create room. You receive an 8-character room code (without look-alike characters 0, O, 1, I or L) and a shareable puggietype.com/r/CODE invite link. Up to eight players can join while the room is open.
+        </p>
+        <h3>Can players chat or use custom nicknames in multiplayer rooms?</h3>
+        <p>
+          There is no typed chat in multiplayer. In a private room that isn't listed in Open Rooms and has no bots, you can pick an optional temporary nickname of 2 to 16 characters (filtered for profanity and reserved words, kept in server memory only) and send preset quick-chat lines or emotes that anyone can mute or hide. Open Rooms and Quick Match stay anonymous with random pug names.
+        </p>
+        <h3>How does Quick Match find opponents near my typing speed?</h3>
+        <p>
+          Quick Match runs 30-second English races without punctuation or numbers. Your browser sends the mean of your last 10 valid 30-second English solo tests (or 50 WPM if you have none yet), and the server refines its estimate as you race. Search widens over 10 seconds, and Pug Bots fill open seats after about 15 seconds if needed.
+        </p>
+        <h3>What happens if my connection drops or I leave mid-race?</h3>
+        <p>
+          If your connection drops, you have 20 seconds to reconnect before your seat is released. Reloading or closing the tab during a race asks for confirmation first. If you leave a race, you sit out until the next race in a private room, and a Quick Match race cannot be rejoined.
         </p>
 
         <h2>Related guides</h2>
         <ul>
-          <li><a href="/guide/type-faster">How to type faster</a></li>
+          <li><a href="/guide/1-minute-typing-test">The 1-minute typing test: how to take it and read your score</a></li>
           <li><a href="/guide/wpm-accuracy">WPM and accuracy: how typing speed is calculated</a></li>
-          <li><a href="/guide/typing-tips">Typing tips: a 15-minute daily routine</a></li>
+          <li><a href="/guide/modes-settings">Test modes and key settings</a></li>
+          <li><a href="/guide/type-faster">How to type faster</a></li>
           <li><a href="/guide/touch-typing-beginners">Touch typing: how to learn it, step by step</a></li>
         </ul>
       </main>

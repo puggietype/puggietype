@@ -301,6 +301,10 @@ function getBuildOptions({
           __dirname,
           "src/guide/wpm-accuracy.html",
         ),
+        "guide/average-typing-speed": path.resolve(
+          __dirname,
+          "src/guide/average-typing-speed.html",
+        ),
         "guide/typing-tips": path.resolve(
           __dirname,
           "src/guide/typing-tips.html",
@@ -429,6 +433,13 @@ function getBuildOptions({
             {
               name: "vendor-chart",
               test: /node_modules\/chart/,
+            },
+            // boot.ts imports chunk-reload statically; keep it out of
+            // puggietype-utils so the boot entry does not modulepreload
+            // puggietype-utils + vendor-date (~273 kB) before the first paint
+            {
+              name: "chunk-reload",
+              test: /src\/ts\/utils\/chunk-reload\.ts$/,
             },
             {
               name: "puggietype-utils",

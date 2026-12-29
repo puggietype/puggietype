@@ -471,6 +471,7 @@ const KNOWN_ANALYTICS_PATHS = new Set([
   "/guide/about",
   "/guide/editorial-policy",
   "/guide/wpm-accuracy",
+  "/guide/average-typing-speed",
   "/guide/typing-tips",
   "/guide/multiplayer",
   "/guide/modes-settings",

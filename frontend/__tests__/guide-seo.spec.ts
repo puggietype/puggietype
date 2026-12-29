@@ -25,14 +25,23 @@ const pagePaths = sitemapEntries
 const SEO_PAGES = [
   "/guide/touch-typing-beginners",
   "/guide/wpm-accuracy",
+  "/guide/average-typing-speed",
+  "/guide/1-minute-typing-test",
   "/guide/home-row-finger-placement",
   "/guide/multiplayer",
+  "/guide/type-faster",
+  "/guide/typing-tips",
   "/guide/keyboard-layouts",
 ];
 const FAQ_REQUIRED = [
   "/guide/touch-typing-beginners",
   "/guide/wpm-accuracy",
+  "/guide/average-typing-speed",
+  "/guide/1-minute-typing-test",
   "/guide/home-row-finger-placement",
+  "/guide/multiplayer",
+  "/guide/type-faster",
+  "/guide/typing-tips",
   "/guide/keyboard-layouts",
 ];
 // wording Legal asked us not to use: superlatives, unsourced stats, health
@@ -112,27 +121,6 @@ const ALLOWED: { page: string; phrase: string; why: string }[] = [
     phrase: "not to the Monkeytype project",
     why: "Legal's tip disclaimer",
   },
-  // a reader's own results, not a claim about PuggieType
-  {
-    page: "/guide/type-faster",
-    phrase: "not the best",
-    why: "median vs best run",
-  },
-  {
-    page: "/guide/type-faster",
-    phrase: "personal best",
-    why: "pace caret setting",
-  },
-  {
-    page: "/guide/type-faster",
-    phrase: "remember only the best runs",
-    why: "own results",
-  },
-  {
-    page: "/guide/type-faster",
-    phrase: "Progress is fastest at the start",
-    why: "learning curve wording, not a speed claim",
-  },
   // Legal-approved line, pinned in static-routing.spec.ts
   {
     page: "/guide/typing-ergonomics",
@@ -140,11 +128,6 @@ const ALLOWED: { page: string; phrase: string; why: string }[] = [
     why: "Legal-approved",
   },
   // safety redirects that tell readers to see a professional (no health claim)
-  {
-    page: "/guide/type-faster",
-    phrase: "persistent pain is a reason to see a professional",
-    why: "safety redirect",
-  },
   {
     page: "/guide/typing-ergonomics",
     phrase: "First, a note about pain",
@@ -459,6 +442,174 @@ describe("core guides", () => {
       expect(list).not.toMatch(/<\/a>:/);
       expect(list.match(/(:|&#8288;)<\/a>|<\/a>&#8288;:/g)).toHaveLength(3);
     }
+  });
+
+  describe("/guide/average-typing-speed", () => {
+    const html = renderPage("guide/average-typing-speed");
+    const main = mainOf(html);
+
+    it("keeps the title and description in search snippet range", () => {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title.length).toBeLessThanOrEqual(60);
+      const description = meta(html, "name", "description")[0] ?? "";
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(155);
+    });
+
+    it("has four to six faqs", () => {
+      const count = visibleFaq(main).length;
+      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeLessThanOrEqual(6);
+    });
+
+    it("draws its diagram without dots, patterns or dashes", () => {
+      expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+    });
+
+    it("cites Dhakal et al. CHI 2018 and states PuggieType does not publish a site-wide mean", () => {
+      expect(main).toContain("Dhakal et al., CHI 2018");
+      expect(main).toContain("51.56 WPM");
+      expect(main).toContain("168,960");
+      expect(main).toContain(
+        "PuggieType does not publish a site-wide player mean",
+      );
+    });
+
+    it("has an iso datePublished no later than dateModified", () => {
+      const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+      const published = String(article?.["datePublished"]);
+      const modified = String(article?.["dateModified"]);
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+      expect(published <= modified).toBe(true);
+    });
+  });
+
+  describe("/guide/1-minute-typing-test", () => {
+    const html = renderPage("guide/1-minute-typing-test");
+    const main = mainOf(html);
+
+    it("keeps the title and description in search snippet range", () => {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title.length).toBeLessThanOrEqual(60);
+      const description = meta(html, "name", "description")[0] ?? "";
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(155);
+    });
+
+    it("has four to six faqs", () => {
+      const count = visibleFaq(main).length;
+      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeLessThanOrEqual(6);
+    });
+
+    it("draws its diagram without dots, patterns or dashes", () => {
+      expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+    });
+
+    it("cites Dhakal et al. CHI 2018 and states PuggieType does not publish a site-wide mean", () => {
+      expect(main).toContain("Dhakal et al., CHI 2018");
+      expect(main).toContain("51.56");
+      expect(main).toContain("168,960");
+      expect(main).toContain(
+        "PuggieType does not publish a site-wide player mean",
+      );
+    });
+
+    it("has an iso datePublished no later than dateModified", () => {
+      const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+      const published = String(article?.["datePublished"]);
+      const modified = String(article?.["dateModified"]);
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+      expect(published <= modified).toBe(true);
+    });
+  });
+
+  describe("/guide/multiplayer", () => {
+    const html = renderPage("guide/multiplayer");
+    const main = mainOf(html);
+
+    it("keeps the title and description in search snippet range", () => {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title.length).toBeLessThanOrEqual(60);
+      const description = meta(html, "name", "description")[0] ?? "";
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(155);
+    });
+
+    it("has four to six faqs", () => {
+      const count = visibleFaq(main).length;
+      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeLessThanOrEqual(6);
+    });
+
+    it("draws its diagram without dots, patterns or dashes", () => {
+      expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+    });
+
+    it("covers all four multiplayer modes and cites Dhakal et al. CHI 2018", () => {
+      expect(main).toContain("Private Rooms");
+      expect(main).toContain("Quick Match");
+      expect(main).toContain("Open Rooms");
+      expect(main).toContain("Pug Bots");
+      expect(main).toContain("Dhakal et al., CHI 2018");
+      expect(main).toContain("51.56");
+      expect(main).toContain("168,960");
+      expect(main).toContain(
+        "PuggieType does not publish a site-wide player mean",
+      );
+    });
+
+    it("has an iso datePublished no later than dateModified", () => {
+      const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+      const published = String(article?.["datePublished"]);
+      const modified = String(article?.["dateModified"]);
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+      expect(published <= modified).toBe(true);
+    });
+  });
+
+  describe("/guide/type-faster", () => {
+    const html = renderPage("guide/type-faster");
+    const main = mainOf(html);
+
+    it("keeps the title and description in search snippet range", () => {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title.length).toBeLessThanOrEqual(60);
+      const description = meta(html, "name", "description")[0] ?? "";
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(155);
+    });
+
+    it("has four to six faqs", () => {
+      const count = visibleFaq(main).length;
+      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeLessThanOrEqual(6);
+    });
+
+    it("draws its diagram without dots, patterns or dashes", () => {
+      expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+    });
+
+    it("cites Dhakal et al. CHI 2018 and states PuggieType does not publish a site-wide mean", () => {
+      expect(main).toContain("Dhakal et al., CHI 2018");
+      expect(main).toContain("51.56");
+      expect(main).toContain("168,960");
+      expect(main).toContain(
+        "PuggieType does not publish a site-wide player mean",
+      );
+    });
+
+    it("has an iso datePublished no later than dateModified", () => {
+      const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+      const published = String(article?.["datePublished"]);
+      const modified = String(article?.["dateModified"]);
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+      expect(published <= modified).toBe(true);
+    });
   });
 
   describe("/guide/keyboard-layouts", () => {

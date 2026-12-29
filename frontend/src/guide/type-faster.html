@@ -24,7 +24,7 @@
     <link rel="icon" href="/images/favicon/favicon.svg" type="image/svg+xml" />
     <meta
       name="description"
-      content="A multi-week typing practice plan: measure a baseline, train in cycles, drill weak letter pairs, and diagnose and break speed plateaus."
+      content="How to type faster on PuggieType: CHI 2018 speed levers (accuracy, rollover, rhythm), a 15s/30s/60s practice routine, plateau fixes, and five FAQs."
     />
     <link rel="canonical" href="https://puggietype.com/guide/type-faster" />
     <meta property="og:site_name" content="puggietype" />
@@ -34,7 +34,7 @@
     />
     <meta
       property="og:description"
-      content="A multi-week typing practice plan: measure a baseline, train in cycles, drill weak letter pairs, and diagnose and break speed plateaus."
+      content="How to type faster on PuggieType: CHI 2018 speed levers (accuracy, rollover, rhythm), a 15s/30s/60s practice routine, plateau fixes, and five FAQs."
     />
     <meta
       property="og:url"
@@ -59,7 +59,7 @@
     />
     <meta
       name="twitter:description"
-      content="A multi-week typing practice plan: measure a baseline, train in cycles, drill weak letter pairs, and diagnose and break speed plateaus."
+      content="How to type faster on PuggieType: CHI 2018 speed levers (accuracy, rollover, rhythm), a 15s/30s/60s practice routine, plateau fixes, and five FAQs."
     />
     <meta
       name="twitter:image"
@@ -74,9 +74,10 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "dateModified": "2026-11-04",
+        "datePublished": "2026-11-02",
+        "dateModified": "2026-12-21",
         "headline": "How to type faster and break a plateau",
-        "description": "A multi-week typing practice plan: measure a baseline, train in cycles, drill weak letter pairs, and diagnose and break speed plateaus.",
+        "description": "How to type faster on PuggieType: CHI 2018 speed levers (accuracy, rollover, rhythm), a 15s/30s/60s practice routine, plateau fixes, and five FAQs.",
         "url": "https://puggietype.com/guide/type-faster",
         "mainEntityOfPage": "https://puggietype.com/guide/type-faster",
         "image": "https://puggietype.com/images/og/puggietype-share.png",
@@ -95,6 +96,54 @@
         }
       }
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What actually separates faster typists from slower ones?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In the 136-million-keystroke study by Dhakal et al. (CHI 2018, 168,960 volunteers), the upper 10% of typists overlapped keypresses (rollover) 49.90% of the time versus 7.60% in the slowest 10%, used Backspace or Delete on 3.40% of keypresses versus 9.05%, and left 0.71% uncorrected errors versus 1.78%. Consistent rhythm and touch-typing finger discipline amplify those gains."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I focus on accuracy or speed first?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Start with accuracy. On PuggieType, every correction takes time and any word left with a mistake drops out of your net WPM. Building clean, relaxed movement at 95% accuracy or higher gives your hands reliable patterns you can speed up without falling apart."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long should I practice typing each day?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Short, focused sessions of about 10 to 20 minutes work well for most people. Mixing 15-second speed bursts, 30-second rhythm runs, and 60-second baseline tests keeps fatigue low and gives you fresh words history data to target weak letter pairs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why did my typing speed hit a plateau?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A plateau usually comes from repeating the same comfortable test setup, carrying a few slow letter pairs or outer-finger reaches, typing in uneven bursts and pauses, or practicing while tired and tense. Checking raw WPM against net WPM, consistency, and the burst heatmap on the result screen points to the bottleneck."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does PuggieType publish a site-wide player mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. PuggieType does not publish a site-wide player mean. All benchmark figures on this page come from peer-reviewed typing research (Dhakal et al., CHI 2018), cited in the Sources section below."
+            }
+          }
+        ]
+      }
+    </script>
     <!--/email_off-->
   </head>
 
@@ -104,294 +153,308 @@
       <!-- prose: oxfmt's htmlWhitespaceSensitivity "ignore" would split "</a>." -->
       <!-- prettier-ignore -->
       <main>
-        <h1>A structured plan to type faster and break plateaus</h1>
-        <p class="last-updated">Last updated <time datetime="2026-11-04">November 4, 2026</time></p>
+        <h1>How to type faster and break a plateau</h1>
+        <p class="last-updated">Last updated <time datetime="2026-12-21">December 21, 2026</time></p>
         <p class="lede">
-          Short daily practice gets most people moving. This page is for the next
-          stage: when random tests stop making you faster and you want a plan that
-          runs over weeks, tells you what to work on, and helps you get unstuck.
+          Repeating random typing tests gets you moving at first, then your
+          fingers settle into a comfortable pace and stall. Typing faster past
+          that point comes down to five measurable mechanics, a short structured
+          practice routine, and knowing how to spot what is actually slowing you
+          down.
         </p>
 
-        <h2>Why random tests stop working</h2>
+        <aside class="guideCta" aria-label="Start a typing test">
+          <div class="guideCta-copy">
+            <p class="guideCta-title">Take a baseline typing test</p>
+            <p class="guideCta-note">
+              Run a free 15s, 30s, or 60s solo test in your browser, with no
+              sign-up required.
+            </p>
+          </div>
+          <a class="guideCta-button" href="/">Start typing test</a>
+        </aside>
+
+        <h2>What the research says makes typists faster</h2>
         <p>
-          Taking test after test feels like practice, and at first it is. Early
-          on, almost any typing makes you better because everything is new.
-          After a while, though, repeating the same 30-second test mostly
-          rehearses the habits you already have, good and bad. Your fingers
-          settle into a pace that feels comfortable, and improvement tends to
-          stall there.
+          The largest peer-reviewed study of physical keyboard typing is
+          <em>Observations on Typing from 136 Million Keystrokes</em> (Dhakal et
+          al., CHI 2018), which measured 168,960 volunteers transcribing English
+          sentences. Across all participants, the mean speed was
+          <strong>51.56 WPM</strong> with a standard deviation of
+          <strong>20.20 WPM</strong>. PuggieType does not publish a site-wide
+          player mean; these peer-reviewed figures are the cleanest public
+          reference for what separates faster typists from slower ones.
         </p>
         <p>
-          Getting faster past that point needs three things that random tests don't
-          give you: a reliable way to measure progress, practice aimed at a specific
-          weakness, and a deliberate change of pace now and then so your body has
-          something new to adapt to. The plan below is built around those three.
+          A common guess is that fast typists rush and accept messy text. The
+          CHI 2018 data points the other way: faster typists made fewer errors,
+          hit Backspace far less often, and overlapped successive keypresses
+          (rollover) much more frequently.
         </p>
 
-        <h2>Week one: measure a baseline</h2>
-        <p>
-          Before changing anything, find out where you are. A single test is a poor
-          measurement: one good run with easy words can be several words per minute
-          above your normal, and one distracted run can be well below. What you want
-          is your <em>typical</em> result.
-        </p>
-        <ol>
-          <li>
-            Pick one measuring setup and write it down: for example, time mode, 60
-            seconds, English, no punctuation or numbers. Use exactly this setup for
-            every measurement from now on.
-          </li>
-          <li>
-            On three or four days this week, take five measuring tests in a row
-            after a short warm-up.
-          </li>
-          <li>
-            For each session, note the middle result of the five (the median), not
-            the best. Note the accuracy of that same test too.
-          </li>
-        </ol>
-        <p>
-          The median is barely affected by one lucky or unlucky run, so it
-          mostly moves when you actually change. A simple log is enough: date,
-          median WPM, accuracy, and a few words on how it felt. Over weeks this
-          log is what tells you whether the plan is working, because day-to-day
-          noise hides slow progress.
-        </p>
-        <p>
-          While you are measuring, also look at the details. Open the words
-          history on the result screen and hover over words to see how fast you
-          typed each one. Turn on the <strong>burst heatmap</strong> setting and
-          the history is colored by speed, so slow words stand out. Make a short
-          list of the words and letter combinations that keep showing up as slow
-          or wrong. That list is the raw material for the drills below.
-        </p>
-
-        <h2>The training cycle</h2>
-        <p>
-          After the baseline week, train in repeating three-week cycles. Each
-          week has a different emphasis, and you keep a short measuring session
-          at the end of every practice day so the log stays up to date.
-        </p>
-        <div class="tableWrap" tabindex="0" role="region" aria-label="table: three-week training cycle">
+        <div class="tableWrap" tabindex="0" role="region" aria-label="evidence-based typing speed levers from Dhakal et al. CHI 2018">
           <table>
             <thead>
               <tr>
-                <th>Week</th>
-                <th>Focus</th>
-                <th>What most of your practice looks like</th>
+                <th>Speed lever</th>
+                <th>CHI 2018 evidence (168,960 volunteers)</th>
+                <th>How to train it on PuggieType</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>1. Technique</td>
-                <td>clean, relaxed movement</td>
-                <td>
-                  Slow, accurate drills on your weak list. Speed does not matter this
-                  week.
-                </td>
+                <td><strong>Accuracy and fewer backspaces</strong></td>
+                <td>Upper 10% (89.56 WPM mean): 3.40% Backspace/Delete, 0.71% uncorrected errors vs. 9.05% and 1.78% in the slowest 10% (20.91 WPM).</td>
+                <td>Keep accuracy at 95%+ first; compare raw WPM vs. net WPM on the result screen.</td>
               </tr>
               <tr>
-                <td>2. Stretch</td>
-                <td>going faster than comfortable</td>
-                <td>
-                  Short bursts with the pace caret above your usual speed, then easy
-                  recovery tests.
-                </td>
+                <td><strong>Key rollover (keystroke overlap)</strong></td>
+                <td>Upper 10% overlapped keypresses 49.90% of the time vs. 25.00% overall and 7.60% in the slowest 10%.</td>
+                <td>Drill alternating-hand letter pairs and common short words in custom mode until words fire as smooth units.</td>
               </tr>
               <tr>
-                <td>3. Consolidate</td>
-                <td>making the new speed normal</td>
-                <td>
-                  Longer tests and real text at a pace just under your stretch
-                  speed.
-                </td>
+                <td><strong>Consistent rhythm</strong></td>
+                <td>Steady inter-key timing avoids burst-and-pause stalls that drag down sustained sentence speed.</td>
+                <td>Read one word ahead and watch the raw speed line and consistency figure on the result chart.</td>
+              </tr>
+              <tr>
+                <td><strong>Touch-typing finger discipline</strong></td>
+                <td>Participants who reported typing training averaged 54.35 WPM (29.00% rollover) vs. 49.00 WPM (24.00% rollover) without training.</td>
+                <td>Keep eyes on the screen and use consistent finger assignments from the <a href="/guide/home-row-finger-placement">home row guide</a>.</td>
+              </tr>
+              <tr>
+                <td><strong>Weak bigrams and real text</strong></td>
+                <td>Sentence transcription includes capitals, punctuation, and varied letter pairs rather than plain lowercase words alone.</td>
+                <td>Use words history with <strong>burst heatmap</strong>, toggle punctuation and numbers, and practice quote or custom text.</td>
               </tr>
             </tbody>
           </table>
         </div>
+
+        <figure class="diagram">
+          <svg class="leversChart" viewBox="0 0 460 236" role="img" aria-labelledby="leversChartTitle leversChartDesc">
+            <title id="leversChartTitle">Key rollover and backspace rate across speed groups in Dhakal et al. CHI 2018</title>
+            <desc id="leversChartDesc">Two-panel horizontal bar chart from Dhakal et al. CHI 2018 (168,960 volunteers). Upper panel shows key rollover (higher in faster typists): slowest 10% at 7.6%, all participants at 25.0%, and upper 10% at 49.9%. Lower panel shows Backspace and Delete keypress share (lower in faster typists): slowest 10% at 9.05%, all participants at 6.31%, and upper 10% at 3.40%.</desc>
+
+            <text class="leversChart-heading" x="8" y="18">Key rollover (keystroke overlap) — higher in faster typists</text>
+            <text x="8" y="44">Slowest 10% (20.9 WPM)</text>
+            <rect class="leversChart-track" x="176" y="31" width="230" height="16" rx="3" />
+            <rect class="leversChart-bar" x="176" y="31" width="35" height="16" rx="3" />
+            <text class="leversChart-val" x="414" y="44">7.6%</text>
+
+            <text x="8" y="70">All 168,960 (51.6 WPM)</text>
+            <rect class="leversChart-track" x="176" y="57" width="230" height="16" rx="3" />
+            <rect class="leversChart-bar leversChart-mid" x="176" y="57" width="115" height="16" rx="3" />
+            <text class="leversChart-val" x="414" y="70">25.0%</text>
+
+            <text class="leversChart-focus" x="8" y="96">Upper 10% (89.6 WPM)</text>
+            <rect class="leversChart-track" x="176" y="83" width="230" height="16" rx="3" />
+            <rect class="leversChart-bar leversChart-accent" x="176" y="83" width="230" height="16" rx="3" />
+            <text class="leversChart-val leversChart-focus" x="414" y="96">49.9%</text>
+            <line class="leversChart-axisLine" x1="176" y1="26" x2="176" y2="104" />
+
+            <text class="leversChart-heading" x="8" y="138">Backspace / Delete keypresses — lower in faster typists</text>
+            <text x="8" y="164">Slowest 10% (20.9 WPM)</text>
+            <rect class="leversChart-track" x="176" y="151" width="230" height="16" rx="3" />
+            <rect class="leversChart-bar" x="176" y="151" width="208" height="16" rx="3" />
+            <text class="leversChart-val" x="414" y="164">9.05%</text>
+
+            <text x="8" y="190">All 168,960 (51.6 WPM)</text>
+            <rect class="leversChart-track" x="176" y="177" width="230" height="16" rx="3" />
+            <rect class="leversChart-bar leversChart-mid" x="176" y="177" width="145" height="16" rx="3" />
+            <text class="leversChart-val" x="414" y="190">6.31%</text>
+
+            <text class="leversChart-focus" x="8" y="216">Upper 10% (89.6 WPM)</text>
+            <rect class="leversChart-track" x="176" y="203" width="230" height="16" rx="3" />
+            <rect class="leversChart-bar leversChart-accent" x="176" y="203" width="78" height="16" rx="3" />
+            <text class="leversChart-val leversChart-focus" x="414" y="216">3.40%</text>
+            <line class="leversChart-axisLine" x1="176" y1="146" x2="176" y2="224" />
+          </svg>
+          <figcaption>
+            Key rollover (0–50% scale) and Backspace/Delete rate (0–10% scale)
+            across speed groups in Dhakal et al., CHI 2018 (168,960 volunteers).
+          </figcaption>
+        </figure>
+
+        <h2>A practical PuggieType practice routine</h2>
         <p>
-          The point of the cycle is that each kind of practice prepares the
-          next. Technique work fixes the movements that break when you speed up.
-          Stretch work shows your hands that a higher speed is possible, even if
-          it is messy. Consolidation turns that brief higher speed into
-          something you can hold for a minute or more with good accuracy. Then
-          you go back to technique, because the faster speed will have exposed
-          new weak spots.
+          Before changing your habits, measure a clean baseline. A single lucky
+          run can sit well above your normal pace, while a distracted run sits
+          below it. Pick one measuring setup — for example, time mode, 60
+          seconds, English, no punctuation or numbers — take five runs after a
+          short warm-up, and log the middle result (the median) along with its
+          accuracy.
         </p>
         <p>
-          Your measurements will often dip during a stretch week. That is
-          expected: you are practicing at a pace your hands can't yet control.
-          Judge each cycle by the median at the end of the consolidation week,
-          compared with the end of the previous cycle.
+          On the result screen, open the words history and toggle the
+          <strong>burst heatmap</strong> setting so slower words stand out by
+          color. Write down the letter pairs and words that keep showing up as
+          slow or wrong; those become your targeted drills.
         </p>
 
-        <h2>Drills worth doing</h2>
-        <h3>Letter pairs and triples</h3>
-        <p>
-          A small set of letter pairs ("th", "er", "in", "ou") and triples
-          ("the", "ing", "ion") turns up in a large share of English words. If
-          one of these is slow or awkward for you, it slows down every word that
-          contains it. Custom mode is the tool for this: write a line of the
-          pair or triple you want to train, mixed with short words that contain
-          it, set the order to random, and type it in short sets.
-        </p>
-        <p>
-          For example, if "ck" keeps tripping you up, a custom text such as
-          <em>back neck pick stuck lock check quick track</em> gives you many
-          repetitions in a minute. Do a few sets until it feels smooth, then go
-          back to normal tests and see whether those words have stopped standing
-          out in the history.
-        </p>
-        <h3>Chunking common words</h3>
-        <p>
-          Fast typists tend not to spell out common words letter by letter.
-          Words like "the", "and", "that" and "with" become a single movement,
-          fired off as one unit. You can encourage this by drilling the most
-          frequent short words on their own until you no longer think about
-          their letters. A custom text of the twenty or so words you use most,
-          in random order, works well. When a word stops feeling like separate
-          keypresses, it's chunked.
-        </p>
-        <h3>Overspeed bursts</h3>
-        <p>
-          In stretch weeks, set the <strong>pace caret</strong> to a custom
-          speed clearly above your median and take 15-second tests trying to
-          stay with it. Accept the mistakes. After three or four bursts, take
-          one test at a normal, relaxed pace. Many people find this recovery
-          test feels easier than usual, and sometimes it is faster. You can also
-          set the pace caret to your <em>average</em> or <em>personal best</em>
-          to race your own history instead of a fixed number.
-        </p>
-        <h3>Endurance</h3>
-        <p>
-          Short tests flatter everyone. If your 15-second results are far above
-          your 60-second ones, your speed fades under sustained effort. In
-          consolidation weeks, include 120-second tests and longer quotes. Watch
-          the speed chart on the result screen: a line that slopes down over the
-          test means you are starting too fast or tensing up. Aim for a flat
-          line, even if it sits a little lower.
-        </p>
-        <h3>Real text</h3>
-        <p>
-          At least once a week, practice on text that looks like what you
-          actually type: quotes, punctuation and numbers turned on, or a custom
-          text pasted from your own writing or code. Speed on plain lowercase
-          words doesn't fully carry over to capitals, commas and symbols, and
-          this is where many people's real-world typing is slowest. The
-          <a href="/guide/punctuation-numbers">punctuation and numbers guide</a>
-          shows how to measure and drill that gap, and the
-          <a href="/guide/typing-code">code typing guide</a> covers the code word
-          lists. The <a href="/guide/quote-typing-practice">quote mode</a> and
-          <a href="/guide/custom-text-typing-practice">custom text</a> guides
-          show how to set up both kinds of real text.
-        </p>
+        <div class="tableWrap" tabindex="0" role="region" aria-label="daily 15s, 30s and 60s PuggieType practice routine">
+          <table>
+            <thead>
+              <tr>
+                <th>Block</th>
+                <th>PuggieType mode</th>
+                <th>Duration</th>
+                <th>Goal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Accuracy warm-up</strong></td>
+                <td>Time 30s (or custom text on weak letter pairs)</td>
+                <td>4–5 min</td>
+                <td>Relaxed, clean keystrokes at 96%+ accuracy; zero rushing.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Speed stretch</strong></td>
+                <td>Time 15s with <strong>pace caret</strong> set to <em>custom</em> or <em>last</em></td>
+                <td>3–4 min</td>
+                <td>Short overspeed bursts slightly above your median, followed by one calm recovery run.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Baseline and endurance</strong></td>
+                <td>Time 60s (and occasional 120s)</td>
+                <td>5–6 min</td>
+                <td>Hold an even pace across a full minute; watch raw WPM, net WPM, and consistency.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Real-world text</strong></td>
+                <td>Punctuation and numbers on, <strong>quote</strong> mode, or <strong>custom</strong> mode</td>
+                <td>3–5 min</td>
+                <td>Transfer speed to capitals, commas, digits, and prose or code you actually write.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <h2>Diagnosing a plateau</h2>
-        <p>
-          A plateau is several weeks in which your median doesn't move. There is
-          usually a cause, and the result screen often points to it. Work through
-          these questions in order.
-        </p>
-        <h3>Is accuracy holding you back?</h3>
-        <p>
-          Compare your WPM with your raw speed. If raw is well above WPM, your
-          fingers are already fast enough; it's the mistakes that cost you.
-          Spend a full cycle on accuracy before anything else. The
-          <a href="/guide/improve-accuracy">accuracy guide</a> covers how to
-          find and fix your error patterns.
-        </p>
-        <h3>Is it one key, finger or combination?</h3>
-        <p>
-          Look at the words history over several tests. If the errors and slow words
-          share letters, the problem is local. Common culprits are the weaker
-          fingers on the outer keys, reaches to the number row, and letter pairs
-          typed by the same finger. Drill those combinations specifically, and check
-          whether you are using the finger you think you are using for them. Stay
-          on the layout you already type on while you do this. Switching layouts
-          restarts that muscle memory, and it rarely breaks a plateau by itself.
-          The <a href="/guide/keyboard-layouts">keyboard layouts guide</a> is for
-          choosing between QWERTY, Dvorak, Colemak and Workman on purpose, not as
-          a shortcut around a weak pair.
-        </p>
-        <h3>Is your rhythm uneven?</h3>
-        <p>
-          On the speed chart, the raw line shows how fast you typed in each
-          second. If it jumps up and down a lot, and your consistency number is
-          low, you are typing in bursts and pauses. The pauses usually happen at
-          harder words that you didn't see coming. Practice reading slightly
-          further ahead, and try a few tests at a deliberately even, slower pace
-          until the line flattens out.
-        </p>
-        <h3>Are you tired or tense?</h3>
-        <p>
-          If your results drop through a session, or are worse late in the day, the
-          plateau may simply be fatigue. Tension is the other common cause: pressing
-          harder and gripping with your shoulders as you push for speed. Practice
-          shorter sessions, shake out your hands between tests, and pay attention to
-          whether you are holding your breath during hard runs.
-        </p>
-
-        <h2>Breaking the plateau</h2>
+        <h3>Targeted drills that move the needle</h3>
         <ul>
           <li>
-            <strong>Change the stimulus.</strong> If you've been doing the same
-            drills for weeks, they have stopped teaching you anything. Switch
-            word lists (a larger English list adds less common words), change
-            test length, or move to quotes for a while.
+            <strong>Weak letter pairs and triples:</strong> common sequences
+            like "th", "er", "in", "ou", "the", "ing", and "ion" appear across
+            thousands of words. In <strong>custom</strong> mode, enter short
+            words containing a pair that trips you up (for example,
+            <em>back neck pick stuck lock check quick track</em> for "ck"), turn
+            on random word order, and run short sets until the movement feels
+            smooth.
           </li>
           <li>
-            <strong>Go slower on purpose.</strong> A week of deliberately slow,
-            perfect typing often clears out sloppy movements that crept in while you
-            chased speed.
+            <strong>Chunking frequent words:</strong> fast typists fire common
+            short words ("the", "and", "that", "with") as a single rhythmic
+            motion instead of individual letters. Practicing your twenty most
+            frequent short words in custom mode encourages rollover between
+            alternating hands.
           </li>
           <li>
-            <strong>Isolate the weak spot.</strong> A plateau is often one or
-            two bad combinations dragging everything down. Ten minutes a day on
-            just those often does more than an hour of general tests.
-          </li>
-          <li>
-            <strong>Take a break.</strong> Skills often settle while you rest. A few
-            days off, or a week of only light, easy typing, is a legitimate part of
-            training, not a failure.
+            <strong>Three-week training cycles:</strong> once your daily
+            routine feels automatic, rotate emphasis week by week — Week 1 on
+            clean technique and weak pairs, Week 2 on short 15-second stretch
+            bursts with the pace caret, and Week 3 consolidating on 60-second,
+            120-second, and quote runs. Judge progress by comparing the median
+            at the end of each consolidation week.
           </li>
         </ul>
 
-        <h2>Rest and lighter weeks</h2>
+        <h2>Common speed plateaus and how to break them</h2>
         <p>
-          Every few cycles, take a lighter week: fewer, shorter sessions with no
-          stretch work, just easy tests and real text. This gives your hands and
-          forearms a rest and often lets the gains from the previous weeks show up
-          in your measurements. If anything hurts, as opposed to just feeling tired,
-          stop and read our <a href="/guide/typing-ergonomics">typing ergonomics
-          guide</a>; persistent pain is a reason to see a professional, not to push
-          through.
+          A plateau is several weeks where your median stays flat. The result
+          screen usually tells you why. Work through these four checks in order.
         </p>
 
-        <h2>What to expect</h2>
+        <h3>1. Raw speed is well above net WPM</h3>
         <p>
-          Progress is fastest at the start and slows as you get better. Later
-          gains come in steps: weeks of no change, then a jump. Your log will
-          show this more clearly than your memory, which tends to remember only
-          the best runs. Everyone's ceiling and pace of improvement differ, so
-          compare yourself with your own log rather than with anyone else's
-          scores. Steady, varied practice keeps most people improving for a long
-          time.
+          If your raw WPM is much higher than your net WPM, your fingers can
+          already move faster — mistakes and corrections are eating the margin.
+          Spend a full week prioritizing clean accuracy before pushing pace
+          again. The <a href="/guide/improve-accuracy">accuracy guide</a> walks
+          through finding and fixing recurring typo patterns.
         </p>
+
+        <h3>2. One finger, key, or bigram drags down every test</h3>
+        <p>
+          Check the words history and burst heatmap across several tests. If the
+          same outer-finger reaches, number-row keys, or same-finger letter
+          pairs keep lighting up as slow, isolate them in custom mode for a few
+          minutes a day. Stay on the keyboard layout you already use while doing
+          this; switching layouts resets muscle memory and rarely solves a local
+          bottleneck on its own. See the
+          <a href="/guide/keyboard-layouts">keyboard layouts guide</a> if you
+          are evaluating layouts intentionally.
+        </p>
+
+        <h3>3. Burst-and-pause rhythm (low consistency)</h3>
+        <p>
+          Look at the speed chart on the result screen. A raw line that spikes
+          up and drops sharply means you are sprinting through easy words and
+          stalling on unfamiliar ones. Practice looking one word ahead of your
+          fingers and run a few 60-second tests at a deliberately even pace
+          until the line flattens out.
+        </p>
+
+        <h3>4. Fatigue, tension, or stale drills</h3>
+        <p>
+          If your scores dip through a session or drop late in the day, fatigue
+          and shoulder tension are likely the cause. Shorten your sessions,
+          shake out your hands between runs, switch up your word list (a larger
+          English list adds less common words) or test length, and take an
+          occasional lighter week. If anything feels uncomfortable or strained,
+          stop and read our
+          <a href="/guide/typing-ergonomics">typing ergonomics guide</a>;
+          persistent discomfort is a reason to see a qualified professional, not
+          to push through.
+        </p>
+
+        <h2>Frequently asked questions</h2>
+        <h3>What actually separates faster typists from slower ones?</h3>
+        <p>
+          In the 136-million-keystroke study by Dhakal et al. (CHI 2018, 168,960 volunteers), the upper 10% of typists overlapped keypresses (rollover) 49.90% of the time versus 7.60% in the slowest 10%, used Backspace or Delete on 3.40% of keypresses versus 9.05%, and left 0.71% uncorrected errors versus 1.78%. Consistent rhythm and touch-typing finger discipline amplify those gains.
+        </p>
+        <h3>Should I focus on accuracy or speed first?</h3>
+        <p>
+          Start with accuracy. On PuggieType, every correction takes time and any word left with a mistake drops out of your net WPM. Building clean, relaxed movement at 95% accuracy or higher gives your hands reliable patterns you can speed up without falling apart.
+        </p>
+        <h3>How long should I practice typing each day?</h3>
+        <p>
+          Short, focused sessions of about 10 to 20 minutes work well for most people. Mixing 15-second speed bursts, 30-second rhythm runs, and 60-second baseline tests keeps fatigue low and gives you fresh words history data to target weak letter pairs.
+        </p>
+        <h3>Why did my typing speed hit a plateau?</h3>
+        <p>
+          A plateau usually comes from repeating the same comfortable test setup, carrying a few slow letter pairs or outer-finger reaches, typing in uneven bursts and pauses, or practicing while tired and tense. Checking raw WPM against net WPM, consistency, and the burst heatmap on the result screen points to the bottleneck.
+        </p>
+        <h3>Does PuggieType publish a site-wide player mean?</h3>
+        <p>
+          No. PuggieType does not publish a site-wide player mean. All benchmark figures on this page come from peer-reviewed typing research (Dhakal et al., CHI 2018), cited in the Sources section below.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li>
+            Dhakal, V., Feit, A. M., Kristensson, P. O., &amp; Oulasvirta, A.
+            (2018). <em>Observations on Typing from 136 Million Keystrokes</em>.
+            Proceedings of the 2018 CHI Conference on Human Factors in Computing
+            Systems (ACM CHI 2018).
+            <a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" rel="noopener">Aalto University project page</a>.
+          </li>
+        </ul>
 
         <h2>Related guides</h2>
         <ul>
-          <li><a href="/guide/typing-tips">Typing tips</a></li>
+          <li><a href="/guide/wpm-accuracy">WPM and accuracy explained</a></li>
           <li><a href="/guide/improve-accuracy">How to improve typing accuracy</a></li>
           <li><a href="/guide/touch-typing-beginners">Touch typing: how to learn it, step by step</a></li>
           <li><a href="/guide/home-row-finger-placement">Home row and finger placement</a></li>
-          <li><a href="/guide/keyboard-layouts">Keyboard layouts compared</a></li>
-          <li><a href="/guide/typing-test-math">Typing test math in depth</a></li>
-          <li><a href="/guide/modes-settings">Modes and settings</a></li>
           <li><a href="/guide/1-minute-typing-test">The 1-minute typing test and what your score means</a></li>
           <li><a href="/guide/punctuation-numbers">How to type punctuation, numbers and capitals faster</a></li>
-          <li><a href="/guide/typing-code">Typing practice for programmers: code, brackets and symbols</a></li>
           <li><a href="/guide/quote-typing-practice">Quote mode: how to practice typing real sentences</a></li>
           <li><a href="/guide/custom-text-typing-practice">Custom mode: practice typing with your own text</a></li>
+          <li><a href="/guide/modes-settings">Modes and settings</a></li>
+          <li><a href="/guide/typing-code">Typing practice for programmers: code, brackets and symbols</a></li>
+          <li><a href="/guide/keyboard-layouts">Keyboard layouts compared</a></li>
+          <li><a href="/guide/typing-ergonomics">Typing ergonomics</a></li>
         </ul>
       </main>
       <load src="html/static-page/footer.html" />

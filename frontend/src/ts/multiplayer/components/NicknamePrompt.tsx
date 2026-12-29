@@ -81,7 +81,7 @@ export function NicknamePrompt(props: { flow: NicknameFlow }): JSXElement {
             autocomplete="off"
             placeholder={pugName()}
             aria-describedby="mpNicknameHelp mpNicknameError"
-            aria-invalid={props.flow.error !== undefined}
+            aria-invalid={props.flow.error !== undefined || tooShort()}
             value={value()}
             disabled={sending()}
             onInput={(e) => setValue(e.currentTarget.value)}
