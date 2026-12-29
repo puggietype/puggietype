@@ -1,0 +1,230 @@
+// Daily challenge: in-app state on the test page (no route, no storage).
+// Entering snapshots the player's settings in memory and applies the daily
+// ones without saving them; leaving (button, another mode or setting, or
+// leaving the test page) restores them. Retries replay the day's quote.
+import type { Config as ConfigType } from "@monkeytype/schemas/configs";
+import { createSignal } from "solid-js";
+
+import { configLS } from "../config/persistence";
+import { setConfig } from "../config/setters";
+import { Config } from "../config/store";
+import { configEvent } from "../events/config";
+import { restartTestEvent } from "../events/test";
+import { isFlagEnabled } from "../multiplayer/feature-flags";
+import { dailyPool, DailyQuoteLike, pickDailyQuote, utcDay } from "./picker";
+
+export const DAILY_SNAPSHOT_KEYS = [
+  "mode",
+  "language",
+  "quoteLength",
+  "difficulty",
+  "punctuation",
+  "numbers",
+  "stopOnError",
+  "lazyMode",
+  "britishEnglish",
+  "funbox",
+  "confidenceMode",
+  "blindMode",
+  "freedomMode",
+] as const;
+type SnapshotKey = (typeof DAILY_SNAPSHOT_KEYS)[number];
+type Snapshot = Pick<ConfigType, SnapshotKey>;
+
+/** the daily's fixed settings; changing one of them leaves the daily */
+export const DAILY_SETTINGS = {
+  mode: "quote",
+  language: "english",
+  difficulty: "normal",
+  stopOnError: "off",
+  lazyMode: false,
+  britishEnglish: false,
+  funbox: [],
+} as const satisfies Partial<ConfigType>;
+type LockedKey = keyof typeof DAILY_SETTINGS;
+const LOCKED_KEYS = Object.keys(DAILY_SETTINGS) as LockedKey[];
+// picking a quote length also means "back to normal quotes"
+const LEAVE_KEYS: readonly string[] = [...LOCKED_KEYS, "quoteLength"];
+
+const [active, setActive] = createSignal(false);
+const [day, setDay] = createSignal(utcDay(Date.now()));
+
+let snapshot: Snapshot | null = null;
+// snapshot keys the player changed during the daily; their choice stays
+let changedByPlayer = new Set<SnapshotKey>();
+let applying = false;
+// day of the quote in the current words, and of the started test
+let loadedDay: string | null = null;
+let startedDay: string | null = null;
+
+/** reactive */
+export function isDailyActive(): boolean {
+  return active();
+}
+
+/** reactive: the UTC day being played (fixed until the player moves on) */
+export function getDailyDay(): string {
+  return day();
+}
+
+export function isDailyAvailable(): boolean {
+  return isFlagEnabled("dailyChallenge");
+}
+
+const same = (a: unknown, b: unknown): boolean =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+function set<K extends SnapshotKey>(key: K, value: ConfigType[K]): void {
+  if (same(Config[key], value)) return;
+  setConfig(key, value, { nosave: true });
+}
+
+/** starts the daily (no-op if already on or the flag is off) */
+export function enterDaily(now = Date.now(), restart = true): boolean {
+  if (!isDailyAvailable()) return false;
+  setDay(utcDay(now));
+  if (active()) {
+    if (restart) restartTestEvent.dispatch();
+    return true;
+  }
+  const snap = {} as Record<SnapshotKey, unknown>;
+  for (const key of DAILY_SNAPSHOT_KEYS) {
+    snap[key] = structuredClone(Config[key]);
+  }
+  snapshot = snap as Snapshot;
+  changedByPlayer = new Set();
+  applying = true;
+  try {
+    for (const key of LOCKED_KEYS) {
+      set(key, structuredClone(DAILY_SETTINGS[key]) as ConfigType[LockedKey]);
+    }
+  } finally {
+    applying = false;
+  }
+  setActive(true);
+  if (restart) restartTestEvent.dispatch();
+  return true;
+}
+
+/**
+ * ends the daily and puts the snapshot back, except `keep` (a setting the
+ * player just changed) and settings they changed during the daily
+ */
+export function leaveDaily(
+  options: { restart?: boolean; keep?: readonly string[] } = {},
+): void {
+  if (!active()) return;
+  const snap = snapshot;
+  const keep = new Set<string>(options.keep ?? []);
+  setActive(false);
+  snapshot = null;
+  loadedDay = null;
+  startedDay = null;
+  if (snap !== null) {
+    applying = true;
+    try {
+      for (const key of DAILY_SNAPSHOT_KEYS) {
+        if (keep.has(key) || changedByPlayer.has(key)) continue;
+        // a quote length pick keeps quote mode
+        if (key === "mode" && keep.has("quoteLength")) continue;
+        if (same(Config[key], snap[key])) continue;
+        setConfig(key, structuredClone(snap[key]));
+      }
+    } finally {
+      applying = false;
+    }
+  }
+  changedByPlayer = new Set();
+  if (options.restart === true) restartTestEvent.dispatch();
+}
+
+/** after the UTC day rolled over: play the new day's quote */
+export function playTodaysDaily(now = Date.now()): void {
+  enterDaily(now);
+}
+
+const poolCache = new WeakMap<readonly DailyQuoteLike[], DailyQuoteLike[]>();
+
+/**
+ * the quote for the day being played, from the loaded English quotes.
+ * Remembers the day so the result records against it.
+ */
+export function getDailyQuote<T extends DailyQuoteLike>(
+  quotes: readonly T[],
+): T | undefined {
+  let pool = poolCache.get(quotes);
+  if (pool === undefined) {
+    pool = dailyPool(quotes);
+    poolCache.set(quotes, pool);
+  }
+  const quote = pickDailyQuote(pool, day()) as T | undefined;
+  loadedDay = quote === undefined ? null : day();
+  return quote;
+}
+
+/** test start: the run counts for the day of its quote */
+export function markDailyTestStart(): void {
+  startedDay = active() ? loadedDay : null;
+}
+
+/** finish: the UTC day this run counts for, if it was a daily run */
+export function takeDailyRunDay(ce: {
+  mode: string;
+  language: string;
+}): string | undefined {
+  const d = startedDay;
+  startedDay = null;
+  if (d === null || !active()) return undefined;
+  if (ce.mode !== "quote" || ce.language !== "english") return undefined;
+  return d;
+}
+
+/** keeps the daily's unsaved settings out of the saved config */
+function scrubSavedConfig(): void {
+  const snap = snapshot;
+  if (snap === null) return;
+  const restore: Partial<ConfigType> = {};
+  for (const key of LOCKED_KEYS) {
+    if (!changedByPlayer.has(key)) {
+      (restore as Record<string, unknown>)[key] = snap[key];
+    }
+  }
+  try {
+    configLS.set({ ...Config, ...restore });
+  } catch (e) {
+    console.error("daily: could not restore saved settings", e);
+  }
+}
+
+configEvent.subscribe((event) => {
+  if (!active() || applying) return;
+  if (event.key === "fullConfigChange") {
+    // preset, import or account load: the new config wins
+    snapshot = null;
+    leaveDaily();
+    return;
+  }
+  if (event.key === "fullConfigChangeFinished") return;
+  const key = event.key;
+  if (LEAVE_KEYS.includes(key)) {
+    const target = (DAILY_SETTINGS as Record<string, unknown>)[key];
+    if (key === "quoteLength" || !same(event.newValue, target)) {
+      leaveDaily({ keep: [key] });
+      return;
+    }
+  }
+  if ((DAILY_SNAPSHOT_KEYS as readonly string[]).includes(key)) {
+    changedByPlayer.add(key as SnapshotKey);
+  }
+  // another setting was saved: the whole config went to localStorage
+  if (event.nosave !== true) scrubSavedConfig();
+});
+
+/** tests only */
+export function __resetDailyController(): void {
+  setActive(false);
+  snapshot = null;
+  changedByPlayer = new Set();
+  loadedDay = null;
+  startedDay = null;
+}

@@ -3,6 +3,12 @@ import { ComponentProps, For, JSXElement, Show } from "solid-js";
 import { configMetadata } from "../../../config/metadata";
 import { setConfig, setQuoteLengthAll } from "../../../config/setters";
 import { getConfig } from "../../../config/store";
+import {
+  enterDaily,
+  isDailyActive,
+  isDailyAvailable,
+  leaveDaily,
+} from "../../../daily/controller";
 import { restartTestEvent } from "../../../events/test";
 import { createEffectOn } from "../../../hooks/effects";
 import { useRefWithUtils } from "../../../hooks/useRefWithUtils";
@@ -48,26 +54,53 @@ export function TestConfig(): JSXElement {
         <Mode />
         <Mode2 />
       </div>
-      <Button
-        class={cn(
-          "mx-auto flex place-self-center px-4 py-2 text-sub md:hidden",
-          "transition-opacity duration-125",
-          getResultVisible() ? "pointer-events-none opacity-0" : "",
-        )}
-        tabIndex={getResultVisible() ? -1 : undefined}
-        ariaHidden={getResultVisible()}
-        dataset={{ "data-testid": "mobile-test-settings" }}
-        variant="button"
-        onClick={() => {
-          showModal("MobileTestConfig");
-        }}
-        text="test settings"
-        fa={{
-          icon: "fa-cog",
-        }}
-      />
+      <div class="mx-auto flex flex-wrap justify-center gap-2 place-self-center md:hidden">
+        <Button
+          class={mobilePillClass()}
+          tabIndex={getResultVisible() ? -1 : undefined}
+          ariaHidden={getResultVisible()}
+          dataset={{ "data-testid": "mobile-test-settings" }}
+          variant="button"
+          onClick={() => {
+            showModal("MobileTestConfig");
+          }}
+          text="test settings"
+          fa={{
+            icon: "fa-cog",
+          }}
+        />
+        <Show when={isDailyAvailable()}>
+          <Button
+            class={mobilePillClass()}
+            tabIndex={getResultVisible() ? -1 : undefined}
+            ariaHidden={getResultVisible()}
+            ariaPressed={isDailyActive()}
+            active={isDailyActive()}
+            dataset={{ "data-testid": "mobile-daily-toggle" }}
+            variant="button"
+            onClick={toggleDaily}
+            text="daily"
+            fa={{
+              icon: "fa-calendar-day",
+            }}
+          />
+        </Show>
+      </div>
     </>
   );
+}
+
+function mobilePillClass(): string {
+  return cn(
+    "flex px-4 py-2 text-sub transition-opacity duration-125",
+    getResultVisible() ? "pointer-events-none opacity-0" : "",
+  );
+}
+
+function toggleDaily(): void {
+  if (isTestRestarting()) return;
+  if (isDailyActive()) leaveDaily({ restart: true });
+  else enterDaily();
 }
 
 function TCButton(props: {
@@ -75,6 +108,8 @@ function TCButton(props: {
   fa?: FaObject;
   text?: string;
   ariaLabel?: string;
+  ariaPressed?: boolean;
+  dataset?: Record<string, string>;
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -86,6 +121,8 @@ function TCButton(props: {
       fa={props.fa ? { ...props.fa, fixedWidth: true } : undefined}
       text={props.text}
       ariaLabel={props.ariaLabel}
+      ariaPressed={props.ariaPressed}
+      dataset={props.dataset}
       active={props.active}
       onClick={() => {
         if (isTestRestarting()) return;
@@ -148,14 +185,26 @@ function Mode(): JSXElement {
               configMetadata.mode.optionsMetadata?.[modeOption]
                 ?.displayString ?? modeOption
             }
-            active={getConfig.mode === modeOption}
+            active={getConfig.mode === modeOption && !isDailyActive()}
             onClick={() => {
+              // any mode pick leaves the daily (incl. regular quotes)
+              if (isDailyActive()) leaveDaily({ keep: ["mode"] });
               setConfig("mode", modeOption);
               restartTestEvent.dispatch();
             }}
           />
         )}
       </For>
+      <Show when={isDailyAvailable()}>
+        <TCButton
+          fa={{ icon: "fa-calendar-day" }}
+          text="daily"
+          ariaPressed={isDailyActive()}
+          active={isDailyActive()}
+          dataset={{ "data-testid": "daily-toggle" }}
+          onClick={toggleDaily}
+        />
+      </Show>
     </div>
   );
 }
@@ -331,7 +380,10 @@ function Mode2Quote(props: ComponentProps<"div">): JSXElement {
     <div {...props}>
       <TCButton
         text="all"
-        active={areUnsortedArraysEqual(getConfig.quoteLength, [0, 1, 2, 3])}
+        active={
+          !isDailyActive() &&
+          areUnsortedArraysEqual(getConfig.quoteLength, [0, 1, 2, 3])
+        }
         onClick={() => {
           setQuoteLengthAll();
           restartTestEvent.dispatch();
@@ -341,7 +393,10 @@ function Mode2Quote(props: ComponentProps<"div">): JSXElement {
         {({ text, length }) => (
           <TCButton
             text={text}
-            active={areUnsortedArraysEqual(getConfig.quoteLength, [length])}
+            active={
+              !isDailyActive() &&
+              areUnsortedArraysEqual(getConfig.quoteLength, [length])
+            }
             onClick={() => {
               setConfig("quoteLength", [length]);
               restartTestEvent.dispatch();

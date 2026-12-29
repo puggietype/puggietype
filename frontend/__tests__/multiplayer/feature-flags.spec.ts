@@ -37,6 +37,7 @@ describe("feature flags", () => {
     expect(flags.has("quickChat")).toBe(true);
     expect(flags.has("ghostRace")).toBe(true);
     expect(flags.has("resultCards")).toBe(true);
+    expect(flags.has("dailyChallenge")).toBe(true);
   });
 
   it("resultCards is on by default, off via ?flags=none or a list without it", () => {
@@ -71,6 +72,47 @@ describe("feature flags", () => {
     ).toEqual(new Set(["quickMatch", "resultCards"]));
     expect(
       resolveFlags("", memoryStorage(), "resultCards").has("resultCards"),
+    ).toBe(true);
+  });
+
+  it("dailyChallenge is on by default, off via ?flags=none or a list without it", () => {
+    expect(FEATURE_FLAGS).toContain("dailyChallenge");
+    expect(
+      resolveFlags("", memoryStorage(), undefined).has("dailyChallenge"),
+    ).toBe(true);
+    expect(resolveFlags("", memoryStorage(), "").has("dailyChallenge")).toBe(
+      true,
+    );
+    expect(
+      resolveFlags("?flags=default", memoryStorage(), undefined).has(
+        "dailyChallenge",
+      ),
+    ).toBe(true);
+    expect(
+      resolveFlags("?flags=none", memoryStorage(), undefined).has(
+        "dailyChallenge",
+      ),
+    ).toBe(false);
+    expect(
+      resolveFlags("", memoryStorage(), "none").has("dailyChallenge"),
+    ).toBe(false);
+    expect(
+      resolveFlags("?flags=quickMatch", memoryStorage(), undefined).has(
+        "dailyChallenge",
+      ),
+    ).toBe(false);
+    expect(
+      resolveFlags("", memoryStorage(), "quickMatch").has("dailyChallenge"),
+    ).toBe(false);
+    expect(
+      resolveFlags(
+        "?flags=quickMatch,dailyChallenge",
+        memoryStorage(),
+        undefined,
+      ),
+    ).toEqual(new Set(["quickMatch", "dailyChallenge"]));
+    expect(
+      resolveFlags("", memoryStorage(), "dailyChallenge").has("dailyChallenge"),
     ).toBe(true);
   });
 

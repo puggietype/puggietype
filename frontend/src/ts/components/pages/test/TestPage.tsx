@@ -1,6 +1,7 @@
 import { JSXElement, onCleanup, onMount, Show } from "solid-js";
 
 import { getConfig } from "../../../config/store";
+import { leaveDaily } from "../../../daily/controller";
 import {
   isInputElementFocused,
   registerInputElement,
@@ -43,6 +44,7 @@ import { ElementWithUtils } from "../../../utils/dom";
 import { LoadingCircle } from "../../common/LoadingCircle";
 import { CapsWarning } from "./CapsWarning";
 import { CompositionDisplay } from "./CompositionDisplay";
+import { DailyBar } from "./DailyBar";
 import { FunboxTimer } from "./FunboxTimer";
 import { Keymap } from "./Keymap";
 import { LiveStatsMini } from "./live-stats/LiveStatsMini";
@@ -75,6 +77,8 @@ export function TestPage(): JSXElement {
   // page-controller ends the test as soon as a navigation away starts. This
   // also ends it when the page unmounts without one
   onCleanup(leaveTestPage);
+  // the daily challenge only lives on the test page
+  onCleanup(() => leaveDaily());
 
   let typingTestRef: HTMLDivElement | undefined;
   let wordsWrapperRef: HTMLDivElement | undefined;
@@ -175,6 +179,9 @@ export function TestPage(): JSXElement {
       <div class="full-width">
         <TestConfig />
       </div>
+      <Show when={isFlagEnabled("dailyChallenge")}>
+        <DailyBar />
+      </Show>
 
       <div
         id="typingTest"

@@ -1,4 +1,5 @@
 import { Config } from "../config/store";
+import { getDailyQuote, isDailyActive, leaveDaily } from "../daily/controller";
 import { setConfig, setQuoteLengthAll, toggleFunbox } from "../config/setters";
 import * as CustomText from "./custom-text";
 import { Wordset, FunboxWordsFrequency, withWords } from "./wordset";
@@ -543,7 +544,21 @@ async function getQuoteWordList(
   }
 
   let rq: Quote;
-  if (Config.quoteLength.includes(-2) && Config.quoteLength.length === 1) {
+  if (isDailyActive()) {
+    // daily challenge: the day's quote on every restart
+    const dailyQuote =
+      languageToGet === "english"
+        ? getDailyQuote(quotesCollection.quotes)
+        : undefined;
+    if (dailyQuote === undefined) {
+      leaveDaily();
+      throw new WordGenError("No daily challenge quote found");
+    }
+    rq = dailyQuote;
+  } else if (
+    Config.quoteLength.includes(-2) &&
+    Config.quoteLength.length === 1
+  ) {
     const targetQuote = QuotesController.getQuoteById(getSelectedQuoteId());
     if (targetQuote === undefined) {
       setQuoteLengthAll();

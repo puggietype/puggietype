@@ -10,6 +10,7 @@ import {
 
 import { getAdProvider, noopAdProvider } from "../../../../ads/provider";
 import { getConfig } from "../../../../config/store";
+import { lastDailyRun } from "../../../../daily/session";
 import { isAuthAvailable } from "../../../../firebase";
 import { useRefWithUtils } from "../../../../hooks/useRefWithUtils";
 import { isAgeConfirmed } from "../../../../multiplayer/age-gate";
@@ -31,6 +32,7 @@ import {
 } from "../../../../utils/misc";
 import { Button } from "../../../common/Button";
 import { Fa } from "../../../common/Fa";
+import { DailyResultBanner } from "./DailyResultBanner";
 import { ResultButtons } from "./ResultButtons";
 import { ResultGuidePrompt } from "./ResultGuidePrompt";
 import { ResultMainStats } from "./ResultMainStats";
@@ -109,6 +111,16 @@ export function TestResult(): JSXElement {
                   />
                 </Suspense>
               </div>
+              <Show
+                when={
+                  !getIsScreenshotting() &&
+                  lastDailyRun()?.t === test().result.timestamp
+                    ? lastDailyRun()
+                    : undefined
+                }
+              >
+                {(run) => <DailyResultBanner run={run()} />}
+              </Show>
               <InGameLeaderboard
                 result={test().result}
                 invalid={isTestInvalid()}
