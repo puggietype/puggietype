@@ -228,6 +228,7 @@ function fitRaceScrollport(page: HTMLElement, coverTop: number): void {
   page.style.scrollPaddingBottom = "0.5rem";
   page.tabIndex = -1;
   revealPrimaryControl(page, coverTop);
+  revealReady(page, coverTop);
   clipPartialControls(page);
 }
 
@@ -246,6 +247,24 @@ function revealPrimaryControl(page: HTMLElement, coverTop: number): void {
   const limit = Math.min(port.bottom, coverTop);
   if (box.height <= 0 || box.height + 8 > port.height) return;
   if (box.bottom <= limit - 1 && box.top >= port.top - 1) return;
+  page.scrollTop += box.bottom - limit + 8;
+}
+
+/**
+ * Lobby Ready in normal flow (unpinned while the bar is open on narrow phones,
+ * media-queries.scss): scroll it into the lane so it and the player rows just
+ * above it show without the player scrolling.
+ */
+function revealReady(page: HTMLElement, coverTop: number): void {
+  const ready = page.querySelector<HTMLElement>("[data-testid='mp-ready']");
+  if (ready === null) return;
+  const wrap = ready.closest<HTMLElement>("[data-testid='mp-ready-wrap']");
+  if (wrap !== null && getComputedStyle(wrap).position === "fixed") return;
+  const port = page.getBoundingClientRect();
+  const box = ready.getBoundingClientRect();
+  const limit = Math.min(port.bottom, coverTop);
+  if (box.height <= 0 || box.height + 8 > port.height) return;
+  if (box.bottom <= limit - 1) return;
   page.scrollTop += box.bottom - limit + 8;
 }
 
