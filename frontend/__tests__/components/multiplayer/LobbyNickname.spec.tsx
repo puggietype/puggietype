@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RoomState } from "../../../src/ts/multiplayer/protocol";
 
+import { themes } from "../../../src/ts/constants/themes";
+import { AA, contrast } from "../../../src/ts/multiplayer/self-highlight";
+
 const clientFlags = vi.hoisted(() => new Set<string>());
 vi.mock("../../../src/ts/multiplayer/feature-flags", () => ({
   isFlagEnabled: (flag: string) => clientFlags.has(flag),
@@ -389,6 +392,28 @@ describe("NicknamePrompt", () => {
       "That nickname is taken in this room.",
     );
     expect(getByTestId("mp-nickname-code")).toHaveTextContent("ABCD2345");
+  });
+
+  it("error text sits on a bg-bg pill (text-error >= 4.5:1 in puggie themes)", () => {
+    const { getByTestId } = prompt({
+      entry: { kind: "create" },
+      stage: "prompt",
+      error: "That nickname is taken in this room.",
+    });
+    const err = getByTestId("mp-nickname-error");
+    expect(err).toHaveClass("text-error");
+    expect(err.querySelector("span")).toHaveClass("bg-bg");
+    for (const t of [themes.puggie_dark, themes.puggie_light]) {
+      expect(contrast(t.error, t.bg)).toBeGreaterThanOrEqual(AA);
+    }
+  });
+
+  it("no empty pill when there is no error", () => {
+    const { getByTestId } = prompt({
+      entry: { kind: "create" },
+      stage: "prompt",
+    });
+    expect(getByTestId("mp-nickname-error").querySelector("span")).toBeNull();
   });
 
   it("back cancels", () => {
