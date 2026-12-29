@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="google-adsense-account" content="ca-pub-8233445679738428" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QWERTY, Dvorak, Colemak, ANSI & ISO layouts | PuggieType</title>
+    <title>QWERTY, Dvorak, Colemak, Workman, ANSI & ISO | PuggieType</title>
     <link rel="stylesheet" href="/styles/static-page.scss" />
     <link
       rel="preload"
@@ -33,7 +33,7 @@
     <meta property="og:site_name" content="puggietype" />
     <meta
       property="og:title"
-      content="QWERTY, Dvorak, Colemak, ANSI & ISO layouts | PuggieType"
+      content="QWERTY, Dvorak, Colemak, Workman, ANSI & ISO | PuggieType"
     />
     <meta
       property="og:description"
@@ -58,7 +58,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="QWERTY, Dvorak, Colemak, ANSI & ISO layouts | PuggieType"
+      content="QWERTY, Dvorak, Colemak, Workman, ANSI & ISO | PuggieType"
     />
     <meta
       name="twitter:description"
@@ -78,7 +78,7 @@
         "@context": "https://schema.org",
         "@type": "Article",
         "datePublished": "2026-11-04",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-29",
         "headline": "Keyboard layouts: QWERTY, Dvorak, Colemak, Workman, and ANSI vs. ISO",
         "description": "Compare QWERTY, Dvorak, Colemak, Workman, and ANSI vs. ISO keyboard layouts. Learn switching trade-offs and test layouts directly on PuggieType.",
         "url": "https://puggietype.com/guide/keyboard-layouts",
@@ -159,7 +159,7 @@
             "name": "Which alternative layout keeps standard Ctrl+Z, X, C, and V shortcuts?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Colemak keeps 17 keys in their QWERTY positions, including Z, X, C, and V, so undo, cut, copy, and paste stay in the same left-hand spots. Workman also keeps Z, X, C, and V close to their QWERTY locations, whereas Dvorak moves nearly every letter except A and M."
+              "text": "Standard Colemak changes only 17 keys from QWERTY and leaves Z, X, C, and V in place, so undo, cut, copy, and paste stay in the same left-hand spots. Colemak-DH moves Z, X, and C to new keys. Workman keeps Z and X in place and moves C and V one key to the right, whereas Dvorak moves nearly every letter except A and M."
             }
           },
           {
@@ -183,7 +183,7 @@
       <!-- prettier-ignore -->
       <main>
         <h1>Keyboard layouts: QWERTY, Dvorak, Colemak, Workman, and ANSI vs. ISO</h1>
-        <p class="last-updated">Last updated <time datetime="2026-12-21">December 21, 2026</time></p>
+        <p class="last-updated">Last updated <time datetime="2026-12-29">December 29, 2026</time></p>
         <p class="lede">
           Every keyboard has two layout layers: the logical arrangement of
           letters in software (such as QWERTY, Dvorak, Colemak, or Workman) and
@@ -242,25 +242,24 @@
                 <td>Shai Coleman (2006, public domain)</td>
                 <td><code>A R S T D H N E I O</code></td>
                 <td>High home-row frequency and inward rolls while easing transition from QWERTY</td>
-                <td>Keeps 17 keys including Z, X, C, and V in place; built into macOS, Linux, and modern Windows</td>
+                <td>Changes only 17 keys from QWERTY and keeps Z, X, C, and V in place; built into macOS, Linux, and Windows 11 (24H2 and later)</td>
               </tr>
               <tr>
                 <td><strong>Workman</strong></td>
                 <td>OJ Bucao (2010)</td>
                 <td><code>A S H T G Y N E O I</code></td>
                 <td>Minimize lateral index-finger stretches on staggered keyboards</td>
-                <td>Keeps Z, X, C, and V near QWERTY spots; usually needs a custom keymap or emulator</td>
+                <td>Keeps Z and X in place, shifts C and V one key right; included in many Linux systems, needs a custom keymap on Windows and macOS</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <figure class="diagram">
-          <svg class="layoutChart" viewBox="0 0 560 226" role="img" aria-labelledby="layoutChartTitle layoutChartDesc">
+          <p class="layoutChartHeading">Home-row keys compared (accent = same key as QWERTY)</p>
+          <svg class="layoutChart layoutChartWide" viewBox="0 28 560 184" role="img" aria-labelledby="layoutChartTitle layoutChartDesc">
             <title id="layoutChartTitle">Home-row letter placement across QWERTY, Dvorak, Colemak, and Workman</title>
-            <desc id="layoutChartDesc">Four stacked rows of ten solid key rectangles comparing home-row letters. QWERTY: A S D F G H J K L semicolon. Dvorak: A O E U I D H T N S (only A matches QWERTY). Colemak: A R S T D H N E I O (A and H match QWERTY; ten common letters sit on home row). Workman: A S H T G Y N E O I (A, S, and G match QWERTY).</desc>
-
-            <text class="layoutChart-heading" x="8" y="18">Home-row keys compared (accent = same key as QWERTY)</text>
+            <desc id="layoutChartDesc">Four stacked rows of ten solid key rectangles comparing home-row letters. QWERTY: A S D F G H J K L semicolon. Dvorak: A O E U I D H T N S (only A matches QWERTY). Colemak: A R S T D H N E I O (A and H match QWERTY; ten common letters sit on home row). Workman: A S H T G Y N E O I (A, S, and G match QWERTY). A vertical line separates left-hand columns 1 to 5 from right-hand columns 6 to 10.</desc>
 
             <text class="layoutChart-label" x="8" y="54">QWERTY</text>
             <rect class="layoutChart-key layoutChart-same" x="92" y="34" width="40" height="30" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="112" y="54">A</text>
@@ -311,9 +310,65 @@
             <rect class="layoutChart-key" x="506" y="172" width="40" height="30" rx="4" /><text class="layoutChart-char" x="526" y="192">I</text>
 
             <line class="layoutChart-divider" x1="319" y1="30" x2="319" y2="208" />
-            <text class="layoutChart-note" x="92" y="220">Left hand (columns 1–5)</text>
-            <text class="layoutChart-note" x="326" y="220">Right hand (columns 6–10)</text>
           </svg>
+          <svg class="layoutChart layoutChartNarrow" viewBox="-2.5 0 300 224" role="img" aria-labelledby="layoutChartNarrowTitle layoutChartNarrowDesc">
+            <title id="layoutChartNarrowTitle">Home-row letter placement across QWERTY, Dvorak, Colemak, and Workman</title>
+            <desc id="layoutChartNarrowDesc">Four stacked rows of ten solid key rectangles comparing home-row letters. QWERTY: A S D F G H J K L semicolon. Dvorak: A O E U I D H T N S (only A matches QWERTY). Colemak: A R S T D H N E I O (A and H match QWERTY; ten common letters sit on home row). Workman: A S H T G Y N E O I (A, S, and G match QWERTY). A vertical line separates left-hand columns 1 to 5 from right-hand columns 6 to 10.</desc>
+
+            <text class="layoutChart-label" x="1" y="14">QWERTY</text>
+            <rect class="layoutChart-key layoutChart-same" x="0" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="13" y="39">A</text>
+            <rect class="layoutChart-key layoutChart-same" x="29" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="42" y="39">S</text>
+            <rect class="layoutChart-key layoutChart-same" x="58" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="71" y="39">D</text>
+            <rect class="layoutChart-key layoutChart-same" x="87" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="100" y="39">F</text>
+            <rect class="layoutChart-key layoutChart-same" x="116" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="129" y="39">G</text>
+            <rect class="layoutChart-key layoutChart-same" x="153" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="166" y="39">H</text>
+            <rect class="layoutChart-key layoutChart-same" x="182" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="195" y="39">J</text>
+            <rect class="layoutChart-key layoutChart-same" x="211" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="224" y="39">K</text>
+            <rect class="layoutChart-key layoutChart-same" x="240" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="253" y="39">L</text>
+            <rect class="layoutChart-key layoutChart-same" x="269" y="20" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="282" y="39">;</text>
+
+            <text class="layoutChart-label" x="1" y="72">Dvorak</text>
+            <rect class="layoutChart-key layoutChart-same" x="0" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="13" y="97">A</text>
+            <rect class="layoutChart-key" x="29" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="42" y="97">O</text>
+            <rect class="layoutChart-key" x="58" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="71" y="97">E</text>
+            <rect class="layoutChart-key" x="87" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="100" y="97">U</text>
+            <rect class="layoutChart-key" x="116" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="129" y="97">I</text>
+            <rect class="layoutChart-key" x="153" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="166" y="97">D</text>
+            <rect class="layoutChart-key" x="182" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="195" y="97">H</text>
+            <rect class="layoutChart-key" x="211" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="224" y="97">T</text>
+            <rect class="layoutChart-key" x="240" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="253" y="97">N</text>
+            <rect class="layoutChart-key" x="269" y="78" width="26" height="28" rx="4" /><text class="layoutChart-char" x="282" y="97">S</text>
+
+            <text class="layoutChart-label" x="1" y="130">Colemak</text>
+            <rect class="layoutChart-key layoutChart-same" x="0" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="13" y="155">A</text>
+            <rect class="layoutChart-key" x="29" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="42" y="155">R</text>
+            <rect class="layoutChart-key" x="58" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="71" y="155">S</text>
+            <rect class="layoutChart-key" x="87" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="100" y="155">T</text>
+            <rect class="layoutChart-key" x="116" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="129" y="155">D</text>
+            <rect class="layoutChart-key layoutChart-same" x="153" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="166" y="155">H</text>
+            <rect class="layoutChart-key" x="182" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="195" y="155">N</text>
+            <rect class="layoutChart-key" x="211" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="224" y="155">E</text>
+            <rect class="layoutChart-key" x="240" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="253" y="155">I</text>
+            <rect class="layoutChart-key" x="269" y="136" width="26" height="28" rx="4" /><text class="layoutChart-char" x="282" y="155">O</text>
+
+            <text class="layoutChart-label" x="1" y="188">Workman</text>
+            <rect class="layoutChart-key layoutChart-same" x="0" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="13" y="213">A</text>
+            <rect class="layoutChart-key layoutChart-same" x="29" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="42" y="213">S</text>
+            <rect class="layoutChart-key" x="58" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="71" y="213">H</text>
+            <rect class="layoutChart-key" x="87" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="100" y="213">T</text>
+            <rect class="layoutChart-key layoutChart-same" x="116" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char layoutChart-charSame" x="129" y="213">G</text>
+            <rect class="layoutChart-key" x="153" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="166" y="213">Y</text>
+            <rect class="layoutChart-key" x="182" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="195" y="213">N</text>
+            <rect class="layoutChart-key" x="211" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="224" y="213">E</text>
+            <rect class="layoutChart-key" x="240" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="253" y="213">O</text>
+            <rect class="layoutChart-key" x="269" y="194" width="26" height="28" rx="4" /><text class="layoutChart-char" x="282" y="213">I</text>
+
+            <line class="layoutChart-divider" x1="147.5" y1="18" x2="147.5" y2="222" />
+          </svg>
+          <div class="layoutChartHands" aria-hidden="true">
+            <span>Left hand <span class="layoutChartHands-cols">(columns 1–5)</span></span>
+            <span>Right hand <span class="layoutChartHands-cols">(columns 6–10)</span></span>
+          </div>
           <figcaption>
             Home-row comparison across QWERTY, Dvorak, Colemak, and Workman.
             Highlighted keys keep their QWERTY home-row slot; the vertical line
@@ -350,26 +405,29 @@
         <h3>Colemak and Colemak-DH</h3>
         <p>
           Released by Shai Coleman in 2006 into the public domain, Colemak
-          places ten high-frequency English letters on the home row while
-          leaving 17 keys in their QWERTY locations — including <code>Q</code>,
-          <code>W</code>, <code>Z</code>, <code>X</code>, <code>C</code>, and
-          <code>V</code>. That keeps familiar editing shortcuts intact and
+          places ten high-frequency English letters on the home row and changes
+          only 17 keys from QWERTY. The other 13 keys across the three letter
+          rows stay in place, including <code>Q</code>, <code>W</code>, <code>Z</code>,
+          <code>X</code>, <code>C</code>, and <code>V</code>. That keeps
+          familiar editing shortcuts intact and
           makes switching less jarring than Dvorak. In its standard definition,
           Colemak also remaps Caps Lock to Backspace. A widely used community
           variant, <strong>Colemak-DH</strong>, moves <code>D</code> and
           <code>H</code> off the center index columns to reduce inward lateral
-          reaches.
+          reaches. On standard staggered keyboards it also applies the Angle
+          Mod, which moves <code>Z</code>, <code>X</code>, and <code>C</code>
+          to new keys, so those shortcuts change.
         </p>
 
         <h3>Workman</h3>
         <p>
           Published by OJ Bucao in 2010, Workman was designed around how
           fingers extend and curl on standard row-staggered keyboards. It
-          shifts <code>D</code> and <code>H</code> away from the center columns
-          and keeps <code>Z</code>, <code>X</code>, <code>C</code>, and
-          <code>V</code> close to QWERTY. Because Workman is rarely bundled
-          with operating systems out of the box, using it outside a browser
-          usually requires installing a custom keymap or programming your
+          shifts <code>D</code> and <code>H</code> away from the center columns,
+          keeps <code>Z</code> and <code>X</code> in place, and moves
+          <code>C</code> and <code>V</code> one key to the right. Many Linux
+          distributions include Workman in their standard keyboard settings,
+          while Windows and macOS usually need a custom keymap or programmable
           keyboard firmware.
         </p>
 
@@ -452,8 +510,9 @@
           <li>
             <strong>Shortcuts and tools shift:</strong>
             Vim navigation, game controls, and keyboard-heavy apps assume
-            QWERTY positions unless you remap them or rely on Colemak's
-            preserved <code>Z/X/C/V</code> cluster.
+            QWERTY positions unless you remap them. Standard Colemak keeps the
+            <code>Z/X/C/V</code> cluster, but still moves Vim's
+            <code>J</code>, <code>K</code>, and <code>L</code> navigation keys.
           </li>
           <li>
             <strong>Layout choice does not replace ergonomics:</strong>
@@ -482,8 +541,10 @@
           <li>
             <strong>Try Colemak or Colemak-DH</strong> if you already touch
             type comfortably on QWERTY, spend most of your time on your own
-            machines, want higher home-row usage, and prefer keeping
-            <code>Z/X/C/V</code> shortcuts where they are.
+            machines, and want higher home-row usage. Pick standard Colemak if
+            you want <code>Z/X/C/V</code> shortcuts to stay where they are;
+            Colemak-DH moves <code>Z</code>, <code>X</code>, and
+            <code>C</code>.
           </li>
           <li>
             <strong>Try Dvorak</strong> if you want strong left-right hand
@@ -492,8 +553,9 @@
           </li>
           <li>
             <strong>Try Workman</strong> if you specifically dislike inward
-            index-finger reaches on a staggered board and do not mind installing
-            a custom OS keymap or programmable keyboard firmware.
+            index-finger reaches on a staggered board and, on Windows or macOS,
+            do not mind installing a custom keymap or programmable keyboard
+            firmware.
           </li>
         </ul>
 
@@ -553,7 +615,7 @@
         <p>ANSI (104-key full-size, common in North America) uses a wide horizontal single-row Enter key and a wide left Shift key. ISO (105-key full-size, common across Europe and the UK) uses a tall vertical L-shaped Enter key, a shorter left Shift with an extra key beside Z, and an AltGr key to the right of the spacebar. Either physical standard can run QWERTY, Dvorak, Colemak, or Workman in software.</p>
 
         <h3>Which alternative layout keeps standard Ctrl+Z, X, C, and V shortcuts?</h3>
-        <p>Colemak keeps 17 keys in their QWERTY positions, including Z, X, C, and V, so undo, cut, copy, and paste stay in the same left-hand spots. Workman also keeps Z, X, C, and V close to their QWERTY locations, whereas Dvorak moves nearly every letter except A and M.</p>
+        <p>Standard Colemak changes only 17 keys from QWERTY and leaves Z, X, C, and V in place, so undo, cut, copy, and paste stay in the same left-hand spots. Colemak-DH moves Z, X, and C to new keys. Workman keeps Z and X in place and moves C and V one key to the right, whereas Dvorak moves nearly every letter except A and M.</p>
 
         <h3>Can I try Dvorak, Colemak, or Workman on PuggieType without changing my computer settings?</h3>
         <p>Yes. Open PuggieType settings and set layout to dvorak, colemak, colemak_dh, or workman while leaving your operating system on QWERTY. Pair it with keymap mode set to next and keymap layout set to emulator sync to see each target key highlighted on screen while you type.</p>
