@@ -311,3 +311,52 @@ export function convertStringToHex(color: string): string {
   }
   throw new Error(`Invalid color format: ${color}`);
 }
+
+/**
+ * WCAG 2.x relative luminance of a hex color (alpha is ignored).
+ * @param hex The hexadecimal color string.
+ * @returns The luminance between 0 (black) and 1 (white), or undefined if the input is invalid.
+ */
+export function getRelativeLuminance(hex: string): number | undefined {
+  const rgb = hexToRgb(hex);
+  if (rgb === undefined) return undefined;
+  const channel = (c: number): number => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return (
+    0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b)
+  );
+}
+
+/**
+ * WCAG 2.x contrast ratio between two hex colors (alpha is ignored).
+ * @param hex1 The first hexadecimal color string.
+ * @param hex2 The second hexadecimal color string.
+ * @returns The ratio between 1 and 21, or 1 if either input is invalid.
+ */
+export function getContrastRatio(hex1: string, hex2: string): number {
+  const l1 = getRelativeLuminance(hex1);
+  const l2 = getRelativeLuminance(hex2);
+  if (l1 === undefined || l2 === undefined) return 1;
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+/**
+ * Picks a text color that is readable on the given background.
+ * @param bg The background hexadecimal color string.
+ * @param candidates Preferred text colors, in order of preference.
+ * @param minRatio The minimum contrast ratio, defaults to 4.5 (WCAG AA).
+ * @returns The first candidate reaching minRatio, else black or white, whichever contrasts more.
+ */
+export function getReadableTextColor(
+  bg: string,
+  candidates: string[],
+  minRatio = 4.5,
+): string {
+  const found = candidates.find((c) => getContrastRatio(c, bg) >= minRatio);
+  if (found !== undefined) return found;
+  return getContrastRatio("#000000", bg) >= getContrastRatio("#ffffff", bg)
+    ? "#000000"
+    : "#ffffff";
+}

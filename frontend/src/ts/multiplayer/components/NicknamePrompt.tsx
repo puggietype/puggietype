@@ -23,6 +23,9 @@ export function NicknamePrompt(props: { flow: NicknameFlow }): JSXElement {
   const connecting = (): boolean => props.flow.stage === "connecting";
   const sending = (): boolean => props.flow.stage === "sending";
   const tooShort = (): boolean => !nicknameLengthOk(value().trim());
+  const errorText = (): string =>
+    props.flow.error ??
+    (tooShort() ? `use at least ${NICKNAME_MIN_LENGTH} characters` : "");
   const pugName = (): string => myGeneratedName() ?? "your pug name";
   const joinCode = (): string | undefined =>
     props.flow.entry.kind === "join" ? props.flow.entry.code : undefined;
@@ -97,10 +100,12 @@ export function NicknamePrompt(props: { flow: NicknameFlow }): JSXElement {
             role="alert"
             data-testid="mp-nickname-error"
           >
-            {props.flow.error ??
-              (tooShort()
-                ? `use at least ${NICKNAME_MIN_LENGTH} characters`
-                : "")}
+            {/* bg-bg pill: text-error on bg-sub-alt is 4.19:1 in puggie_light */}
+            <Show when={errorText()}>
+              <span class="rounded bg-bg box-decoration-clone px-1.5 py-0.5">
+                {errorText()}
+              </span>
+            </Show>
           </p>
           <div class="flex flex-wrap items-center justify-end gap-3">
             <Button

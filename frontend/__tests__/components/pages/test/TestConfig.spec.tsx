@@ -19,6 +19,7 @@ vi.mock("../../../../src/ts/hooks/useResourceWithPromise", () => ({
 }));
 
 import { TestConfig } from "../../../../src/ts/components/pages/test/TestConfig";
+import { getConfig, setConfigStore } from "../../../../src/ts/config/store";
 
 describe("TestConfig mobile test settings pill", () => {
   beforeEach(() => setResultVisible(false));
@@ -45,5 +46,18 @@ describe("TestConfig mobile test settings pill", () => {
     expect(el.getAttribute("aria-hidden")).toBe("true");
     setResultVisible(false);
     expect(el.classList.contains("opacity-0")).toBe(false);
+  });
+});
+
+describe("TestConfig quote mode", () => {
+  it("search quotes button has an accessible name", () => {
+    const previous = getConfig.mode;
+    setConfigStore("mode", "quote");
+    try {
+      const { getByRole } = render(() => <TestConfig />);
+      expect(getByRole("button", { name: "search quotes" })).toBeTruthy();
+    } finally {
+      setConfigStore("mode", previous);
+    }
   });
 });
