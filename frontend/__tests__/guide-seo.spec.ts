@@ -31,6 +31,7 @@ const SEO_PAGES = [
   "/guide/multiplayer",
   "/guide/type-faster",
   "/guide/typing-tips",
+  "/guide/keyboard-layouts",
 ];
 const FAQ_REQUIRED = [
   "/guide/touch-typing-beginners",
@@ -41,6 +42,7 @@ const FAQ_REQUIRED = [
   "/guide/multiplayer",
   "/guide/type-faster",
   "/guide/typing-tips",
+  "/guide/keyboard-layouts",
 ];
 // wording Legal asked us not to use: superlatives, unsourced stats, health
 // claims, ad/tracking promises and brand or affiliation claims
@@ -95,13 +97,7 @@ const ALLOWED: { page: string; phrase: string; why: string }[] = [
     phrase: "on top of",
     why: "idiom",
   },
-  { page: "/guide/keyboard-layouts", phrase: "on top of", why: "idiom" },
   { page: "/guide/typing-ergonomics", phrase: "top row", why: "keyboard row" },
-  {
-    page: "/guide/keyboard-layouts",
-    phrase: "sit at the top left",
-    why: "key position",
-  },
   {
     page: "/guide/typing-ergonomics",
     phrase: "the top of the screen",
@@ -125,13 +121,6 @@ const ALLOWED: { page: string; phrase: string; why: string }[] = [
     phrase: "not to the Monkeytype project",
     why: "Legal's tip disclaimer",
   },
-  {
-    page: "/guide/keyboard-layouts",
-    phrase: "It works best during a quiet period",
-    why: "advice",
-  },
-  { page: "/guide/keyboard-layouts", phrase: "is best left on", why: "advice" },
-  { page: "/guide/keyboard-layouts", phrase: "less painful", why: "idiom" },
   // Legal-approved line, pinned in static-routing.spec.ts
   {
     page: "/guide/typing-ergonomics",
@@ -139,16 +128,6 @@ const ALLOWED: { page: string; phrase: string; why: string }[] = [
     why: "Legal-approved",
   },
   // safety redirects that tell readers to see a professional (no health claim)
-  {
-    page: "/guide/keyboard-layouts",
-    phrase: "If you have pain when typing",
-    why: "safety redirect",
-  },
-  {
-    page: "/guide/keyboard-layouts",
-    phrase: "talk to a health professional",
-    why: "safety redirect",
-  },
   {
     page: "/guide/typing-ergonomics",
     phrase: "First, a note about pain",
@@ -620,6 +599,74 @@ describe("core guides", () => {
       expect(main).toContain("168,960");
       expect(main).toContain(
         "PuggieType does not publish a site-wide player mean",
+      );
+    });
+
+    it("has an iso datePublished no later than dateModified", () => {
+      const article = ldBlocks(html).find((b) => b["@type"] === "Article");
+      const published = String(article?.["datePublished"]);
+      const modified = String(article?.["dateModified"]);
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(published).toISOString().slice(0, 10)).toBe(published);
+      expect(published <= modified).toBe(true);
+    });
+  });
+
+  describe("/guide/keyboard-layouts", () => {
+    const html = renderPage("guide/keyboard-layouts");
+    const main = mainOf(html);
+
+    it("keeps the title and description in search snippet range", () => {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title.length).toBeLessThanOrEqual(60);
+      const description = meta(html, "name", "description")[0] ?? "";
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(155);
+    });
+
+    it("has four to six faqs", () => {
+      const count = visibleFaq(main).length;
+      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeLessThanOrEqual(6);
+    });
+
+    it("draws its diagram without dots, patterns or dashes", () => {
+      expect(main).not.toMatch(/<circle|<ellipse|<pattern|stroke-dasharray/i);
+    });
+
+    it("includes Article, BreadcrumbList, and FAQPage JSON-LD with primary-source citations", () => {
+      const types = ldBlocks(html).map((b) => b["@type"]);
+      expect(types).toContain("Article");
+      expect(types).toContain("BreadcrumbList");
+      expect(types).toContain("FAQPage");
+      expect(main).toContain("207,559");
+      expect(main).toContain("2,040,248");
+      expect(main).toContain("Shai Coleman");
+      expect(main).toContain("ANSI");
+      expect(main).toContain("ISO");
+    });
+
+    it("links to the guide hub, related guides, and play", () => {
+      expect(main).toContain('href="/"');
+      expect(main).toContain('href="/guide/"');
+      expect(main).toContain('href="/guide/home-row-finger-placement"');
+      expect(main).toContain('href="/guide/typing-ergonomics"');
+      expect(main).toContain('href="/guide/typing-tips"');
+      expect(main).toContain('href="/guide/punctuation-numbers"');
+      expect(renderPage("guide/index")).toContain(
+        'href="/guide/keyboard-layouts"',
+      );
+      expect(renderPage("guide/index")).toContain(
+        'href="/guide/punctuation-numbers"',
+      );
+      expect(renderPage("guide/typing-code")).toContain(
+        'href="/guide/keyboard-layouts"',
+      );
+      expect(renderPage("guide/typing-code")).toContain(
+        'href="/guide/punctuation-numbers"',
+      );
+      expect(renderPage("guide/home-row-finger-placement")).toContain(
+        'href="/guide/punctuation-numbers"',
       );
     });
 
