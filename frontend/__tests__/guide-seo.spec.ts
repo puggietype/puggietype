@@ -30,6 +30,7 @@ const SEO_PAGES = [
   "/guide/home-row-finger-placement",
   "/guide/multiplayer",
   "/guide/type-faster",
+  "/guide/typing-tips",
 ];
 const FAQ_REQUIRED = [
   "/guide/touch-typing-beginners",
@@ -39,6 +40,7 @@ const FAQ_REQUIRED = [
   "/guide/home-row-finger-placement",
   "/guide/multiplayer",
   "/guide/type-faster",
+  "/guide/typing-tips",
 ];
 // wording Legal asked us not to use: superlatives, unsourced stats, health
 // claims, ad/tracking promises and brand or affiliation claims
