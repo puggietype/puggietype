@@ -4,6 +4,12 @@
   <loc>https://puggietype.com/</loc>
 </url>
 <url>
+  <loc>https://puggietype.com/race</loc>
+</url>
+<url>
+  <loc>https://puggietype.com/leaderboards</loc>
+</url>
+<url>
   <loc>https://puggietype.com/guide/</loc>
 </url>
 <url>
@@ -11,20 +17,28 @@
   <lastmod>2026-11-23</lastmod>
 </url>
 <url>
+  <loc>https://puggietype.com/guide/editorial-policy</loc>
+  <lastmod>2026-12-12</lastmod>
+</url>
+<url>
   <loc>https://puggietype.com/faq</loc>
-  <lastmod>2026-11-23</lastmod>
+  <lastmod>2026-11-30</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/wpm-accuracy</loc>
-  <lastmod>2026-11-17</lastmod>
+  <lastmod>2026-12-28</lastmod>
 </url>
+  <url>
+    <loc>https://puggietype.com/guide/average-typing-speed</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
 <url>
   <loc>https://puggietype.com/guide/typing-tips</loc>
-  <lastmod>2026-11-04</lastmod>
+  <lastmod>2026-12-28</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/multiplayer</loc>
-  <lastmod>2026-11-18</lastmod>
+  <lastmod>2026-12-21</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/modes-settings</loc>
@@ -32,15 +46,15 @@
 </url>
 <url>
   <loc>https://puggietype.com/guide/touch-typing-beginners</loc>
-  <lastmod>2026-11-17</lastmod>
+  <lastmod>2026-12-14</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/home-row-finger-placement</loc>
-  <lastmod>2026-11-18</lastmod>
+  <lastmod>2026-12-28</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/type-faster</loc>
-  <lastmod>2026-11-04</lastmod>
+  <lastmod>2026-12-21</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/keyboard-layouts</loc>
@@ -52,7 +66,7 @@
 </url>
 <url>
   <loc>https://puggietype.com/guide/typing-test-math</loc>
-  <lastmod>2026-11-02</lastmod>
+  <lastmod>2026-12-28</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/improve-accuracy</loc>
@@ -64,7 +78,7 @@
 </url>
 <url>
   <loc>https://puggietype.com/guide/1-minute-typing-test</loc>
-  <lastmod>2026-11-27</lastmod>
+  <lastmod>2026-12-28</lastmod>
 </url>
 <url>
   <loc>https://puggietype.com/guide/typing-test-for-jobs</loc>

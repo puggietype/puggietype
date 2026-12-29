@@ -1,10 +1,17 @@
 import { cleanup, fireEvent, render } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ flag: false, inRace: false, invalid: false }));
+const fake = vi.hoisted(() => ({
+  flag: false,
+  stats: false,
+  inRace: false,
+  invalid: false,
+}));
 const showModal = vi.hoisted(() => vi.fn());
 vi.mock("../../../../../src/ts/multiplayer/feature-flags", () => ({
-  isFlagEnabled: (flag: string) => flag === "resultCards" && fake.flag,
+  isFlagEnabled: (flag: string) =>
+    (flag === "resultCards" && fake.flag) ||
+    (flag === "personalStats" && fake.stats),
 }));
 vi.mock("../../../../../src/ts/multiplayer/store", async (importOriginal) => ({
   ...(await importOriginal<
@@ -129,5 +136,37 @@ describe("ResultButtons share card", () => {
       sessionStorage.removeItem(KIDS_FLOW_KEY);
       setLastResult({ wpm: 72 } as unknown as CompletedResult);
     }
+  });
+});
+
+describe("ResultButtons view stats", () => {
+  const viewStats = (c: HTMLElement): HTMLElement | null =>
+    c.querySelector('[data-testid="result-view-stats"]');
+  beforeEach(() => {
+    fake.stats = true;
+    sessionStorage.removeItem(KIDS_FLOW_KEY);
+  });
+  afterEach(() => {
+    cleanup();
+    fake.stats = false;
+    sessionStorage.removeItem(KIDS_FLOW_KEY);
+  });
+
+  it("flag on: a labelled router link to /stats", () => {
+    const link = viewStats(renderButtons());
+    expect(link).not.toBeNull();
+    expect(link).toHaveTextContent("view stats");
+    expect(link).toHaveAttribute("href", "/stats");
+    expect(link).toHaveAttribute("router-link");
+  });
+
+  it("flag off: no link", () => {
+    fake.stats = false;
+    expect(viewStats(renderButtons())).toBeNull();
+  });
+
+  it("kids flow: no link", () => {
+    sessionStorage.setItem(KIDS_FLOW_KEY, "1");
+    expect(viewStats(renderButtons())).toBeNull();
   });
 });

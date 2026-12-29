@@ -514,7 +514,7 @@ describe("score consent and kids finish fields", () => {
     expect(scoreConsentElapsed(1_000, 3_000)).toBe(true);
   });
 
-  it("marks a kids-guide finish only when this server has leaderboards", () => {
+  it("marks a kids-guide finish regardless of whether leaderboards are enabled", () => {
     expect(
       finishLeaderboardFields({
         kids: true,
@@ -526,11 +526,17 @@ describe("score consent and kids finish fields", () => {
         kids: true,
         leaderboards: false,
       }),
-    ).toEqual({});
+    ).toEqual({ kidsGuide: true });
     expect(
       finishLeaderboardFields({
         kids: false,
         leaderboards: true,
+      }),
+    ).toEqual({});
+    expect(
+      finishLeaderboardFields({
+        kids: false,
+        leaderboards: false,
       }),
     ).toEqual({});
   });

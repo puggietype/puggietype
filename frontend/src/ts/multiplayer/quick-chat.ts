@@ -31,7 +31,7 @@ const LINE_TEXT: Record<(typeof QUICK_CHAT_LINES)[number], string> = {
   hello: "hi everyone!",
   "have-fun": "have fun!",
   "good-luck": "good luck!",
-  ready: "ready!",
+  ready: "let's go!",
   "one-sec": "one sec!",
   brb: "brb",
   gg: "gg",

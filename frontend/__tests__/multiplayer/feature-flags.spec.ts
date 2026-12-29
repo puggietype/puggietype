@@ -6,6 +6,7 @@ import {
   FLAGS_SESSION_KEY,
   parseFlagList,
   resolveFlags,
+  URL_LOCKED_IN_PROD_FLAGS,
 } from "../../src/ts/multiplayer/feature-flags";
 
 type MemoryStorage = Pick<Storage, "getItem" | "setItem" | "removeItem"> & {
@@ -23,10 +24,11 @@ function memoryStorage(initial: Record<string, string> = {}): MemoryStorage {
 }
 
 describe("feature flags", () => {
-  it("default: every flag on incl. quickMatch, report, ghostRace and resultCards (prod: no VITE_FLAGS, no ?flags)", () => {
+  it("default: every flag on incl. personalStats (prod: no VITE_FLAGS, no ?flags)", () => {
     const flags = resolveFlags("", memoryStorage(), undefined);
     expect([...flags].sort()).toEqual([...FEATURE_FLAGS].sort());
     expect(DEFAULT_OFF_FLAGS).toEqual([]);
+    expect(flags.has("personalStats")).toBe(true);
     expect(flags.has("quickMatch")).toBe(true);
     expect(flags.has("report")).toBe(true);
     expect(flags.has("characterSelect")).toBe(true);
@@ -117,6 +119,19 @@ describe("feature flags", () => {
     expect([...flags].sort()).toEqual(["openRooms", "quickMatch", "report"]);
   });
 
+  it("privateNicknames is on by default, off via ?flags=none", () => {
+    expect(FEATURE_FLAGS).toContain("privateNicknames");
+    expect(DEFAULT_OFF_FLAGS).not.toContain("privateNicknames");
+    expect(
+      resolveFlags("", memoryStorage(), undefined).has("privateNicknames"),
+    ).toBe(true);
+    expect(
+      resolveFlags("?flags=none", memoryStorage(), undefined).has(
+        "privateNicknames",
+      ),
+    ).toBe(false);
+  });
+
   it("quickChat is on by default, off via ?flags=none or a list without it", () => {
     expect(FEATURE_FLAGS).toContain("quickChat");
     expect(resolveFlags("", memoryStorage(), undefined).has("quickChat")).toBe(
@@ -135,6 +150,52 @@ describe("feature flags", () => {
         "quickChat",
       ),
     ).toBe(true);
+  });
+
+  it("personalStats is on by default, off via ?flags=none, a list without it or VITE_FLAGS without it", () => {
+    for (const prod of [true, false]) {
+      expect(
+        resolveFlags("", memoryStorage(), undefined, prod).has("personalStats"),
+      ).toBe(true);
+      expect(
+        resolveFlags("?flags=none", memoryStorage(), undefined, prod).has(
+          "personalStats",
+        ),
+      ).toBe(false);
+      expect(
+        resolveFlags("?flags=ghostRace", memoryStorage(), undefined, prod).has(
+          "personalStats",
+        ),
+      ).toBe(false);
+      expect(
+        resolveFlags("", memoryStorage(), "ghostRace", prod).has(
+          "personalStats",
+        ),
+      ).toBe(false);
+      expect(
+        resolveFlags("", memoryStorage(), "none", prod).has("personalStats"),
+      ).toBe(false);
+      // naming it keeps it on, in prod too (the URL lock only guards default-off flags)
+      expect(
+        resolveFlags(
+          "?flags=personalStats,ghostRace",
+          memoryStorage(),
+          undefined,
+          prod,
+        ),
+      ).toEqual(new Set(["personalStats", "ghostRace"]));
+      expect(
+        resolveFlags("?flags=personalStats", memoryStorage(), undefined, prod),
+      ).toEqual(new Set(["personalStats"]));
+      expect(
+        resolveFlags(
+          "",
+          memoryStorage({ [FLAGS_SESSION_KEY]: "personalStats,quickChat" }),
+          undefined,
+          prod,
+        ),
+      ).toEqual(new Set(["personalStats", "quickChat"]));
+    }
   });
 
   it("default set is FEATURE_FLAGS minus DEFAULT_OFF_FLAGS", () => {
@@ -202,5 +263,149 @@ describe("feature flags", () => {
       FEATURE_FLAGS.length - DEFAULT_OFF_FLAGS.length,
     );
     expect(storage.data.has(FLAGS_SESSION_KEY)).toBe(false);
+  });
+
+  describe("production URL lock: a default-off locked flag can't be turned on by ?flags=", () => {
+    const PROD = true;
+    const DEV = false;
+    // the lock only bites while the flag is default-off, so model that state
+    const OFF = ["personalStats"] as const;
+    const defaults = FEATURE_FLAGS.filter((f) => f !== "personalStats");
+    const lockedResolve = (
+      search: string,
+      storage: MemoryStorage,
+      build: string | undefined,
+      prod?: boolean,
+    ): ReturnType<typeof resolveFlags> =>
+      resolveFlags(search, storage, build, prod, OFF, URL_LOCKED_IN_PROD_FLAGS);
+
+    it("locks personalStats only", () => {
+      expect(URL_LOCKED_IN_PROD_FLAGS).toEqual(["personalStats"]);
+    });
+
+    it("dev: ?flags=personalStats turns it on (e2e)", () => {
+      expect([
+        ...lockedResolve(
+          "?flags=personalStats",
+          memoryStorage(),
+          undefined,
+          DEV,
+        ),
+      ]).toEqual(["personalStats"]);
+    });
+
+    it("prod: ?flags=personalStats alone is ignored -> default set", () => {
+      const storage = memoryStorage();
+      const flags = lockedResolve(
+        "?flags=personalStats",
+        storage,
+        undefined,
+        PROD,
+      );
+      expect([...flags]).toEqual(defaults);
+      expect(flags.has("personalStats")).toBe(false);
+    });
+
+    it("prod: ?flags=personalStats alone falls back to VITE_FLAGS", () => {
+      expect([
+        ...lockedResolve(
+          "?flags=personalStats",
+          memoryStorage(),
+          "ghostRace",
+          PROD,
+        ),
+      ]).toEqual(["ghostRace"]);
+      // VITE_FLAGS with personalStats still enables it
+      expect(
+        lockedResolve(
+          "?flags=personalStats",
+          memoryStorage(),
+          "personalStats,report",
+          PROD,
+        ),
+      ).toEqual(new Set(["personalStats", "report"]));
+    });
+
+    it("prod: mixed list keeps the other flags, drops personalStats", () => {
+      const flags = lockedResolve(
+        "?flags=personalStats,ghostRace",
+        memoryStorage(),
+        undefined,
+        PROD,
+      );
+      expect([...flags]).toEqual(["ghostRace"]);
+      // dev keeps both
+      expect(
+        lockedResolve(
+          "?flags=personalStats,ghostRace",
+          memoryStorage(),
+          undefined,
+          DEV,
+        ),
+      ).toEqual(new Set(["personalStats", "ghostRace"]));
+    });
+
+    it("prod: VITE_FLAGS turns it on", () => {
+      expect(
+        lockedResolve("", memoryStorage(), "personalStats", PROD).has(
+          "personalStats",
+        ),
+      ).toBe(true);
+    });
+
+    it("prod: a session-persisted personalStats is ignored", () => {
+      const storage = memoryStorage({
+        [FLAGS_SESSION_KEY]: "personalStats,quickChat",
+      });
+      expect([...lockedResolve("", storage, undefined, PROD)]).toEqual([
+        "quickChat",
+      ]);
+      expect(
+        lockedResolve(
+          "",
+          memoryStorage({ [FLAGS_SESSION_KEY]: "personalStats" }),
+          undefined,
+          PROD,
+        ),
+      ).toEqual(new Set(defaults));
+      // dev honours it
+      expect(
+        lockedResolve("", storage, undefined, DEV).has("personalStats"),
+      ).toBe(true);
+    });
+
+    it("prod: other flags behave as before", () => {
+      const cases: [string, string | undefined][] = [
+        ["", undefined],
+        ["?flags=none", undefined],
+        ["?flags=ghostRace,report", undefined],
+        ["?flags=default", "opponentDogs"],
+        ["", "none"],
+        ["", "characterSelect,quickMatch"],
+      ];
+      for (const [search, build] of cases) {
+        expect(lockedResolve(search, memoryStorage(), build, PROD)).toEqual(
+          lockedResolve(search, memoryStorage(), build, DEV),
+        );
+      }
+      // ?flags=none still beats VITE_FLAGS, personalStats included
+      expect(
+        lockedResolve("?flags=none", memoryStorage(), "personalStats", PROD)
+          .size,
+      ).toBe(0);
+    });
+
+    it("inert once the flag is default-on (nothing to lock)", () => {
+      expect(
+        resolveFlags(
+          "?flags=personalStats,ghostRace",
+          memoryStorage(),
+          undefined,
+          PROD,
+          [],
+          URL_LOCKED_IN_PROD_FLAGS,
+        ),
+      ).toEqual(new Set(["personalStats", "ghostRace"]));
+    });
   });
 });

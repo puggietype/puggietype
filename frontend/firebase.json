@@ -26,7 +26,7 @@
     ],
     "rewrites": [
       {
-        "source": "/@(test|settings|account|login|profile|friends|account-settings|leaderboards|race|r){,/**}",
+        "source": "/@(test|settings|account|login|profile|friends|account-settings|leaderboards|race|r|stats){,/**}",
         "destination": "/index.html"
       },
       {

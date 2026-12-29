@@ -7,7 +7,6 @@ import {
   on,
   onCleanup,
   Show,
-  untrack,
 } from "solid-js";
 
 import type { RoomState } from "../protocol";
@@ -41,15 +40,14 @@ const SENT_HINT_MS = 2000;
 
 /**
  * The quick-chat panel: preset lines and emotes only, there is deliberately no text field.
- * "lobby": always open. "results": a collapsed disclosure so rematch and leave stay above the fold.
+ * Both variants start as a collapsed disclosure (the latest message stays visible), so the lobby's
+ * ready button and the results' rematch and leave stay above the fold.
  */
 export function QuickChat(props: {
   room: RoomState;
   variant: "lobby" | "results";
 }): JSXElement {
-  const [expanded, setExpanded] = createSignal(
-    untrack(() => props.variant === "lobby"),
-  );
+  const [expanded, setExpanded] = createSignal(false);
   const [sentText, setSentText] = createSignal<string | undefined>();
   const [announcement, setAnnouncement] = createSignal("");
   const panelId = `mp-quickchat-panel-${createUniqueId()}`;
@@ -144,7 +142,7 @@ export function QuickChat(props: {
       >
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Show
-            when={props.variant === "results" && !quickChatHidden()}
+            when={!quickChatHidden()}
             fallback={<h3 class="text-sm text-text">quick chat</h3>}
           >
             <Button
@@ -169,7 +167,10 @@ export function QuickChat(props: {
               checked={quickChatHidden()}
               onChange={(e) => setQuickChatHidden(e.currentTarget.checked)}
             />
-            hide quick-chat
+            {/* below 331px "hide", so it stays on the toggle's row */}
+            <span>
+              hide<span class="max-xxs:sr-only"> quick-chat</span>
+            </span>
           </label>
         </div>
         {/* the one polite live region; its text is only ever built from our own table */}
@@ -182,8 +183,8 @@ export function QuickChat(props: {
           {announcement()}
         </div>
         <Show when={!quickChatHidden()}>
-          {/* collapsed results panel: the latest message stays visible */}
-          <Show when={props.variant === "results" && !expanded()}>
+          {/* collapsed panel: the latest message stays visible */}
+          <Show when={!expanded()}>
             <Show when={quickChatFeed().at(-1)}>
               {(e) => (
                 <p
@@ -200,10 +201,7 @@ export function QuickChat(props: {
           </Show>
           <div
             id={panelId}
-            class={cn(
-              "grid gap-3",
-              props.variant === "results" && !expanded() && "hidden",
-            )}
+            class={cn("grid gap-3", !expanded() && "hidden")}
             data-testid="mp-quickchat-panel"
           >
             {/* bubbles show each message for a moment; the history keeps the last few */}

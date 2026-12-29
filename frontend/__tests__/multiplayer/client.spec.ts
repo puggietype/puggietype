@@ -214,9 +214,10 @@ describe("MultiplayerClient", () => {
     expect(client.serverNow()).toBe(Date.now() + 5000);
   });
 
-  it("sends kidsGuide on hello only after the server enabled leaderboards", () => {
+  it("sends kidsGuide on the first hello and reconnects regardless of leaderboards (R2)", () => {
     sessionStorage.setItem(KIDS_FLOW_KEY, "1");
     try {
+      // First hello before welcome (serverFeatures is undefined, leaderboardsOn() is false)
       const { client } = setup();
       client.connect();
       lastSocket().open();
@@ -227,14 +228,16 @@ describe("MultiplayerClient", () => {
         engine: "TESTING",
         platform: "web",
         character: "puggie",
+        kidsGuide: true,
       });
       client.close();
+      // Even when server features report leaderboards: false, reconnect still sends kidsGuide
       setServerFeatures({
         characterSelect: false,
         openRooms: false,
         quickMatch: false,
         report: false,
-        leaderboards: true,
+        leaderboards: false,
       });
       client.connect();
       lastSocket().open();
@@ -242,6 +245,12 @@ describe("MultiplayerClient", () => {
         type: "hello",
         kidsGuide: true,
       });
+      client.close();
+      // Non-kids session omits kidsGuide
+      sessionStorage.removeItem(KIDS_FLOW_KEY);
+      client.connect();
+      lastSocket().open();
+      expect(lastSocket().sent.at(-1)).not.toHaveProperty("kidsGuide");
     } finally {
       sessionStorage.removeItem(KIDS_FLOW_KEY);
       setServerFeatures(undefined);

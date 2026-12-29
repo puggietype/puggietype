@@ -7,6 +7,10 @@ vi.mock("../../../../src/ts/utils/env", () => ({
   isStandalone: () => standalone.value,
   isDevEnvironment: () => false,
 }));
+const stats = vi.hoisted(() => ({ enabled: false }));
+vi.mock("../../../../src/ts/stats/enabled", () => ({
+  statsEnabled: () => stats.enabled,
+}));
 vi.mock("../../../../src/ts/multiplayer/flags", () => ({
   MULTIPLAYER_ENABLED: true,
 }));
@@ -85,7 +89,7 @@ describe("Nav", () => {
   const classesOf = (el: Element): string[] =>
     (el.getAttribute("class") ?? "").split(/\s+/);
 
-  /** label text visible below 849px (md) / from 849px up, read off the label classes */
+  /** label text visible below 1100px / from 1100px up, read off the label classes */
   const visibleLabels = (el: HTMLElement): { small: string; large: string } => {
     const spans = [...el.querySelectorAll(":scope > span")];
     const pick = (hiddenClass: string): string =>
@@ -93,7 +97,7 @@ describe("Nav", () => {
         .filter((s) => !classesOf(s).includes(hiddenClass))
         .map((s) => s.textContent?.trim())
         .join(" ");
-    return { small: pick("hidden"), large: pick("md:hidden") };
+    return { small: pick("hidden"), large: pick("min-[1100px]:hidden") };
   };
 
   it("shows icon + visible label for each item, without balloons", () => {
@@ -147,11 +151,11 @@ describe("Nav", () => {
     expect(el.querySelector("i.fa-book")).not.toBeNull();
   });
 
-  it("never hides a label on small screens; short labels below 849px", () => {
+  it("never hides a label on small screens; short labels below 1100px", () => {
     const expected: [string, string, string][] = [
       ["test", "solo", "solo"],
       ["race", "multi", "multiplayer"],
-      ["leaderboards-soon", "ranks", "leaderboard"],
+      ["leaderboards", "ranks", "leaderboard"],
       ["guides", "guides", "guides"],
       ["settings", "settings", "settings"],
     ];
@@ -159,9 +163,9 @@ describe("Nav", () => {
     for (const [navItem, small, large] of expected) {
       const el = item(container, navItem);
       expect(visibleLabels(el)).toEqual({ small, large });
-      // stacked icon over short label below 849px (md), side by side from 849px up
+      // stacked icon over short label below 1100px, side by side from 1100px up
       expect(classesOf(el)).toEqual(
-        expect.arrayContaining(["flex-col", "md:flex-row"]),
+        expect.arrayContaining(["flex-col", "min-[1100px]:flex-row"]),
       );
     }
   });
@@ -185,7 +189,25 @@ describe("Nav", () => {
     expect(item(container, "race").getAttribute("aria-current")).toBe("page");
   });
 
-  it("standalone: leaderboard is a disabled, unfocusable placeholder", () => {
+  it("standalone, features not loaded yet: leaderboard is a link", () => {
+    const { container } = render(() => <Nav />);
+    expect(container.querySelector('[data-nav-item="leaderboards-soon"]')).toBe(
+      null,
+    );
+    const el = item(container, "leaderboards");
+    expect(el.tagName).toBe("A");
+    expect(el.getAttribute("href")).toBe("/leaderboards");
+    expect(el.hasAttribute("aria-disabled")).toBe(false);
+  });
+
+  it("standalone, server reports leaderboards off: disabled, unfocusable placeholder", () => {
+    setServerFeatures({
+      characterSelect: false,
+      openRooms: false,
+      quickMatch: false,
+      report: false,
+      leaderboards: false,
+    });
     const { container } = render(() => <Nav />);
     expect(container.querySelector('[data-nav-item="leaderboards"]')).toBe(
       null,
@@ -228,5 +250,22 @@ describe("Nav", () => {
     expect(el.getAttribute("href")).toBe("/leaderboards");
     expect(el.hasAttribute("aria-label")).toBe(false);
     expect(visibleLabels(el).large).toBe("leaderboard");
+  });
+
+  it("stats: only with personalStats on, directly before settings", () => {
+    expect(
+      render(() => <Nav />).container.querySelector('[data-nav-item="stats"]'),
+    ).toBe(null);
+    stats.enabled = true;
+    const { container } = render(() => <Nav />);
+    const el = item(container, "stats");
+    expect(el.getAttribute("href")).toBe("/stats");
+    expect(el.hasAttribute("router-link")).toBe(true);
+    expect(el.dataset["testid"]).toBe("nav-stats");
+    expect(visibleLabels(el)).toEqual({ small: "stats", large: "stats" });
+    expect(el.querySelector("i.fa-chart-line")).not.toBeNull();
+    expect(el.nextElementSibling).toBe(item(container, "settings"));
+    expect(item(container, "guides").nextElementSibling).toBe(el);
+    stats.enabled = false;
   });
 });

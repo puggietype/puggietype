@@ -5,12 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   createRoom: vi.fn(),
   connect: vi.fn(),
+  enterPrivateRoom: vi.fn(),
 }));
-const store = vi.hoisted(() => ({ openRoomsOn: false, quickMatchOn: false }));
+const store = vi.hoisted(() => ({
+  openRoomsOn: false,
+  quickMatchOn: false,
+  privateNicknamesOn: true,
+}));
 
 vi.mock("../../../src/ts/multiplayer/race", () => ({
   connect: mocks.connect,
   createRoom: mocks.createRoom,
+  enterPrivateRoom: mocks.enterPrivateRoom,
   joinQueue: vi.fn(),
   joinRoom: vi.fn(),
   watchOpenRooms: vi.fn(),
@@ -20,6 +26,7 @@ vi.mock("../../../src/ts/multiplayer/store", () => ({
   connectionStatus: () => "open",
   openRooms: () => ({ rooms: [], racing: 0 }),
   openRoomsOn: () => store.openRoomsOn,
+  privateNicknamesOn: () => store.privateNicknamesOn,
   quickMatchOn: () => store.quickMatchOn,
 }));
 vi.mock("../../../src/ts/states/notifications", () => ({
@@ -37,6 +44,7 @@ describe("RaceHome create room", () => {
     store.openRoomsOn = true;
     store.quickMatchOn = false;
     mocks.createRoom.mockClear();
+    mocks.enterPrivateRoom.mockClear();
   });
   afterEach(() => cleanup());
 
@@ -74,9 +82,7 @@ describe("RaceHome create room", () => {
   it("creates a private room by default, open once Open is chosen", () => {
     const { getByLabelText, getByTestId } = render(() => <RaceHome />);
     fireEvent.click(getByTestId("mp-create"));
-    expect(mocks.createRoom).toHaveBeenLastCalledWith(undefined, {
-      open: false,
-    });
+    expect(mocks.enterPrivateRoom).toHaveBeenLastCalledWith({ kind: "create" });
     fireEvent.click(getByLabelText("Open"));
     expect(getByLabelText("Open")).toBeChecked();
     expect(getByLabelText("Private")).not.toBeChecked();
@@ -116,8 +122,41 @@ describe("RaceHome create room", () => {
     expect(queryByRole("radio")).toBeNull();
     expect(queryByText(OPEN_HINT)).toBeNull();
     fireEvent.click(getByTestId("mp-create"));
-    expect(mocks.createRoom).toHaveBeenLastCalledWith(undefined, {
-      open: false,
+    expect(mocks.enterPrivateRoom).toHaveBeenLastCalledWith({ kind: "create" });
+  });
+
+  it("an open room skips the nickname prompt", () => {
+    const { getByLabelText, getByTestId } = render(() => <RaceHome />);
+    fireEvent.click(getByLabelText("Open"));
+    fireEvent.click(getByTestId("mp-create"));
+    expect(mocks.enterPrivateRoom).not.toHaveBeenCalled();
+  });
+
+  it("mentions the optional nickname only when private nicknames are on", () => {
+    const first = render(() => <RaceHome />);
+    expect(first.getByText(/pick a nickname for a private room/)).toBeVisible();
+    first.unmount();
+    store.privateNicknamesOn = false;
+    const { queryByText, getByText } = render(() => <RaceHome />);
+    expect(queryByText(/pick a nickname/)).toBeNull();
+    expect(getByText(/you get a random pug name/)).toBeVisible();
+    store.privateNicknamesOn = true;
+  });
+});
+
+describe("RaceHome join by code", () => {
+  afterEach(() => cleanup());
+
+  it("goes through the private-room entry (nickname prompt) with the code", () => {
+    mocks.enterPrivateRoom.mockClear();
+    const { getByTestId } = render(() => <RaceHome />);
+    fireEvent.input(getByTestId("mp-join-code"), {
+      target: { value: "abcd2345" },
+    });
+    fireEvent.click(getByTestId("mp-join"));
+    expect(mocks.enterPrivateRoom).toHaveBeenLastCalledWith({
+      kind: "join",
+      code: "ABCD2345",
     });
   });
 });

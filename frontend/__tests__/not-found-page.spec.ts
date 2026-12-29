@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { notFoundPage, toNotFoundHtml } from "../vite-plugins/not-found-page";
 import { ACCOUNTS_ONLY_PATHS } from "../vite-plugins/accounts-env";
+import { PRERENDERED_ROUTES } from "../src/ts/constants/route-seo";
 
 type Hooks = {
   configResolved: (c: unknown) => void;
@@ -89,7 +90,15 @@ describe("not-found-page plugin", () => {
     expect(paths.length).toBeGreaterThan(5);
     // /about is a real static page, not an SPA rewrite
     const static301 = new Map([["/about", "/guide/about"]]);
+    // served by their own built file (vite-plugins/route-pages.ts); a rewrite
+    // would win over the file
+    const prerendered: string[] = PRERENDERED_ROUTES.map((r) => r.path);
     for (const p of paths) {
+      if (prerendered.includes(p)) {
+        expect(redirects).not.toMatch(new RegExp(`^${p} `, "m"));
+        expect(redirects).toMatch(new RegExp(`^${p}/ ${p} 301$`, "m"));
+        continue;
+      }
       const to = static301.get(p);
       if (to !== undefined) {
         expect(redirects).toMatch(new RegExp(`^${p} ${to} 301$`, "m"));

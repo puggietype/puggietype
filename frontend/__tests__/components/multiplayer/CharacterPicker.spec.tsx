@@ -1,9 +1,8 @@
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../src/ts/multiplayer/race", () => ({
-  setCharacter: vi.fn(),
-}));
+const setCharacter = vi.hoisted(() => vi.fn<(c: string) => void>());
+vi.mock("../../../src/ts/multiplayer/race", () => ({ setCharacter }));
 vi.mock(
   "../../../src/ts/components/pages/test/character-frames",
   async (orig) => ({
@@ -34,6 +33,56 @@ describe("CharacterPicker", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    setCharacter.mockReset();
+  });
+
+  /** matchMedia that matches the narrow query only below `width` */
+  const stubWidth = (width: number): string[] => {
+    const queries: string[] = [];
+    vi.stubGlobal("matchMedia", (query: string) => {
+      queries.push(query);
+      const max = Number(/max-width: ([\d.]+)px/.exec(query)?.[1]);
+      return {
+        matches: width <= max,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      } as unknown as MediaQueryList;
+    });
+    return queries;
+  };
+
+  it.each([
+    { width: 320, cols: 4 },
+    { width: 390, cols: 4 },
+    { width: 311, cols: 2 },
+  ])(
+    "$width px: 4×2 grid (2×4 only below 312px), arrows follow it",
+    ({ width, cols }) => {
+      const queries = stubWidth(width);
+      const { getByTestId } = render(() => (
+        <CharacterPicker selected={CHARACTERS[0]} locked={false} />
+      ));
+      expect(queries).toEqual(["(max-width: 311.98px)"]);
+      expect(getByTestId("mp-character-picker")).toHaveClass(
+        "grid-cols-4",
+        "max-[312px]:grid-cols-2",
+      );
+      fireEvent.keyDown(getByTestId(`mp-character-${CHARACTERS[0]}`), {
+        key: "ArrowDown",
+      });
+      expect(setCharacter).toHaveBeenCalledWith(CHARACTERS[cols]);
+    },
+  );
+
+  it("tiles shrink so 4 fit a 320px phone", () => {
+    const { getByTestId } = render(() => (
+      <CharacterPicker selected="puggie" locked={false} />
+    ));
+    expect(getByTestId("mp-character-huskie")).toHaveClass(
+      "size-22",
+      "max-[481px]:size-16",
+      "max-[344px]:size-14",
+    );
   });
 
   it("marks the selected dog by ring, scale and a decorative check", () => {

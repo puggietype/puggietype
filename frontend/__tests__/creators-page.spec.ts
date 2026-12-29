@@ -27,7 +27,14 @@ describe("creators page", () => {
   });
 
   it("has no ads, ad scripts or support prompts", () => {
-    expect(html).not.toMatch(/adsense|adsbygoogle|ko-fi|kofi|sponsor|donat/i);
+    // the site-wide account verification meta is the only adsense markup
+    const withoutAccountMeta = html.replace(
+      '<meta name="google-adsense-account" content="ca-pub-8233445679738428" />',
+      "",
+    );
+    expect(withoutAccountMeta).not.toMatch(
+      /adsense|adsbygoogle|ca-pub-|ko-fi|kofi|sponsor|donat/i,
+    );
     expect(html).not.toMatch(/<script(?![^>]*application\/ld\+json)/);
   });
 

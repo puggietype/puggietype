@@ -5,6 +5,7 @@ import { getConfig } from "../../../../config/store";
 import { getIsScreenshotting } from "../../../../states/core";
 import { showModal } from "../../../../states/modals";
 import { showNoticeNotification } from "../../../../states/notifications";
+import { statsEnabled } from "../../../../stats/enabled";
 import {
   captureAndCopyToClipboard,
   captureAndDownload,
@@ -109,6 +110,18 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
             fa={{ icon: "fa-share-alt" }}
             onClick={() => showModal("ResultCard")}
           />
+        </Show>
+        {/* personalStats flag; hidden in the kids flow */}
+        <Show when={statsEnabled()}>
+          <a
+            href="/stats"
+            router-link=""
+            class="text inline-flex items-center gap-[0.5em] px-[2em] py-[1em] max-sm:col-span-2"
+            data-testid="result-view-stats"
+          >
+            <Fa icon="fa-chart-line" fixedWidth />
+            <span>view stats</span>
+          </a>
         </Show>
       </div>
     </>

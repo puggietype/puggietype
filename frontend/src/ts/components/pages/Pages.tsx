@@ -3,6 +3,7 @@ import { animate } from "animejs";
 import {
   children,
   Component,
+  createEffect,
   createMemo,
   createSignal,
   ErrorBoundary,
@@ -15,7 +16,12 @@ import {
 import { Dynamic } from "solid-js/web";
 
 import { PageName } from "../../pages/page";
-import { getActivePage, isAuthenticated } from "../../states/core";
+import {
+  getActivePage,
+  getRenderedPage,
+  isAuthenticated,
+  setRenderedPage,
+} from "../../states/core";
 import { isLoadingShown } from "../../states/loading-page";
 import { cn } from "../../utils/cn";
 import { applyReducedMotion } from "../../utils/misc";
@@ -198,9 +204,76 @@ function Page(props: { name: PageName; entry: PageRegistryEntry }): JSXElement {
             </p>
           }
         >
-          <Dynamic component={props.entry.component} />
+          <PageContent name={props.name} component={props.entry.component} />
         </ErrorBoundary>
       </Show>
     </div>
   );
+}
+
+/** Quiet time after the last size change before a route counts as settled. */
+const SETTLE_QUIET_MS = 150;
+/** Upper bound, so a page that keeps changing size still shows its intro. */
+const SETTLE_MAX_MS = 1500;
+
+/**
+ * The page component, reporting once it put something in the DOM: a lazy
+ * page renders nothing until its chunk loads. The routes served with their
+ * own intro (race, leaderboards) report only once their layout settled: the
+ * race page keeps growing for a moment after its chunk renders (open rooms,
+ * the side panel), and an intro shown before that would be pushed down.
+ */
+function PageContent(props: {
+  name: PageName;
+  component: Component;
+}): JSXElement {
+  const content = children(() => <Dynamic component={props.component} />);
+  let reported = false;
+  let quietTimer: ReturnType<typeof setTimeout> | undefined;
+  let maxTimer: ReturnType<typeof setTimeout> | undefined;
+  let observer: ResizeObserver | undefined;
+  const stopWatching = (): void => {
+    observer?.disconnect();
+    observer = undefined;
+    clearTimeout(quietTimer);
+    clearTimeout(maxTimer);
+  };
+  const report = (): void => {
+    if (reported) return;
+    reported = true;
+    stopWatching();
+    setRenderedPage(props.name);
+  };
+  const reportWhenSettled = (): void => {
+    const page = document.getElementById(
+      `page${capitalizeFirstLetter(props.name)}`,
+    );
+    if (page === null || typeof ResizeObserver === "undefined") {
+      report();
+      return;
+    }
+    const arm = (): void => {
+      clearTimeout(quietTimer);
+      quietTimer = setTimeout(report, SETTLE_QUIET_MS);
+    };
+    observer = new ResizeObserver(arm);
+    observer.observe(page);
+    maxTimer = setTimeout(report, SETTLE_MAX_MS);
+    arm();
+  };
+  createEffect(() => {
+    // a lazy page not loaded yet resolves to ""
+    if (reported || observer !== undefined) return;
+    if (!content.toArray().some((node) => node instanceof Node)) return;
+    if (props.name === "race" || props.name === "leaderboards") {
+      reportWhenSettled();
+    } else {
+      report();
+    }
+  });
+  onCleanup(() => {
+    stopWatching();
+    if (getRenderedPage() === props.name) setRenderedPage(undefined);
+  });
+  return <>{content()}</>;
 }

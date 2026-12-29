@@ -47,7 +47,9 @@ describe("homepage intro (html/site-intro.html)", () => {
   });
 
   it("styles headings and underlined, visible links", () => {
-    expect(rule("#siteIntro h1")).toMatch(/font-size:\s*1\.5rem/);
+    expect(rule("#siteIntro #siteIntroHeading")).toMatch(
+      /font-size:\s*1\.5rem/,
+    );
     expect(rule("#siteIntro h2")).toMatch(/font-size:\s*1\.125rem/);
     const link = rule("#siteIntro a");
     expect(link).toMatch(/text-decoration:\s*underline/);

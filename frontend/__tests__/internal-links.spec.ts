@@ -5,6 +5,8 @@ import { ViteMinifyPlugin } from "vite-plugin-minify";
 
 import { EMAIL_OFF, EMAIL_ON, KEEP_COMMENTS } from "../vite-plugins/email-off";
 import { renderLegalMarkdown } from "../vite-plugins/legal-markdown";
+import { toRoutePageHtml } from "../vite-plugins/route-pages";
+import { PRERENDERED_ROUTES } from "../src/ts/constants/route-seo";
 
 const staticDir = path.resolve(__dirname, "../static");
 const srcDir = path.resolve(__dirname, "../src");
@@ -44,6 +46,8 @@ function linkProblem(p: string): string | undefined {
     return `${rule.code} to ${rule.to}`;
   }
   if (rule !== undefined || p === "/") return undefined;
+  // dist/race.html and dist/leaderboards.html (vite-plugins/route-pages.ts)
+  if (PRERENDERED_ROUTES.some((r) => r.path === p)) return undefined;
   const page = p.slice(1);
   // pages 308s /x.html to /x, /x/ to /x, and /dir to /dir/
   if (page.endsWith(".html") && pages.has(page.slice(0, -5))) {
@@ -75,6 +79,17 @@ function renderPage(page: string): string {
 const pageOf = (p: string): string =>
   p === "/" ? "index" : p.endsWith("/") ? `${p.slice(1)}index` : p.slice(1);
 
+/** sitemap path -> html; /race and /leaderboards are built from index.html */
+function renderSitemapPage(p: string): string {
+  const route = PRERENDERED_ROUTES.find((r) => r.path === p);
+  if (route === undefined) return renderPage(pageOf(p));
+  return toRoutePageHtml(
+    renderPage("index"),
+    route,
+    readFileSync(path.join(srcDir, route.intro), "utf-8"),
+  );
+}
+
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi;
 const withoutEmailOff = (html: string): string =>
   html.replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, "");
@@ -100,7 +115,8 @@ describe("internal links", () => {
     expect(sitemapPaths.length).toBeGreaterThan(0);
     for (const p of sitemapPaths) {
       expect(linkProblem(p), p).toBeUndefined();
-      expect(pages.has(pageOf(p)), p).toBe(true);
+      const built = PRERENDERED_ROUTES.some((r) => r.path === p);
+      expect(built || pages.has(pageOf(p)), p).toBe(true);
     }
     expect(readFileSync(path.join(staticDir, "robots.txt"), "utf-8")).toMatch(
       /^Sitemap: https:\/\/puggietype\.com\/sitemap\.xml$/m,
@@ -109,7 +125,7 @@ describe("internal links", () => {
 
   for (const p of sitemapPaths) {
     describe(p, () => {
-      const html = renderPage(pageOf(p));
+      const html = renderSitemapPage(p);
       const url = `${ORIGIN}${p}`;
 
       it("links internally only to 200 pages", () => {

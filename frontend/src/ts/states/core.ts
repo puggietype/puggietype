@@ -4,6 +4,13 @@ import { Formatting } from "../utils/format";
 import { getConfig } from "../config/store";
 
 export const [getActivePage, setActivePage] = createSignal<PageName>("loading");
+/**
+ * The shown page once its content is in the DOM (lazy pages render empty
+ * until their chunk loads), undefined while it is still empty.
+ */
+export const [getRenderedPage, setRenderedPage] = createSignal<
+  PageName | undefined
+>(undefined);
 export const [getVersion, setVersion] = createSignal<{
   text: string;
   isNew: boolean;

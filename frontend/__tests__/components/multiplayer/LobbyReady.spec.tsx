@@ -193,4 +193,22 @@ describe("Lobby ready flow", () => {
     fireEvent.click(ready);
     expect(Race.setReady).toHaveBeenCalledWith(true);
   });
+
+  it("hides the new name reroll button while a custom nickname is active (F1)", () => {
+    const withCustom = show(
+      room([
+        player("host"),
+        player("me", { name: "Speedy", isCustomName: true }),
+      ]),
+      "me",
+    );
+    expect(withCustom.queryByTestId("mp-reroll")).toBeNull();
+    cleanup();
+
+    const withGenerated = show(
+      room([player("host"), player("me", { name: "ZippyPug" })]),
+      "me",
+    );
+    expect(withGenerated.getByTestId("mp-reroll")).toBeInTheDocument();
+  });
 });

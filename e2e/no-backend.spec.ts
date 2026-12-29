@@ -24,7 +24,6 @@ for (const path of [
   "/friends",
   "/profile",
   "/profile/someone",
-  "/leaderboards",
   "/verify",
   "/definitely-not-a-page",
 ]) {
@@ -34,24 +33,23 @@ for (const path of [
   });
 }
 
-test("nav has no account, leaderboard or alerts buttons", async ({ page }) => {
+test("nav has no account or alerts buttons", async ({ page }) => {
   await page.goto("/");
   await page.locator("#words .word").first().waitFor({ timeout: 60_000 });
   const nav = page.locator("header nav");
   await expect(nav.locator('[data-nav-item="race"]')).toBeVisible();
-  for (const item of [
-    "leaderboards",
-    "alerts",
-    "login",
-    "account",
-    "friends",
-  ]) {
+  for (const item of ["alerts", "login", "account", "friends"]) {
     await expect(nav.locator(`[data-nav-item="${item}"]`)).toHaveCount(0);
   }
-  // inert "coming soon" placeholder instead of a leaderboard link
-  const soon = nav.locator('[data-nav-item="leaderboards-soon"]');
-  await expect(soon).toHaveAttribute("aria-disabled", "true");
-  await expect(soon.locator("a, [href]")).toHaveCount(0);
+  // server features unknown on the solo page: a real link to /leaderboards
+  // (game-server ranks), not the inert placeholder
+  await expect(nav.locator('[data-nav-item="leaderboards-soon"]')).toHaveCount(
+    0,
+  );
+  const lb = nav.locator('[data-nav-item="leaderboards"]');
+  await expect(lb).toBeVisible();
+  await expect(lb).toHaveAttribute("href", "/leaderboards");
+  await expect(lb).not.toHaveAttribute("aria-disabled", "true");
   await expect(page.locator('[data-ui-element="accountMenu"]')).toHaveCount(0);
 });
 

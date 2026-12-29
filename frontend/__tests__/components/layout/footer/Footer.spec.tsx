@@ -69,6 +69,7 @@ describe("Footer", () => {
         ["about", "/guide/about"],
         ["faq", "/faq"],
         ["guides", "/guide/"],
+        ["editorial policy", "/guide/editorial-policy"],
         ["contact", "/contact"],
         ["creators", "/creators"],
       ],

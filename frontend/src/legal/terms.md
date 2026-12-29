@@ -1,6 +1,6 @@
 # Terms of Service
 
-_Effective date: November 20, 2026. Last updated: November 20, 2026. "We", "us" and "our" mean the PuggieType team._
+_Effective date: November 20, 2026. Last updated: December 18, 2026. "We", "us" and "our" mean the PuggieType team._
 
 ## 1. Age requirement
 PuggieType's solo typing test needs no account. You must be **at least 13 years old** to create an account or use multiplayer. If you are under 18, or under the age of majority where you live, use accounts and multiplayer only with the permission of a parent or guardian, who agrees to these Terms on your behalf.
@@ -13,7 +13,7 @@ Quick Match may include computer-controlled Pug Bots. Bots are named "Pug Bot ·
 **Quick-chat.** In private rooms (in the lobby and on the results screen) you can send quick-chat: friendly preset lines (such as "gg" or "good luck!") and emotes from a fixed list that we write. You can't type your own messages. Quick-chat isn't available in Quick Match or Open Rooms. The players in your lobby see what you send while you're in it. You can mute any player, or hide quick-chat altogether, for yourself. Muting happens on your device and the other player isn't told. Don't use quick-chat to spam or harass anyone, for example by sending the same line over and over. We may change or remove presets, limit how often you can send them, switch quick-chat off, or remove or suspend anyone who misuses it. Like the rest of multiplayer, quick-chat is only for players aged 13 and over. To report misuse, use the report button or email support@puggietype.com.
 
 ## 3. Nicknames
-In multiplayer, our server gives you a random nickname. You can't type your own. Your nickname is shown to the other players in your lobby. If you submit a leaderboard score, that nickname is also shown on the public leaderboard, as described in the privacy policy.
+In multiplayer, our server gives you a random nickname, which you can reroll. Quick Match, Open Rooms and the leaderboards always use random nicknames, so public play stays anonymous. In a private lobby (one that isn't listed in Open Rooms and has no bots) you can instead choose an optional, temporary nickname of 2 to 16 characters for that room. Don't use a nickname that is offensive, impersonates someone, or includes personal information such as your full name or contact details. Our server filters nicknames for profanity and reserved words and may refuse one, and we may remove anyone who misuses them. If the host lists the lobby in Open Rooms, custom nicknames are cleared and everyone goes back to their random nickname. Your nickname is shown to the other players in your lobby. If you submit a leaderboard score, only your random nickname is shown on the public leaderboard, never a custom one, as described in the privacy policy.
 
 ## 4. Leaderboards
 If you submit a score, you let us show it publicly with your random nickname on PuggieType's leaderboards for the periods described in the privacy policy. We may remove any score, or block future scores, if it looks cheated, automated or otherwise breaks these terms. Leaderboards may be reset or changed at any time.

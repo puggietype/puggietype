@@ -27,6 +27,7 @@ import { showModal } from "../../../states/modals";
 import { getHighlightedSetting } from "../../../states/settings-highlight";
 import { isSettingsSearchActive } from "../../../states/settings-search";
 import { showSimpleModal } from "../../../states/simple-modal";
+import { statsEnabled } from "../../../stats/enabled";
 import { cn } from "../../../utils/cn";
 import fileStorage from "../../../utils/file-storage";
 import { Anime, AnimeShow } from "../../common/anime";
@@ -52,6 +53,7 @@ import { MinAcc } from "./custom-setting/MinAcc";
 import { MinBurst } from "./custom-setting/MinBurst";
 import { MinSpeed } from "./custom-setting/MinSpeed";
 import { PaceCaret } from "./custom-setting/PaceCaret";
+import { PersonalStats } from "./custom-setting/PersonalStats";
 import { Presets } from "./custom-setting/Presets";
 import { SoundVolume } from "./custom-setting/SoundVolume";
 import { Tags } from "./custom-setting/Tags";
@@ -251,6 +253,9 @@ export function SettingsPage(): JSXElement {
             <SearchableAutoSetting key="alwaysShowWordsHistory" />
             <Show when={isFlagEnabled("ghostRace")}>
               <GhostRace />
+            </Show>
+            <Show when={statsEnabled()}>
+              <PersonalStats />
             </Show>
             <SearchableAutoSetting key="singleListCommandLine" />
             <MinSpeed />
