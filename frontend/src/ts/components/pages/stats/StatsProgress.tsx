@@ -94,7 +94,7 @@ export function StatsProgress(props: {
                   "grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 rounded-lg border-2 bg-sub-alt p-3 text-text",
                   earned()
                     ? "border-solid border-text"
-                    : "border-dashed border-sub",
+                    : "border-solid border-transparent",
                 )}
                 data-testid={`stats-badge-${badge.id}`}
                 data-earned={earned() ? "true" : "false"}
