@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { describeGoogleRequest } from "./consent-diag";
+
 /**
  * Pages Functions / _headers failing open: the built kids html is served under
  * the catch-all CSP (GA hosts allowed) or under no CSP at all. Its meta CSP
@@ -95,11 +97,14 @@ test.afterAll(async () => {
 
 type Violation = { directive: string; blocked: string; policy: string };
 
+/** `info` (host, path, method, en, gcs, npa, gcd) is what failures print */
+type GoogleSeen = { url: string; info: string };
+
 /** answers Google locally (counting hits), aborts any other off-box request */
 async function stubNetwork(
   page: Page,
-): Promise<{ google: string[]; other: string[] }> {
-  const seen = { google: [] as string[], other: [] as string[] };
+): Promise<{ google: GoogleSeen[]; other: string[] }> {
+  const seen = { google: [] as GoogleSeen[], other: [] as string[] };
   await page.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith(origin)) {
@@ -109,7 +114,7 @@ async function stubNetwork(
     if (
       /^https:\/\/www\.(googletagmanager|google-analytics)\.com\//.test(url)
     ) {
-      seen.google.push(url);
+      seen.google.push({ url, info: describeGoogleRequest(route.request()) });
       await route.fulfill({
         status: 200,
         contentType: "text/javascript",
@@ -228,7 +233,7 @@ for (const name of KIDS_PAGES) {
         collect: "blocked",
         ran: false,
       });
-      expect(seen.google).toEqual([]);
+      expect(seen.google.map((hit) => hit.info)).toEqual([]);
       const blocked = await violations(page);
       expect(blocked.map((v) => [v.directive, v.blocked])).toEqual([
         ["script-src-elem", GTAG_URL],
@@ -257,7 +262,12 @@ for (const name of KIDS_PAGES) {
         collect: "sent",
         ran: true,
       });
-      expect(seen.google).toEqual([GTAG_URL, COLLECT_URL]);
+      // exact URLs; anything unexpected is shown by its safe summary
+      expect(
+        seen.google.map((hit) =>
+          hit.url === GTAG_URL || hit.url === COLLECT_URL ? hit.url : hit.info,
+        ),
+      ).toEqual([GTAG_URL, COLLECT_URL]);
       expect(await violations(page)).toEqual([]);
       expect(seen.other).toEqual([]);
     });

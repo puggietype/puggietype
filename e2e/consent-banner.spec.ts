@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { describeGoogleRequest } from "./consent-diag";
 import { skipNgrokWarning } from "./tunnel";
 
 const GA_REQUEST = /google-analytics|googletagmanager|analytics\.google/i;
@@ -8,10 +9,13 @@ const GA_REQUEST = /google-analytics|googletagmanager|analytics\.google/i;
 const ESSENTIAL =
   "Optional Google Analytics 4 uses analytics cookies. It loads only if you accept; rejecting keeps it off.";
 
+/** Safe summaries (host, path, method, en, gcs, npa, gcd), never raw URLs. */
 function watchGa(page: Page): string[] {
   const hits: string[] = [];
   page.on("request", (request) => {
-    if (GA_REQUEST.test(request.url())) hits.push(request.url());
+    if (GA_REQUEST.test(request.url())) {
+      hits.push(describeGoogleRequest(request));
+    }
   });
   return hits;
 }

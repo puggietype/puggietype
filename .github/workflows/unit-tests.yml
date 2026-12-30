@@ -216,4 +216,14 @@ jobs:
             cat /tmp/wrangler-ga4-prod.log
             exit 1
           fi
-          BASE_URL=http://127.0.0.1:3301 pnpm exec playwright test e2e/ga4-prod-build.spec.ts
+          # The spec searches every served JS chunk (the id is only in the lazy
+          # puggietype-utils chunk since #103) and, with GA4_PROD_REQUIRED=1,
+          # fails instead of skipping. Playwright counts skips as success, so
+          # also require exactly five passes and none skipped. No trace upload:
+          # the repo is public and traces can hold client ids and cookies.
+          rc=0
+          GA4_PROD_REQUIRED=1 BASE_URL=http://127.0.0.1:3301 \
+            PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/ga4-prod-build.json \
+            pnpm exec playwright test e2e/ga4-prod-build.spec.ts --reporter=list,json || rc=$?
+          node e2e/check-playwright-counts.ts /tmp/ga4-prod-build.json 5
+          exit "$rc"
