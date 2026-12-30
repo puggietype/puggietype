@@ -13,7 +13,7 @@ export const dailyCopy = {
   leave: "leave daily",
   keepStats: "keep stats",
   session:
-    "saved for this session only. keep stats on this device to save your daily bests and streak.",
+    "saved for this session only. turn on keep stats on this device to save your daily bests, streak and test history here.",
   completed: "dailies completed",
   streak: "daily streak",
   streakHint: "UTC days in a row with a daily",

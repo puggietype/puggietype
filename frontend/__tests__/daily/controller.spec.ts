@@ -44,6 +44,7 @@ import {
 } from "../../src/ts/daily/controller";
 import { getPersistentConfig } from "../../src/ts/config/persistent";
 import { setConfig } from "../../src/ts/config/setters";
+import { DAILY_ALLOWLIST } from "../../src/ts/daily/allowlist";
 import { configEvent } from "../../src/ts/events/config";
 
 const PLAYER = {
@@ -65,7 +66,8 @@ const PLAYER = {
 
 const T = Date.UTC(2026, 11, 29, 23, 59);
 const text = "a calm sentence about typing practice ".repeat(5).trim();
-const quotes = [1, 2, 3, 4].map((id) => ({
+// real allowlisted ids: the daily pool only keeps reviewed quotes
+const quotes = DAILY_ALLOWLIST.slice(0, 4).map((id) => ({
   id,
   text,
   source: "Someone",

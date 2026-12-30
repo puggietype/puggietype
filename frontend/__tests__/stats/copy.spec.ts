@@ -50,7 +50,7 @@ describe("stats copy", () => {
 
   it("keeps the spec's exact reset text and empty state", () => {
     expect(statsCopy.reset.text).toBe(
-      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
+      "Delete your stats saved on this device? This removes your test history, bests, daily challenge bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     );
     expect(statsCopy.optIn).toEqual({
       label: "keep stats on this device",

@@ -16,6 +16,12 @@ describe("daily copy", () => {
     }
   });
 
+  it("session banner says keep stats turns on personal stats incl. history (Legal)", () => {
+    expect(dailyCopy.session).toBe(
+      "saved for this session only. turn on keep stats on this device to save your daily bests, streak and test history here.",
+    );
+  });
+
   it("counts attempts and days", () => {
     expect(dailyCopy.attempt(2)).toBe("attempt 2");
     expect(dailyCopy.attempts(1)).toBe("1 attempt");

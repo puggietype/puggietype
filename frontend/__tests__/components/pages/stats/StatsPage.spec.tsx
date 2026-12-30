@@ -155,7 +155,7 @@ describe("StatsPage", () => {
     fireEvent.click(byTestId(container, "stats-reset") as HTMLElement);
     const options = modal.last;
     expect(options?.text).toBe(
-      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
+      "Delete your stats saved on this device? This removes your test history, bests, daily challenge bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     );
 
     const result = await options?.execFn({});

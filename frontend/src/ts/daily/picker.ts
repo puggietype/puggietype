@@ -1,8 +1,13 @@
 // Daily challenge: pure, deterministic quote pick per UTC day. No app imports
-// besides the lyric filter so it stays unit-testable against english.json.
+// besides the lyric filter and the allowlist so it stays unit-testable
+// against english.json.
 import { filterLyricQuotes } from "../constants/lyric-quotes";
+import { DAILY_ALLOWLIST } from "./allowlist";
 
-export const DAILY_SEED_PREFIX = "puggietype-daily-v1:";
+/** v2: shuffled cycles (v1 was a per-day hash that could repeat in weeks) */
+export const DAILY_SEED_PREFIX = "puggietype-daily-v2:";
+/** no quote comes back within this many days, also across cycle boundaries */
+export const DAILY_REPEAT_WINDOW = 90;
 export const DAILY_MIN_CHARS = 120;
 export const DAILY_MAX_CHARS = 320;
 const DAY_MS = 86_400_000;
@@ -97,9 +102,19 @@ export function isDailyEligible(quote: DailyQuoteLike): boolean {
   return true;
 }
 
-/** the eligible English pool, sorted by id so the order never depends on the file */
-export function dailyPool<T extends DailyQuoteLike>(quotes: readonly T[]): T[] {
+const DEFAULT_ALLOW: ReadonlySet<number> = new Set(DAILY_ALLOWLIST);
+
+/**
+ * the eligible English pool, sorted by id so the order never depends on the
+ * file. Only reviewed ids (allowlist.ts) qualify; the lyric filter and the
+ * eligibility checks stay as extra layers.
+ */
+export function dailyPool<T extends DailyQuoteLike>(
+  quotes: readonly T[],
+  allow: ReadonlySet<number> = DEFAULT_ALLOW,
+): T[] {
   return filterLyricQuotes([...quotes], "english")
+    .filter((quote) => allow.has(quote.id))
     .filter(isDailyEligible)
     .sort((a, b) => a.id - b.id);
 }
@@ -127,22 +142,80 @@ export function hashString(value: string): number {
   return h >>> 0;
 }
 
-function baseIndex(day: string, size: number): number {
-  return hashString(DAILY_SEED_PREFIX + day) % size;
+/** whole UTC days since 1970-01-01 */
+export function dayNumber(day: string): number {
+  return Math.round(dayStartMs(day) / DAY_MS);
+}
+
+/** mulberry32: small seeded PRNG, floats in [0, 1) */
+function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
+/** seeded Fisher-Yates permutation of 0..size-1 for one cycle */
+function rawCycle(cycle: number, size: number): number[] {
+  const rand = seededRandom(hashString(`${DAILY_SEED_PREFIX}${size}:${cycle}`));
+  const order = Array.from({ length: size }, (_, i) => i);
+  for (let i = size - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j] as number, order[i] as number];
+  }
+  return order;
+}
+
+/** the repeat window that fits a pool of `size` (the full window needs 3x) */
+export function repeatWindow(size: number): number {
+  return Math.max(1, Math.min(DAILY_REPEAT_WINDOW, Math.floor(size / 3)));
+}
+
+const cycleCache = new Map<string, number[]>();
+
+/**
+ * the order of pool indexes for one cycle of `size` days. Every index once
+ * per cycle. At the start of a cycle, any of the previous cycle's last
+ * (window - 1) picks is swapped with one from the middle of the cycle, so no
+ * quote repeats within `repeatWindow(size)` days across the boundary. The
+ * tail is never touched, so each cycle depends only on its own raw shuffle
+ * and the previous cycle's raw tail.
+ */
+export function dailyCycle(cycle: number, size: number): readonly number[] {
+  const key = `${size}:${cycle}`;
+  const cached = cycleCache.get(key);
+  if (cached) return cached;
+  const order = rawCycle(cycle, size);
+  const w = repeatWindow(size);
+  if (w > 1) {
+    const recent = new Set(rawCycle(cycle - 1, size).slice(size - (w - 1)));
+    let swap = w - 1;
+    for (let i = 0; i < w - 1; i++) {
+      if (!recent.has(order[i] as number)) continue;
+      while (recent.has(order[swap] as number)) swap++;
+      [order[i], order[swap]] = [order[swap] as number, order[i] as number];
+      swap++;
+    }
+  }
+  if (cycleCache.size > 8) cycleCache.clear();
+  cycleCache.set(key, order);
+  return order;
 }
 
 /**
- * index into `dailyPool` for `day`. Never yesterday's quote: yesterday's pick
- * was its base index or the one after it, so both are skipped.
+ * index into `dailyPool` for `day`: days are split into cycles of pool size,
+ * each a seeded shuffle, so a quote never repeats within a cycle nor within
+ * `repeatWindow(size)` days across cycles.
  */
 export function dailyIndex(day: string, size: number): number {
   if (size <= 0) return -1;
-  let index = baseIndex(day, size);
-  if (size < 3) return index;
-  const y = baseIndex(previousUtcDay(day), size);
-  const avoid = new Set([y, (y + 1) % size]);
-  while (avoid.has(index)) index = (index + 1) % size;
-  return index;
+  const n = dayNumber(day);
+  const cycle = Math.floor(n / size);
+  return dailyCycle(cycle, size)[n - cycle * size] as number;
 }
 
 export function pickDailyQuote<T extends DailyQuoteLike>(
