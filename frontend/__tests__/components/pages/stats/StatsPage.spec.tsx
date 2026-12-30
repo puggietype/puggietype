@@ -155,7 +155,7 @@ describe("StatsPage", () => {
     fireEvent.click(byTestId(container, "stats-reset") as HTMLElement);
     const options = modal.last;
     expect(options?.text).toBe(
-      "Delete your stats saved on this device? This removes your test history, bests, daily challenge bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
+      "Delete your stats saved on this device? This removes your test history, bests, daily challenge bests, weak keys, streak, level and badges. It can't be undone. Your keep stats on this device choice stays as it is.",
     );
 
     const result = await options?.execFn({});
@@ -226,5 +226,75 @@ describe("StatsPage", () => {
     expect(byTestId(container, "stats-tile-hint")).toBeNull();
     fireEvent.click(byTestId(container, "stats-opt-in-on") as HTMLElement);
     expect(byTestId(container, "stats-off-notice")).toBeNull();
+  });
+
+  it("progress: level, labelled bar, badges with earned/locked text", () => {
+    const raw = JSON.stringify(seeded(6));
+    localStorage.setItem(STATS_STORAGE_KEY, raw);
+    const { container } = render(() => <StatsPage />);
+    const section = byTestId(container, "stats-progress") as HTMLElement;
+    expect(section).not.toBeNull();
+    expect(section.querySelector("h2")).toHaveClass("text-text");
+    // 6 tests: level 3 (at 5), 1 of 4 tests to level 4 (at 9)
+    expect(byTestId(section, "stats-progress-level")).toHaveTextContent(
+      "level 3",
+    );
+    expect(byTestId(section, "stats-progress-tests")).toHaveTextContent(
+      "6 tests finished",
+    );
+    const bar = byTestId(section, "stats-progress-bar") as HTMLElement;
+    expect(bar).toHaveAttribute("role", "progressbar");
+    expect(bar).toHaveAttribute("aria-label", "progress to level 4");
+    expect(bar).toHaveAttribute("aria-valuenow", "1");
+    expect(bar).toHaveAttribute("aria-valuemax", "4");
+    expect(bar).toHaveAttribute("aria-valuetext", "1 of 4 tests to level 4");
+    const first = byTestId(section, "stats-badge-first-paw");
+    expect(first).toHaveAttribute("data-earned", "true");
+    expect(first).toHaveTextContent("earned");
+    const locked = byTestId(section, "stats-badge-paw-parade");
+    expect(locked).toHaveAttribute("data-earned", "false");
+    expect(locked).toHaveTextContent("locked");
+    expect(locked).toHaveTextContent("finish 200 tests");
+    // 6 days in a row: three in a row, not a week
+    expect(byTestId(section, "stats-badge-three-in-a-row")).toHaveAttribute(
+      "data-earned",
+      "true",
+    );
+    // viewing works it out from history but writes nothing
+    expect(localStorage.getItem(STATS_STORAGE_KEY)).toBe(raw);
+  });
+
+  it("progress: every /stats section heading uses text-text", () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(3)));
+    const { container } = render(() => <StatsPage />);
+    const h2s = [...container.querySelectorAll("h2")];
+    expect(h2s.length).toBeGreaterThan(5);
+    for (const h of h2s) {
+      expect(h, h.textContent ?? "").toHaveClass("text-text");
+      expect(h).not.toHaveClass("text-sub");
+    }
+  });
+
+  it("progress: hidden when off or with no data", () => {
+    const { container, unmount } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-progress")).toBeNull();
+    unmount();
+    setStatsOptIn(false);
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(5)));
+    const off = render(() => <StatsPage />);
+    expect(byTestId(off.container, "stats-progress")).toBeNull();
+  });
+
+  it("progress: turning keep stats on saves the backfill", () => {
+    setStatsOptIn(false);
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(5)));
+    const { container } = render(() => <StatsPage />);
+    fireEvent.click(byTestId(container, "stats-opt-in-on") as HTMLElement);
+    const saved = JSON.parse(
+      localStorage.getItem(STATS_STORAGE_KEY) ?? "null",
+    ) as StatsStore;
+    expect(saved.progress?.tests).toBe(5);
+    expect(saved.progress?.badges).toHaveProperty("first-paw");
+    expect(saved.results).toHaveLength(5);
   });
 });
