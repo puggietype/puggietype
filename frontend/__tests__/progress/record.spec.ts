@@ -19,6 +19,10 @@ vi.mock("../../src/ts/states/notifications", () => ({
   showErrorNotification: vi.fn(),
 }));
 
+import {
+  PROGRESS_STORAGE_KEY,
+  SavedProgress,
+} from "../../src/ts/progress/saved";
 import { STATS_OPT_IN_KEY } from "../../src/ts/stats/opt-in";
 import {
   addResult,
@@ -72,6 +76,31 @@ const ce = (minute = 0, over: Record<string, unknown> = {}): In =>
 const stored = (): StatsStore | null =>
   JSON.parse(localStorage.getItem(STATS_STORAGE_KEY) ?? "null") as StatsStore;
 
+const progress = (): SavedProgress | null =>
+  JSON.parse(
+    localStorage.getItem(PROGRESS_STORAGE_KEY) ?? "null",
+  ) as SavedProgress | null;
+
+const old = (n: number, t0 = T - 1000): StatsStore => {
+  let s = emptyStats();
+  for (let i = 0; i < n; i++) {
+    s = addResult(s, {
+      t: t0 + i,
+      mode: "time",
+      mode2: "60",
+      lang: "english",
+      punc: false,
+      num: false,
+      wpm: 95,
+      raw: 96,
+      acc: 100,
+      con: 80,
+      dur: 60,
+    });
+  }
+  return s;
+};
+
 describe("progress recording and privacy", () => {
   beforeEach(() => {
     gate.stats = true;
@@ -81,7 +110,13 @@ describe("progress recording and privacy", () => {
   });
 
   it("keep stats off: nothing stored, no note", async () => {
-    const m = await boot();
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(old(3)));
+    localStorage.setItem(STATS_OPT_IN_KEY, "false");
+    let m = await boot();
+    expect(m.recordStatsResult(ce(), undefined)).toBe(false);
+    expect(progress()).toBeNull();
+    localStorage.clear();
+    m = await boot();
     expect(m.recordStatsResult(ce(), undefined)).toBe(false);
     expect(localStorage.length).toBe(0);
     expect(m.lastProgressGain()).toBeNull();
@@ -95,6 +130,7 @@ describe("progress recording and privacy", () => {
     m.recordStatsResult(ce(), undefined);
     m.setStatsOptIn(true);
     expect(localStorage.getItem(STATS_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
     expect(m.lastProgressGain()).toBeNull();
   });
 
@@ -102,17 +138,21 @@ describe("progress recording and privacy", () => {
     localStorage.setItem(STATS_OPT_IN_KEY, "true");
     const m = await boot();
     m.recordStatsResult(ce(0, { mode: "words", mode2: "10" }), undefined);
-    expect(stored()?.progress).toEqual({
+    expect(progress()).toEqual({
+      v: 1,
       tests: 1,
       badges: { "first-paw": T },
+      last: { t: T, wpm: 70 },
     });
+    // puggie-stats stays in the shape older builds read
+    expect(Object.keys(stored() ?? {})).not.toContain("progress");
     expect(m.lastProgressGain()).toEqual({
       t: T,
       level: undefined,
       badges: ["first-paw"],
     });
     m.recordStatsResult(ce(1), undefined);
-    expect(stored()?.progress?.tests).toBe(2);
+    expect(progress()?.tests).toBe(2);
     expect(m.lastProgressGain()).toEqual({
       t: T + 60_000,
       level: 2,
@@ -129,53 +169,138 @@ describe("progress recording and privacy", () => {
     m.recordStatsResult(ce(0, { funbox: ["mirror"] }), undefined);
     m.recordStatsResult(ce(1, { bailedOut: true }), undefined);
     m.recordStatsResult(ce(2, { mode: "zen", mode2: "zen" }), undefined);
-    expect(Object.keys(stored()?.progress?.badges ?? {})).toEqual([
-      "first-paw",
-    ]);
-    expect(stored()?.progress?.tests).toBe(3);
+    expect(Object.keys(progress()?.badges ?? {})).toEqual(["first-paw"]);
+    expect(progress()?.tests).toBe(3);
   });
 
   it("flag off: no progress written, saved progress kept as is", async () => {
     localStorage.setItem(STATS_OPT_IN_KEY, "true");
     gate.progress = false;
-    const m = await boot();
+    let m = await boot();
     m.recordStatsResult(ce(), undefined);
     expect(stored()?.results).toHaveLength(1);
-    expect(stored()?.progress).toBeUndefined();
+    expect(progress()).toBeNull();
     expect(m.lastProgressGain()).toBeNull();
-    const withProgress = {
-      ...stored(),
-      progress: { tests: 40, badges: { "first-paw": 1 } },
+    const saved: SavedProgress = {
+      v: 1,
+      tests: 40,
+      badges: { "first-paw": 1 },
+      last: { t: T, wpm: 70 },
     };
-    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(withProgress));
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(saved));
     m.recordStatsResult(ce(1), undefined);
     expect(stored()?.results).toHaveLength(2);
-    expect(stored()?.progress).toEqual(withProgress.progress);
+    expect(progress()).toEqual(saved);
+    // back on: the test saved while off counts on top, once
+    gate.progress = true;
+    m = await boot();
+    m.recordStatsResult(ce(2), undefined);
+    expect(progress()?.tests).toBe(42);
+    expect(progress()?.last.t).toBe(T + 120_000);
+  });
+
+  it("tests an older build saved count once; its reset makes progress stale", async () => {
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    const m = await boot();
+    m.recordStatsResult(ce(), undefined);
+    m.recordStatsResult(ce(1), undefined);
+    expect(progress()?.tests).toBe(2);
+    // an older build appends two tests to puggie-stats only
+    let s = stored() as StatsStore;
+    for (const minute of [2, 3]) {
+      s = addResult(s, m.toStatsResult(ce(minute, { wpm: 40, acc: 90 })));
+    }
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(s));
+    expect(m.loadProgress(m.loadStats(), T).tests).toBe(4);
+    m.recordStatsResult(ce(4), undefined);
+    expect(progress()?.tests).toBe(5);
+    // an older build resets and records one test: progress is stale
+    localStorage.setItem(
+      STATS_STORAGE_KEY,
+      JSON.stringify(addResult(emptyStats(), m.toStatsResult(ce(9)))),
+    );
+    expect(m.loadProgress(m.loadStats(), T).tests).toBe(1);
+    expect(progress()).toBeNull();
+    m.recordStatsResult(ce(10), undefined);
+    expect(progress()?.tests).toBe(2);
+  });
+
+  it("puggie-stats missing: saved progress is ignored and removed", async () => {
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    const m = await boot();
+    m.recordStatsResult(ce(), undefined);
+    localStorage.removeItem(STATS_STORAGE_KEY);
+    expect(m.loadProgress(m.loadStats(), T).tests).toBe(0);
+    expect(progress()).toBeNull();
+    // same result again in a fresh history: no reattach
+    localStorage.setItem(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({ v: 1, tests: 50, badges: {}, last: { t: T, wpm: 70 } }),
+    );
+    localStorage.removeItem(STATS_STORAGE_KEY);
+    m.recordStatsResult(ce(), undefined);
+    expect(progress()?.tests).toBe(1);
+  });
+
+  it("corrupt progress is replaced; a newer build's is left alone", async () => {
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    localStorage.setItem(PROGRESS_STORAGE_KEY, "{oops");
+    const m = await boot();
+    m.recordStatsResult(ce(), undefined);
+    expect(progress()?.tests).toBe(1);
+    const newer = JSON.stringify({ v: 2, level: 99 });
+    localStorage.setItem(PROGRESS_STORAGE_KEY, newer);
+    m.recordStatsResult(ce(1), undefined);
+    expect(stored()?.results).toHaveLength(2);
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBe(newer);
+  });
+
+  it("progress can't be saved (storage full): stats still save", async () => {
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    const m = await boot();
+    m.recordStatsResult(ce(), undefined);
+    const ls = window.localStorage;
+    const setItem = ls.setItem.bind(ls);
+    const spy = vi
+      .spyOn(ls, "setItem")
+      .mockImplementation((k: string, v: string) => {
+        if (k === PROGRESS_STORAGE_KEY) throw new Error("quota exceeded");
+        setItem(k, v);
+      });
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(m.recordStatsResult(ce(1), undefined)).toBe(true);
+    spy.mockRestore();
+    err.mockRestore();
+    expect(stored()?.results).toHaveLength(2);
+    expect(progress()?.tests).toBe(1);
+    // the old record still links: the missed test counts next time
+    m.recordStatsResult(ce(2), undefined);
+    expect(progress()?.tests).toBe(3);
+  });
+
+  it("viewing progress never writes it", async () => {
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(old(5)));
+    const m = await boot();
+    expect(m.loadProgress(m.loadStats(), T).tests).toBe(5);
+    expect(progress()).toBeNull();
+  });
+
+  it("turning keep stats on saves the backfill once", async () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(old(5)));
+    const m = await boot();
+    m.setStatsOptIn(true);
+    expect(progress()?.tests).toBe(5);
+    expect(m.lastProgressGain()).toBeNull();
   });
 
   it("existing stats: backfill saved on the next test, no flood", async () => {
     localStorage.setItem(STATS_OPT_IN_KEY, "true");
-    let old = emptyStats();
-    for (let i = 0; i < 20; i++) {
-      old = addResult(old, {
-        t: T - 1000 + i,
-        mode: "time",
-        mode2: "60",
-        lang: "english",
-        punc: false,
-        num: false,
-        wpm: 95,
-        raw: 96,
-        acc: 100,
-        con: 80,
-        dur: 60,
-      });
-    }
-    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(old));
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(old(20)));
     const m = await boot();
     m.recordStatsResult(ce(), undefined);
-    expect(stored()?.progress?.tests).toBe(21);
-    expect(Object.keys(stored()?.progress?.badges ?? {}).sort()).toEqual(
+    expect(progress()?.tests).toBe(21);
+    expect(Object.keys(progress()?.badges ?? {}).sort()).toEqual(
       [
         "first-paw",
         "warming-up",
@@ -197,8 +322,8 @@ describe("progress recording and privacy", () => {
     );
     expect(localStorage.length).toBe(0);
     m.keepDailyStats();
-    expect(stored()?.progress?.tests).toBe(1);
-    expect(Object.keys(stored()?.progress?.badges ?? {}).sort()).toEqual(
+    expect(progress()?.tests).toBe(1);
+    expect(Object.keys(progress()?.badges ?? {}).sort()).toEqual(
       [
         "daily-debut",
         "first-paw",
@@ -217,10 +342,11 @@ describe("progress recording and privacy", () => {
     expect(m.lastProgressGain()).not.toBeNull();
     m.resetStats();
     expect(localStorage.getItem(STATS_STORAGE_KEY)).toBeNull();
+    expect(progress()).toBeNull();
     expect(m.lastProgressGain()).toBeNull();
     // starts over
     m.recordStatsResult(ce(1), undefined);
-    expect(stored()?.progress?.tests).toBe(1);
+    expect(progress()?.tests).toBe(1);
   });
 
   it("turning keep stats on with nothing saved writes nothing", async () => {

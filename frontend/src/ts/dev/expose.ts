@@ -3,6 +3,7 @@
 import { getConfig } from "../config/store";
 import { setConfig } from "../config/setters";
 import { navigate } from "../controllers/route-controller";
+import { PROGRESS_STORAGE_KEY } from "../progress/saved";
 import { getActivePage } from "../states/core";
 import { showModal } from "../states/modals";
 import { getCurrentQuote } from "../states/test";
@@ -79,12 +80,15 @@ const mt = {
         STATS_STORAGE_KEY,
         JSON.stringify(buildSeedStats(Date.now(), count)),
       );
+      // a new history: levels and badges are worked out from it again
+      localStorage.removeItem(PROGRESS_STORAGE_KEY);
       localStorage.setItem(STATS_OPT_IN_KEY, "true");
     },
     optIn: () => localStorage.setItem(STATS_OPT_IN_KEY, "true"),
     optOut: () => localStorage.setItem(STATS_OPT_IN_KEY, "false"),
     clear: () => {
       localStorage.removeItem(STATS_STORAGE_KEY);
+      localStorage.removeItem(PROGRESS_STORAGE_KEY);
       localStorage.removeItem(STATS_OPT_IN_KEY);
     },
     read: () => localStorage.getItem(STATS_STORAGE_KEY),

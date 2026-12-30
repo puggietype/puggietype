@@ -1,15 +1,24 @@
-// Progress levels and badges: pure store logic (no app imports). storage.ts
-// calls applyProgress on every stats write while the progressLevels flag is
-// on; StatsPage reads currentProgress (no write on view).
+// Progress levels and badges: pure logic (no app imports). storage.ts calls
+// applyProgress on every stats write while the progressLevels flag is on and
+// saves the result to puggie-progress; StatsPage reads currentProgress (no
+// write on view). See saved.ts for how it's linked to puggie-stats.
 import { streaks } from "../stats/derive";
-import {
-  capBytes,
-  MAX_BADGES,
-  StatsProgress,
-  StatsStore,
-} from "../stats/store";
+import type { StatsStore } from "../stats/store";
 import { BADGES, BadgeContext, earnedBadges, QualifyInput } from "./badges";
 import { levelFor } from "./levels";
+import {
+  MAX_BADGES,
+  newestResult,
+  PROGRESS_VERSION,
+  resultsSince,
+  SavedProgress,
+} from "./saved";
+
+/** lifetime finished tests and earned badge id -> time earned */
+export type LifetimeProgress = {
+  tests: number;
+  badges: Record<string, number>;
+};
 
 /** what one write earned: shown on the result screen for result `t` */
 export type ProgressGain = {
@@ -56,60 +65,94 @@ function contextFor(
   };
 }
 
-/**
- * the saved progress, or (saved before progress existed) one worked out from
- * history. History has no funbox, so backfilled speed and accuracy badges
- * check mode, length and accuracy only. `now` is the earned time for
- * backfilled badges.
- */
-export function currentProgress(store: StatsStore, now: number): StatsProgress {
-  if (store.progress !== undefined) {
-    return {
-      tests: Math.max(store.progress.tests, store.results.length),
-      badges: store.progress.badges,
-    };
-  }
-  const tests = backfillTests(store);
-  const badges: Record<string, number> = {};
-  for (const id of earnedBadges(contextFor(store, tests, now, store.results))) {
-    badges[id] = now;
-  }
-  return { tests, badges };
-}
-
-/**
- * progress after one stats write: `prev` is the store before it, `next` the
- * store after it. `added` is the finished test the write added (counts one
- * test and is checked for the speed and accuracy badges); without it (daily
- * bests saved later) only the counts are re-checked. Anything earned from
- * history before this write is backfill: kept, never reported as a gain.
- */
-export function applyProgress(
-  prev: StatsStore,
-  next: StatsStore,
+function addEarned(
+  badges: Record<string, number>,
+  ids: readonly string[],
   now: number,
-  added?: QualifyInput,
-): { store: StatsStore; gain: ProgressGain } {
-  const before = currentProgress(prev, now);
-  const tests = Math.max(
-    before.tests + (added === undefined ? 0 : 1),
-    next.results.length,
-  );
-  const ids = earnedBadges(
-    contextFor(next, tests, now, added === undefined ? [] : [added]),
-  );
-  const badges: Record<string, number> = { ...before.badges };
-  const gained: string[] = [];
+): string[] {
+  const added: string[] = [];
   for (const id of ids) {
     if (badges[id] !== undefined) continue;
     if (Object.keys(badges).length >= MAX_BADGES) break;
     badges[id] = now;
-    gained.push(id);
+    added.push(id);
   }
+  return added;
+}
+
+/**
+ * progress for `store`: `saved` (puggie-progress) when it belongs to this
+ * history, plus tests added since without progress (an older build); else
+ * worked out from history alone. History has no funbox, so badges from it
+ * check mode, length and accuracy only. `now` is the earned time for badges
+ * found in history.
+ */
+export function currentProgress(
+  store: StatsStore,
+  saved: SavedProgress | undefined,
+  now: number,
+): LifetimeProgress {
+  const since = saved === undefined ? undefined : resultsSince(saved, store);
+  if (saved === undefined || since === undefined) {
+    const tests = backfillTests(store);
+    const badges: Record<string, number> = {};
+    addEarned(
+      badges,
+      earnedBadges(contextFor(store, tests, now, store.results)),
+      now,
+    );
+    return { tests, badges };
+  }
+  const tests = Math.max(saved.tests + since.length, store.results.length);
+  const badges = { ...saved.badges };
+  // counts, streaks and daily days from the whole store; speed and accuracy
+  // only from the results not checked yet
+  addEarned(badges, earnedBadges(contextFor(store, tests, now, since)), now);
+  return { tests, badges };
+}
+
+/**
+ * progress after one stats write: `prev` is the store before it (with its
+ * `saved` progress), `next` the store after it. `added` is the finished test
+ * the write added (counts one test and is checked for the speed and accuracy
+ * badges); without it (daily bests saved later) only the counts are
+ * re-checked. Anything earned from history before this write is backfill:
+ * kept, never reported as a gain. `saved` is undefined when `next` has no
+ * results to link it to (nothing to save).
+ */
+export function applyProgress(
+  prev: StatsStore,
+  saved: SavedProgress | undefined,
+  next: StatsStore,
+  now: number,
+  added?: QualifyInput,
+): { saved: SavedProgress | undefined; gain: ProgressGain } {
+  const before = currentProgress(prev, saved, now);
+  const tests = Math.max(
+    before.tests + (added === undefined ? 0 : 1),
+    next.results.length,
+  );
+  const badges: Record<string, number> = { ...before.badges };
+  const gained = addEarned(
+    badges,
+    earnedBadges(
+      contextFor(next, tests, now, added === undefined ? [] : [added]),
+    ),
+    now,
+  );
   const levelBefore = levelFor(before.tests);
   const levelAfter = levelFor(tests);
+  const last = newestResult(next);
   return {
-    store: capBytes({ ...next, progress: { tests, badges } }),
+    saved:
+      last === undefined
+        ? undefined
+        : {
+            v: PROGRESS_VERSION,
+            tests,
+            badges,
+            last: { t: last.t, wpm: last.wpm },
+          },
     gain: {
       t: now,
       level: levelAfter > levelBefore ? levelAfter : undefined,
@@ -124,7 +167,7 @@ export function hasGain(gain: ProgressGain): boolean {
 
 /** BADGES with earned state, for the /stats grid */
 export function badgeStates(
-  progress: StatsProgress,
+  progress: LifetimeProgress,
 ): { id: string; earned: boolean }[] {
   return BADGES.map((b) => ({
     id: b.id,

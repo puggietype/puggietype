@@ -12,8 +12,6 @@ export const MAX_KEYS = 96;
 /** daily challenge bests kept (one per UTC day) */
 export const MAX_DAILY = 400;
 export const MAX_STATS_BYTES = 256 * 1024;
-/** earned badge ids kept (more than the current set, for future badges) */
-export const MAX_BADGES = 64;
 
 export const STATS_MODES = ["time", "words", "quote", "custom", "zen"] as const;
 export type StatsMode = (typeof STATS_MODES)[number];
@@ -76,20 +74,6 @@ const DailyBestSchema = z
   .strict();
 export type DailyBest = z.infer<typeof DailyBestSchema>;
 
-/**
- * progress levels and badges: lifetime finished tests (results are capped)
- * and earned badge id -> time earned. Optional: older saved data has none.
- * Badge ids aren't an enum so data saved by a newer build still parses.
- */
-const ProgressSchema = z
-  .object({
-    tests: z.number().int().nonnegative(),
-    badges: z.record(z.string().regex(/^[a-z0-9-]{1,32}$/), nonneg),
-  })
-  // not strict: a field a newer build adds is dropped, not a parse failure
-  .strip();
-export type StatsProgress = z.infer<typeof ProgressSchema>;
-
 const maxKeys =
   (max: number) =>
   (record: Record<string, unknown>): boolean =>
@@ -117,12 +101,9 @@ export const StatsStoreSchema = z
       .record(z.string().regex(DAY_RE), DailyBestSchema)
       .refine(maxKeys(MAX_DAILY), "too many daily entries")
       .optional(),
-    /** progress levels and badges (progressLevels flag) */
-    progress: ProgressSchema.refine(
-      (p) => maxKeys(MAX_BADGES)(p.badges),
-      "too many badges",
-    ).optional(),
   })
+  // known fields stay strict; unknown top-level keys are split off before
+  // this runs (see readStats)
   .strict();
 export type StatsStore = z.infer<typeof StatsStoreSchema>;
 
@@ -233,7 +214,6 @@ export function addResult(
     days: addDay(store.days, localDay(result.t)),
     keys: mergeKeys(store.keys, keys),
     ...(store.daily === undefined ? {} : { daily: store.daily }),
-    ...(store.progress === undefined ? {} : { progress: store.progress }),
   });
 }
 
@@ -270,13 +250,59 @@ export function addDaily(
   });
 }
 
-/** corrupt, unknown or wrong-version data reads as empty */
-export function parseStats(raw: string | null): StatsStore {
-  if (raw === null) return emptyStats();
+/**
+ * top-level keys this build never keeps in puggie-stats: "progress" was
+ * written there by an unreleased build and makes older builds (strict schema)
+ * read the whole store as empty. Progress lives in "puggie-progress" now.
+ */
+const DROPPED_KEYS: readonly string[] = ["progress"];
+
+const KNOWN_KEYS = new Set(Object.keys(StatsStoreSchema.shape));
+
+export type StatsRead =
+  | { kind: "missing" }
+  /** `extra`: unknown top-level keys (a newer build's), kept on write */
+  | { kind: "ok"; store: StatsStore; extra: Record<string, unknown> }
+  /** saved but not readable (corrupt, newer version): never overwritten */
+  | { kind: "unreadable" };
+
+/**
+ * reads raw puggie-stats. Known fields are checked as strictly as ever;
+ * unknown top-level keys don't fail the read, they're split off into `extra`.
+ */
+export function readStats(raw: string | null): StatsRead {
+  if (raw === null) return { kind: "missing" };
+  let json: unknown;
   try {
-    const parsed = StatsStoreSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : emptyStats();
+    json = JSON.parse(raw);
   } catch {
-    return emptyStats();
+    return { kind: "unreadable" };
   }
+  if (typeof json !== "object" || json === null || Array.isArray(json)) {
+    return { kind: "unreadable" };
+  }
+  const known: Record<string, unknown> = {};
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(json)) {
+    if (KNOWN_KEYS.has(k)) known[k] = v;
+    else if (!DROPPED_KEYS.includes(k)) extra[k] = v;
+  }
+  const parsed = StatsStoreSchema.safeParse(known);
+  return parsed.success
+    ? { kind: "ok", store: parsed.data, extra }
+    : { kind: "unreadable" };
+}
+
+/** puggie-stats JSON: `store` plus the unknown keys it was read with */
+export function serializeStats(
+  store: StatsStore,
+  extra: Record<string, unknown> = {},
+): string {
+  return JSON.stringify({ ...extra, ...store });
+}
+
+/** the stored data, or empty when missing or unreadable (display only) */
+export function parseStats(raw: string | null): StatsStore {
+  const read = readStats(raw);
+  return read.kind === "ok" ? read.store : emptyStats();
 }
