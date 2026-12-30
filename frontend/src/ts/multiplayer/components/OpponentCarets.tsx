@@ -11,6 +11,7 @@ import { Portal } from "solid-js/web";
 import { getActiveWordIndex } from "../../states/test";
 import { cn } from "../../utils/cn";
 import { caretTarget, shouldRemeasure, type Point } from "../caret-position";
+import { isCompactRace, nearestOpponents } from "../nearest-players";
 import {
   myId,
   opponentProgress,
@@ -18,7 +19,7 @@ import {
   room,
   showOpponentCarets,
 } from "../store";
-import { PLAYER_BG } from "./ui";
+import { playerBg } from "./ui";
 
 /** glide between measured positions (one progress tick is 100 ms) */
 const GLIDE_MS = 120;
@@ -69,9 +70,20 @@ function hide(el: HTMLElement): void {
  */
 export function OpponentCarets(): JSXElement {
   // ids only, so carets survive room:state updates (which replace players)
+  // over 8 players: just the nearest opponents, so carets stay legible
   const opponentIds = createMemo(
-    () =>
-      (room()?.players ?? []).filter((p) => p.id !== myId()).map((p) => p.id),
+    () => {
+      const players = room()?.players ?? [];
+      return (
+        isCompactRace(players.length)
+          ? nearestOpponents(
+              players,
+              myId(),
+              new Map(opponentProgress().map((p) => [p.id, p])),
+            )
+          : players.filter((p) => p.id !== myId())
+      ).map((p) => p.id);
+    },
     [],
     { equals: (a, b) => a.join() === b.join() },
   );
@@ -200,7 +212,11 @@ export function OpponentCarets(): JSXElement {
               ref={(el) => {
                 elements.set(id, el);
                 onCleanup(() => {
-                  if (elements.get(id) === el) elements.delete(id);
+                  if (elements.get(id) === el) {
+                    elements.delete(id);
+                    // a caret that comes back (nearest set changed) snaps in
+                    positions.delete(id);
+                  }
                 });
               }}
               class="pointer-events-none fixed top-0 left-0 z-50 w-0.5 opacity-0 will-change-transform"
@@ -214,7 +230,7 @@ export function OpponentCarets(): JSXElement {
               <div
                 class={cn(
                   "h-full w-full rounded-full",
-                  PLAYER_BG[player(id)?.color ?? "opp1"],
+                  playerBg(player(id)?.color ?? "opp1"),
                   player(id)?.connected === false && "opacity-50",
                 )}
                 data-testid="mp-opponent-caret-bar"

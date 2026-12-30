@@ -38,6 +38,7 @@ describe("feature flags", () => {
     expect(flags.has("ghostRace")).toBe(true);
     expect(flags.has("resultCards")).toBe(true);
     expect(flags.has("dailyChallenge")).toBe(true);
+    expect(flags.has("privateRooms16")).toBe(true);
   });
 
   it("resultCards is on by default, off via ?flags=none or a list without it", () => {

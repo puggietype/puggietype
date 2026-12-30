@@ -13,6 +13,14 @@ export const PLAYER_COLOR_VARS = [
   "opp6",
   "opp7",
   "opp8",
+  "opp9",
+  "opp10",
+  "opp11",
+  "opp12",
+  "opp13",
+  "opp14",
+  "opp15",
+  "opp16",
 ] as const;
 
 /** WCAG AA for normal text */
@@ -97,7 +105,7 @@ export function selfPillText(c: Colors): string {
 
 export type PlayerColorVar = (typeof PLAYER_COLOR_VARS)[number];
 
-/** --opp1..8 from src/styles/core.scss (used by every theme without its own) */
+/** --opp1..16 from src/styles/core.scss (used by every theme without its own) */
 export const DEFAULT_PLAYER_COLORS: Record<PlayerColorVar, string> = {
   opp1: "#5db7ee",
   opp2: "#3dbe9a",
@@ -107,9 +115,17 @@ export const DEFAULT_PLAYER_COLORS: Record<PlayerColorVar, string> = {
   opp6: "#ef7fa6",
   opp7: "#9bd35a",
   opp8: "#ee6f6f",
+  opp9: "#4fd6d6",
+  opp10: "#8c9cf7",
+  opp11: "#d6b48a",
+  opp12: "#e27fe0",
+  opp13: "#7ee8c4",
+  opp14: "#ff9d85",
+  opp15: "#c2c7d0",
+  opp16: "#b5a0ff",
 };
 
-/** themes whose static/themes/<name>.css overrides --opp1..8 (a spec keeps this in sync) */
+/** themes whose static/themes/<name>.css overrides --opp1..16 (a spec keeps this in sync) */
 export const THEME_PLAYER_COLORS: Partial<
   Record<string, Record<PlayerColorVar, string>>
 > = {
@@ -123,6 +139,14 @@ export const THEME_PLAYER_COLORS: Partial<
     opp6: "#b0346a",
     opp7: "#4a7a10",
     opp8: "#b42f2f",
+    opp9: "#0a6870",
+    opp10: "#4152c4",
+    opp11: "#80592a",
+    opp12: "#a3279f",
+    opp13: "#1d7348",
+    opp14: "#a84630",
+    opp15: "#5c636e",
+    opp16: "#6745c0",
   },
   midnight_chow: {
     opp1: "#7cc6f2",
@@ -133,6 +157,14 @@ export const THEME_PLAYER_COLORS: Partial<
     opp6: "#f590b5",
     opp7: "#aee06c",
     opp8: "#f38282",
+    opp9: "#5ee0e0",
+    opp10: "#9eacf9",
+    opp11: "#e0c29c",
+    opp12: "#e891e6",
+    opp13: "#8eecc9",
+    opp14: "#ffa991",
+    opp15: "#ccd1da",
+    opp16: "#c2b0ff",
   },
 };
 
@@ -144,7 +176,7 @@ export function playerColorsFor(
 
 type RowTheme = Colors & Pick<Theme, "sub" | "error">;
 
-/** every color that can appear on your own row besides text: sub, error and all 8 player colors */
+/** every color that can appear on your own row besides text: sub, error and all 16 player colors */
 export function selfRowColors(t: RowTheme, themeName: string): string[] {
   return [t.sub, t.error, ...Object.values(playerColorsFor(themeName))];
 }

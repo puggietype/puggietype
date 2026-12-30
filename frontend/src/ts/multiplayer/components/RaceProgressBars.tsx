@@ -6,6 +6,7 @@ import { Fa } from "../../components/common/Fa";
 import { cn } from "../../utils/cn";
 import { progressFillTransform } from "../caret-position";
 import { isFlagEnabled } from "../feature-flags";
+import { compactRows, compactSummary, isCompactRace } from "../nearest-players";
 import { createPlayerIds, createSeat } from "../seats";
 import {
   myId,
@@ -16,7 +17,7 @@ import {
 } from "../store";
 import { CharacterImage } from "./CharacterImage";
 import { PlayerName } from "./PlayerName";
-import { PLAYER_BG, PLAYER_TEXT } from "./ui";
+import { playerBg, playerText } from "./ui";
 
 /** extra words of headroom in time mode, where the end isn't known */
 const TIME_MODE_HEADROOM = 10;
@@ -28,12 +29,22 @@ const TIME_MODE_HEADROOM = 10;
  */
 export function RaceProgressBars(props: { class?: string }): JSXElement {
   const players = (): PlayerState[] => room()?.players ?? [];
-  // rows keyed by id, so a room:state (one lands as the race starts) doesn't
-  // rebuild every row
-  const playerIds = createPlayerIds(players);
   const progressById = createMemo(
     () => new Map(opponentProgress().map((p) => [p.id, p])),
   );
+  /** over 8 players: you + your nearest 7, by live rank (same height as 8) */
+  const compact = createMemo(() =>
+    isCompactRace(players().length)
+      ? compactRows(players(), myId(), progressById())
+      : undefined,
+  );
+  const shown = (): PlayerState[] =>
+    compact()?.rows.map((r) => r.player) ?? players();
+  const rankOf = (id: string): number | undefined =>
+    compact()?.rows.find((r) => r.player.id === id)?.rank;
+  // rows keyed by id, so a room:state (one lands as the race starts) doesn't
+  // rebuild every row
+  const playerIds = createPlayerIds(shown);
 
   /** words done, fractional for the current word */
   const position = (id: string): number => {
@@ -79,7 +90,7 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
     >
       <For each={playerIds()}>
         {(id) => {
-          const seat = createSeat(id, players);
+          const seat = createSeat(id, shown);
           return (
             <Show when={seat()}>
               {(player) => (
@@ -91,7 +102,7 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
                   <span
                     class={cn(
                       "flex min-w-0 items-center gap-1.5",
-                      PLAYER_TEXT[player().color],
+                      playerText(player().color),
                       { "opacity-50": !player().connected },
                     )}
                   >
@@ -111,7 +122,7 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
                     <span
                       class={cn(
                         "size-2.5 shrink-0 rounded-full",
-                        PLAYER_BG[player().color],
+                        playerBg(player().color),
                       )}
                       aria-hidden="true"
                       data-testid="mp-progress-swatch"
@@ -119,6 +130,16 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
                       data-color={player().color}
                     ></span>
                     <span class="flex min-w-0 items-baseline leading-tight">
+                      <Show when={rankOf(id)}>
+                        {(rank) => (
+                          <span
+                            class="shrink-0 pr-1.5 text-sub"
+                            data-testid="mp-progress-rank"
+                          >
+                            #{rank()}
+                          </span>
+                        )}
+                      </Show>
                       <PlayerName player={player()} truncate />
                       <Show when={id === myId()}>
                         <span class="shrink-0 whitespace-pre"> (you)</span>
@@ -132,7 +153,7 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
                     <div
                       class={cn(
                         "h-full w-full rounded-full transition-transform duration-200 ease-linear will-change-transform",
-                        PLAYER_BG[player().color],
+                        playerBg(player().color),
                       )}
                       data-testid="mp-progress-fill"
                       style={{
@@ -141,7 +162,7 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
                     ></div>
                   </div>
                   <span
-                    class={cn("text-right", PLAYER_TEXT[player().color])}
+                    class={cn("text-right", playerText(player().color))}
                     title={finished(id) ? "finished" : "wpm"}
                   >
                     <Show
@@ -157,6 +178,16 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
           );
         }}
       </For>
+      <Show when={compact()}>
+        {(c) => (
+          <div
+            class="text-xs font-(--font) text-sub md:col-span-2"
+            data-testid="mp-progress-summary"
+          >
+            {compactSummary(c().myRank, c().total, c().rows.length)}
+          </div>
+        )}
+      </Show>
     </div>
   );
 }

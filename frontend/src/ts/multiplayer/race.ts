@@ -908,6 +908,10 @@ function withRoomDefaults(msg: LegacyRoomState): RoomState {
     settingsVersion: msg.settingsVersion,
     open: msg.open === true,
     quickMatch: msg.quickMatch === true,
+    // older servers omit it (roomMaxPlayers falls back to MAX_PLAYERS)
+    ...(typeof msg.maxPlayers === "number"
+      ? { maxPlayers: msg.maxPlayers }
+      : {}),
     players: msg.players.map((p) => ({
       ...withBotDefault(p),
       inLobby: p.inLobby === true,

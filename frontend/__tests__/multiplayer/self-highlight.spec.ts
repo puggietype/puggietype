@@ -66,7 +66,9 @@ describe("self highlight contrast", () => {
   const ROOT = join(__dirname, "../..");
   const oppsIn = (css: string): Record<string, string> => {
     const out: Record<string, string> = {};
-    for (const m of css.matchAll(/--(opp[1-8]):\s*(#[0-9a-fA-F]{6})/g)) {
+    for (const m of css.matchAll(
+      /--(opp(?:1[0-6]|[1-9])):\s*(#[0-9a-fA-F]{6})/g,
+    )) {
       out[m[1] as string] = (m[2] as string).toLowerCase();
     }
     return out;
@@ -151,6 +153,28 @@ describe("self highlight contrast", () => {
       }
     }
   });
+
+  it("player color table covers opp1..opp16", () => {
+    expect(PLAYER_COLOR_VARS).toHaveLength(16);
+    expect(Object.keys(DEFAULT_PLAYER_COLORS)).toHaveLength(16);
+  });
+
+  // 16-player rooms: opp9..opp16 are AA on the puggie theme surfaces
+  it.each(["puggie_dark", "puggie_light", "midnight_chow"] as const)(
+    "%s: opp9..opp16 are AA on bg and subAlt",
+    (name) => {
+      const t = themes[name];
+      const opps = playerColorsFor(name);
+      for (const k of PLAYER_COLOR_VARS.slice(8)) {
+        for (const base of [t.bg, t.subAlt]) {
+          expect({ k, ok: contrast(opps[k], base) >= AA }).toEqual({
+            k,
+            ok: true,
+          });
+        }
+      }
+    },
+  );
 
   it("selfTintPercent with no extra colors still only checks text", () => {
     expect(selfTintPercent(themes.serika_dark)).toBe(12);

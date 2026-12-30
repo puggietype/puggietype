@@ -24,6 +24,7 @@ import { isFlagEnabled } from "../feature-flags";
 import { canStartRace, inviteLink, readyCount } from "../helpers";
 import {
   MAX_PLAYERS,
+  roomMaxPlayers,
   TIME_MODE2,
   WORDS_MODE2,
   type RoomState,
@@ -57,7 +58,7 @@ import { ReadyBadge } from "./ReadyBadge";
 import { ReadyButton } from "./ReadyButton";
 import { ReadyCount } from "./ReadyCount";
 import { ReportButton } from "./ReportButton";
-import { LANGUAGES, PLAYER_BG, settingsSummary, PRIMARY_BUTTON } from "./ui";
+import { LANGUAGES, playerBg, settingsSummary, PRIMARY_BUTTON } from "./ui";
 
 // below md the implicit grid column's min-content would push cards past a
 // narrow viewport: pin it to the container and tighten the padding. Phones
@@ -132,6 +133,10 @@ export function Lobby(props: { room: RoomState }): JSXElement {
   });
   onCleanup(() => document.documentElement.removeAttribute(READY_PINNED_ATTR));
   const s = () => props.room.settings;
+  const maxPlayers = () => roomMaxPlayers(props.room);
+  /** a private room over the open-room cap can't be listed (server: ROOM_TOO_LARGE_FOR_OPEN) */
+  const tooLargeToOpen = () =>
+    !props.room.open && props.room.players.length > MAX_PLAYERS;
   const lengths = (): readonly number[] =>
     s().mode === "time" ? TIME_MODE2 : WORDS_MODE2;
   const change = (patch: SettingsPatch): void => {
@@ -216,14 +221,25 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                 </span>
               }
             >
-              <label class="flex cursor-pointer items-center gap-2 text-sm text-sub">
+              <label
+                class={cn(
+                  "flex items-center gap-2 text-sm text-sub",
+                  tooLargeToOpen() ? "cursor-not-allowed" : "cursor-pointer",
+                )}
+              >
                 <input
                   type="checkbox"
                   role="switch"
-                  class="size-4 cursor-pointer accent-main"
+                  class={cn(
+                    "size-4 accent-main",
+                    tooLargeToOpen() ? "cursor-not-allowed" : "cursor-pointer",
+                  )}
                   data-testid="mp-open-toggle"
                   checked={props.room.open}
-                  disabled={props.room.phase !== "lobby"}
+                  disabled={props.room.phase !== "lobby" || tooLargeToOpen()}
+                  aria-describedby={
+                    tooLargeToOpen() ? "mp-open-too-large" : undefined
+                  }
                   onChange={(e) => {
                     const open = e.currentTarget.checked;
                     // show the server's state until room:state confirms
@@ -235,6 +251,15 @@ export function Lobby(props: { room: RoomState }): JSXElement {
               </label>
             </Show>
           </div>
+          <Show when={isHost() && tooLargeToOpen()}>
+            <div
+              id="mp-open-too-large"
+              class="text-sm text-sub"
+              data-testid="mp-open-too-large"
+            >
+              Open rooms hold up to {MAX_PLAYERS} players
+            </div>
+          </Show>
         </Show>
         <div class="flex flex-wrap items-center gap-4 max-sm:gap-3 max-xxs:gap-2">
           <div
@@ -256,7 +281,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
           </Button>
         </div>
         <div class="text-sub">
-          share the code or link · up to {MAX_PLAYERS} typists ·{" "}
+          share the code or link · up to {maxPlayers()} typists ·{" "}
           <span class="text-main" data-testid="mp-settings-summary">
             {settingsSummary(s())}
           </span>
@@ -306,7 +331,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
           )}
         </Show>
         <div class={LABEL} data-testid="mp-player-count">
-          players · {props.room.players.length}/{MAX_PLAYERS}
+          players · {props.room.players.length}/{maxPlayers()}
           <Show when={botMixText(props.room.players)}>
             {(mix) => ` · ${mix()}`}
           </Show>
@@ -336,7 +361,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                   <span
                     class={cn(
                       "h-3 w-3 shrink-0 rounded-full",
-                      PLAYER_BG[p.color],
+                      playerBg(p.color),
                     )}
                   ></span>
                   <Show when={characterSelectOn()}>
@@ -353,8 +378,8 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                       <Show when={sharesDog(p.id)}>
                         <span
                           class={cn(
-                            "absolute -right-1.5 -bottom-1 grid size-4 place-items-center rounded-full text-[0.625rem] leading-none font-bold text-bg",
-                            PLAYER_BG[p.color],
+                            "absolute -right-1.5 -bottom-1 grid h-4 min-w-4 place-items-center rounded-full px-0.5 text-[0.625rem] leading-none font-bold text-bg",
+                            playerBg(p.color),
                           )}
                           aria-hidden="true"
                         >

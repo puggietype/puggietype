@@ -27,7 +27,10 @@ export function isServerProtocolSupported(protocol: unknown): boolean {
     protocol <= MAX_SERVER_PROTOCOL
   );
 }
+/** Capacity of Quick Match rooms, Open Rooms, and private rooms with the privateRooms16 flag off. */
 export const MAX_PLAYERS = 8;
+/** Capacity of a private (not Quick Match, not listed) room with the privateRooms16 flag on. */
+export const MAX_PRIVATE_PLAYERS = 16;
 /** Code space is 31^8 (~8.5e11); combined with join throttling, brute-forcing a lobby isn't realistic. */
 export const ROOM_CODE_LENGTH = 8;
 /** Excludes look-alike glyphs (0/O, 1/I/L). */
@@ -41,6 +44,14 @@ export const PLAYER_COLORS = [
   "opp6",
   "opp7",
   "opp8",
+  "opp9",
+  "opp10",
+  "opp11",
+  "opp12",
+  "opp13",
+  "opp14",
+  "opp15",
+  "opp16",
 ] as const;
 export const TIME_MODE2 = [15, 30, 60, 120] as const;
 export const WORDS_MODE2 = [10, 25, 50, 100] as const;
@@ -318,7 +329,20 @@ export interface RoomState {
   open: boolean;
   /** Whether Quick Match made the room. Older servers omit it (false). */
   quickMatch: boolean;
+  /**
+   * How many players this room holds right now: MAX_PRIVATE_PLAYERS for a private room with the
+   * privateRooms16 flag on, else MAX_PLAYERS. Changes with `open`. Older servers omit it.
+   */
+  maxPlayers?: number;
   players: PlayerState[];
+}
+
+/** Room capacity; older servers omit `maxPlayers`, meaning MAX_PLAYERS. */
+export function roomMaxPlayers(room: Pick<RoomState, "maxPlayers">): number {
+  const max = room.maxPlayers;
+  return typeof max === "number" && Number.isInteger(max) && max > 0
+    ? max
+    : MAX_PLAYERS;
 }
 
 /** Bucketed room age for listings, so precise creation times stay private. */
@@ -395,6 +419,7 @@ export type ErrorCode =
   | "INVALID_NICKNAME"
   | "NICKNAME_TAKEN"
   | "NICKNAME_UNAVAILABLE"
+  | "ROOM_TOO_LARGE_FOR_OPEN"
   | "INTERNAL";
 
 export interface Features {
@@ -410,6 +435,8 @@ export interface Features {
   quickChat?: boolean;
   /** Disabled or absent: nicknames are ignored, `player:nickname` errors, the nickname UI is hidden. */
   privateNicknames?: boolean;
+  /** On: private rooms hold up to MAX_PRIVATE_PLAYERS; Quick Match and Open Rooms stay at MAX_PLAYERS. Absent on older servers. */
+  privateRooms16?: boolean;
   /** Ready / start from the results screen (`player:toLobby`); absent on older servers. */
   resultsReady?: boolean;
   /** Absent or false: leaderboard UI stays hidden and scores are not published. */

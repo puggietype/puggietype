@@ -12,6 +12,7 @@ import { getTheme } from "../../states/theme";
 import { cn } from "../../utils/cn";
 import { displayName, isBot } from "../bots";
 import { canStartRace, readyCount, roomKindLabel } from "../helpers";
+import { MAX_PLAYERS } from "../protocol";
 import { backToLobby, leaveRoom, rematch, setReady, startRace } from "../race";
 import { selfHighlight, selfPillText } from "../self-highlight";
 import { characterSelectOn, isHost, myId, resultsReadyOn } from "../store";
@@ -27,8 +28,8 @@ import { ReadyCount } from "./ReadyCount";
 import { ReportButton } from "./ReportButton";
 import {
   ordinal,
-  PLAYER_BG,
-  PLAYER_TEXT,
+  playerBg,
+  playerText,
   settingsSummary,
   PRIMARY_BUTTON,
 } from "./ui";
@@ -81,6 +82,7 @@ export function Podium(props: {
     return `${displayName(w)}'s ${characterName(winnerDog())}`;
   };
   const dense = () => props.results.length > 4;
+  const crowded = () => props.results.length > MAX_PLAYERS;
   const mine = () => props.results.find((r) => r.playerId === myId());
   const seat = (id: string) => props.room.players.find((p) => p.id === id);
   const meReady = () => seat(myId() ?? "")?.ready === true;
@@ -94,7 +96,7 @@ export function Podium(props: {
   const rankCls = (id: string) =>
     isMe(id) && hl().playerToText.has(colorOf(id))
       ? "text-text"
-      : PLAYER_TEXT[colorOf(id)];
+      : playerText(colorOf(id));
 
   return (
     <div
@@ -112,9 +114,13 @@ export function Podium(props: {
         frame="winner"
         class={cn(
           "mx-auto aspect-square w-full",
-          dense()
-            ? "max-w-40 min-[1280px]:max-w-80"
-            : "max-w-56 min-[1280px]:max-w-80",
+          // over 8 (16-player private rooms): a smaller dog keeps the table
+          // and the buttons under it closer to the fold
+          crowded()
+            ? "max-w-32 min-[1280px]:max-w-64"
+            : dense()
+              ? "max-w-40 min-[1280px]:max-w-80"
+              : "max-w-56 min-[1280px]:max-w-80",
         )}
         testId="mp-pug-winner"
         alt={winnerAlt()}
@@ -148,7 +154,7 @@ export function Podium(props: {
               <span
                 class={cn(
                   "line-clamp-3 min-w-0 text-4xl [overflow-wrap:anywhere] sm:text-5xl min-[1280px]:line-clamp-2 min-[1280px]:text-4xl min-[1440px]:text-5xl",
-                  PLAYER_TEXT[colorOf(w().playerId)],
+                  playerText(colorOf(w().playerId)),
                 )}
                 aria-hidden="true"
                 data-testid="mp-winner-name"
@@ -238,7 +244,7 @@ export function Podium(props: {
                           <span
                             class={cn(
                               "h-2.5 w-2.5 shrink-0 rounded-full",
-                              PLAYER_BG[colorOf(r.playerId)],
+                              playerBg(colorOf(r.playerId)),
                             )}
                           ></span>
                           <Show when={characterSelectOn()}>

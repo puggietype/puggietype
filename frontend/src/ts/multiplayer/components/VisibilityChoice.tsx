@@ -26,11 +26,19 @@ const VISIBILITY_CHOICES: {
   },
 ];
 
+/** "up to N" per choice, shown only when room sizes differ (16-player private rooms) */
+export type VisibilityCapacity = Record<Visibility, number>;
+
 /** private or open, for the room about to be created */
 export function VisibilityChoice(props: {
   value: Visibility;
   onChange: (value: Visibility) => void;
+  capacity?: VisibilityCapacity;
 }): JSXElement {
+  const upTo = (v: Visibility): string =>
+    props.capacity === undefined ? "" : ` · up to ${props.capacity[v]}`;
+  const upToLong = (v: Visibility): string =>
+    props.capacity === undefined ? "" : `, up to ${props.capacity[v]} players`;
   return (
     <fieldset class="grid gap-3" data-testid="mp-create-visibility">
       <legend class={cn(LABEL, "mb-2")}>who can join</legend>
@@ -56,9 +64,11 @@ export function VisibilityChoice(props: {
               data-testid={`mp-create-hint-${choice.value}`}
             >
               {choice.hint}
+              {upTo(choice.value)}
             </span>
             <span id={`mpCreateHint-${choice.value}`} class="sr-only">
               {choice.description}
+              {upToLong(choice.value)}
             </span>
           </div>
         )}
