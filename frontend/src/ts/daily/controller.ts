@@ -35,13 +35,14 @@ type Snapshot = Pick<ConfigType, SnapshotKey>;
 
 /** the daily's fixed settings; changing one of them leaves the daily */
 export const DAILY_SETTINGS = {
+  // first: the player's funboxes can block quote mode and other settings
+  funbox: [],
   mode: "quote",
   language: "english",
   difficulty: "normal",
   stopOnError: "off",
   lazyMode: false,
   britishEnglish: false,
-  funbox: [],
 } as const satisfies Partial<ConfigType>;
 type LockedKey = keyof typeof DAILY_SETTINGS;
 const LOCKED_KEYS = Object.keys(DAILY_SETTINGS) as LockedKey[];
@@ -112,10 +113,17 @@ export function enterDaily(now = Date.now(), restart = true): boolean {
 
 /**
  * ends the daily and puts the snapshot back, except `keep` (a setting the
- * player just changed) and settings they changed during the daily
+ * player just changed) and settings they changed during the daily. `mode`
+ * (a mode the player picked) is applied after the snapshot, as if picked
+ * outside the daily: settings that depend on the mode (punctuation, numbers,
+ * funbox) are restored under the player's real mode first.
  */
 export function leaveDaily(
-  options: { restart?: boolean; keep?: readonly string[] } = {},
+  options: {
+    restart?: boolean;
+    keep?: readonly string[];
+    mode?: ConfigType["mode"];
+  } = {},
 ): void {
   if (!active()) return;
   const snap = snapshot;
@@ -125,6 +133,11 @@ export function leaveDaily(
   loadedDay = null;
   startedDay = null;
   if (snap !== null) {
+    // the player's own values; a restored setting may override them
+    // (e.g. stop on error turns confidence mode off)
+    const mine = [...changedByPlayer].map(
+      (key) => [key, structuredClone(Config[key])] as const,
+    );
     applying = true;
     try {
       for (const key of DAILY_SNAPSHOT_KEYS) {
@@ -133,6 +146,9 @@ export function leaveDaily(
         if (key === "mode" && keep.has("quoteLength")) continue;
         if (same(Config[key], snap[key])) continue;
         setConfig(key, structuredClone(snap[key]));
+      }
+      for (const [key, value] of mine) {
+        if (!same(Config[key], value)) setConfig(key, value as never);
       }
       // quote mode is now the player's choice: save it, even if nothing
       // else was restored (it was only set temporarily by the daily)
@@ -143,6 +159,8 @@ export function leaveDaily(
       applying = false;
     }
   }
+  // always set (and saved), even when it equals the live or saved mode
+  if (options.mode !== undefined) setConfig("mode", options.mode);
   changedByPlayer = new Set();
   if (options.restart === true) restartTestEvent.dispatch();
 }

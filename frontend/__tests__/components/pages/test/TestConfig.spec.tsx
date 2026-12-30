@@ -1,14 +1,16 @@
-import { render } from "@solidjs/testing-library";
+import { fireEvent, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const [resultVisible, setResultVisible] = createSignal(false);
 const [daily, setDaily] = createSignal(false);
+const leaveDaily = vi.hoisted(() => vi.fn());
 
 vi.mock("../../../../src/ts/daily/controller", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isDailyActive: () => daily(),
   isDailyAvailable: () => true,
+  leaveDaily,
 }));
 
 vi.mock("../../../../src/ts/states/test", async (importOriginal) => ({
@@ -166,6 +168,29 @@ describe("TestConfig during the daily", () => {
       expect(inert()).toBe(false);
     } finally {
       setConfigStore("mode", previous);
+    }
+  });
+});
+
+describe("TestConfig mode buttons during the daily", () => {
+  it("a mode pick leaves the daily with that mode (N1)", () => {
+    const previous = getConfig.mode;
+    setConfigStore("mode", "quote");
+    setDaily(true);
+    try {
+      const { getAllByRole } = render(() => <TestConfig />);
+      const time = getAllByRole("button", { hidden: true }).find(
+        (b) => b.textContent?.trim() === "time",
+      );
+      expect(time).toBeDefined();
+      fireEvent.click(time as HTMLElement);
+      // leaveDaily applies the mode after the player's settings
+      expect(leaveDaily).toHaveBeenCalledWith({ mode: "time" });
+      expect(getConfig.mode).toBe("quote");
+    } finally {
+      setDaily(false);
+      setConfigStore("mode", previous);
+      leaveDaily.mockClear();
     }
   });
 });

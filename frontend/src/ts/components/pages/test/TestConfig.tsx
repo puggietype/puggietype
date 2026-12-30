@@ -198,8 +198,8 @@ function Mode(): JSXElement {
             active={getConfig.mode === modeOption && !isDailyActive()}
             onClick={() => {
               // any mode pick leaves the daily (incl. regular quotes)
-              if (isDailyActive()) leaveDaily({ keep: ["mode"] });
-              setConfig("mode", modeOption);
+              if (isDailyActive()) leaveDaily({ mode: modeOption });
+              else setConfig("mode", modeOption);
               restartTestEvent.dispatch();
             }}
           />

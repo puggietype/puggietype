@@ -58,9 +58,9 @@ const isPunctuationDisabled = () =>
 export function MobileTestConfigModal(): JSXElement {
   const handleModeClick = (mode: Mode) => {
     // like desktop: any mode pick leaves the daily (incl. regular quotes)
-    if (isDailyActive()) leaveDaily({ keep: ["mode"] });
+    if (isDailyActive()) leaveDaily({ mode });
     else if (mode === getConfig.mode) return;
-    setConfig("mode", mode);
+    else setConfig("mode", mode);
     restartTestEvent.dispatch();
   };
 

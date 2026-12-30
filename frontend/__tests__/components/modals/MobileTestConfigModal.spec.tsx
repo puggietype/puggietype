@@ -105,16 +105,18 @@ describe("MobileTestConfigModal during the daily", () => {
   it("tapping quote leaves the daily for regular quotes", () => {
     const { getByRole } = open();
     fireEvent.click(getByRole("button", { name: "quote", hidden: true }));
-    expect(h.leaveDaily).toHaveBeenCalledWith({ keep: ["mode"] });
-    expect(h.setConfig).toHaveBeenCalledWith("mode", "quote");
+    // the mode is applied by leaveDaily, after the player's settings
+    expect(h.leaveDaily).toHaveBeenCalledWith({ mode: "quote" });
+    expect(h.setConfig).not.toHaveBeenCalledWith("mode", "quote");
     expect(h.restarts).toBe(1);
   });
 
   it("tapping another mode leaves the daily", () => {
     const { getByRole } = open();
     fireEvent.click(getByRole("button", { name: "time", hidden: true }));
-    expect(h.leaveDaily).toHaveBeenCalledWith({ keep: ["mode"] });
-    expect(h.setConfig).toHaveBeenCalledWith("mode", "time");
+    // the mode is applied by leaveDaily, after the player's settings
+    expect(h.leaveDaily).toHaveBeenCalledWith({ mode: "time" });
+    expect(h.setConfig).not.toHaveBeenCalledWith("mode", "time");
   });
 
   it("outside the daily, tapping the current mode does nothing", () => {
