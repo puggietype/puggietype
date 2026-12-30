@@ -35,10 +35,10 @@ export function StatsDaily(props: {
       />
       <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
-          <dt class="text-sm text-sub">
+          <dt class="text-sm text-text">
             {dailyCopy.today}, {formatUtcDayLabel(today())}
           </dt>
-          <dd class="grid justify-items-start gap-2 text-main">
+          <dd class="grid justify-items-start gap-2 text-text">
             <Show
               when={todays()}
               fallback={
@@ -56,13 +56,13 @@ export function StatsDaily(props: {
               {(entry) => (
                 <span data-testid="stats-daily-today">
                   <span class="text-2xl">{formatDailyBest(entry())}</span>
-                  <span class="block text-sm text-sub">
+                  <span class="block text-sm">
                     {dailyCopy.attempts(entry().attempts)}
                   </span>
                 </span>
               )}
             </Show>
-            <span class="text-sm text-sub" data-testid="stats-daily-next">
+            <span class="text-sm" data-testid="stats-daily-next">
               {dailyCopy.nextAt(
                 formatLocalTime(props.now + msUntilNextUtcDay(props.now)),
               )}
@@ -70,17 +70,23 @@ export function StatsDaily(props: {
           </dd>
         </div>
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
-          <dt class="text-sm text-sub">{dailyCopy.completed}</dt>
-          <dd class="text-2xl text-main" data-testid="stats-daily-total">
+          <dt class="text-sm text-text">{dailyCopy.completed}</dt>
+          <dd
+            class="text-2xl font-semibold text-text"
+            data-testid="stats-daily-total"
+          >
             {days().length}
           </dd>
         </div>
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
-          <dt class="text-sm text-sub">{dailyCopy.streak}</dt>
-          <dd class="text-2xl text-main" data-testid="stats-daily-streak">
+          <dt class="text-sm text-text">{dailyCopy.streak}</dt>
+          <dd
+            class="text-2xl font-semibold text-text"
+            data-testid="stats-daily-streak"
+          >
             {dailyCopy.days(dailyStreak(days(), today()))}
           </dd>
-          <dd class="text-sm text-sub">{dailyCopy.streakHint}</dd>
+          <dd class="text-sm text-text">{dailyCopy.streakHint}</dd>
         </div>
       </dl>
     </section>

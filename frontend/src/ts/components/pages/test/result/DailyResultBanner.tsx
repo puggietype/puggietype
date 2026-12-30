@@ -10,6 +10,8 @@ import {
   getDailyStatus,
   keepDailyStats,
 } from "../../../../daily/session";
+import { selfPillText } from "../../../../multiplayer/self-highlight";
+import { getTheme } from "../../../../states/theme";
 import { statsEnabled } from "../../../../stats/enabled";
 import { isStatsOptIn } from "../../../../stats/opt-in";
 import { restart } from "../../../../test/test-logic";
@@ -27,12 +29,12 @@ export function DailyResultBanner(props: { run: DailyRun }): JSXElement {
   const rolledOver = () => props.run.day !== utcDay(now());
   return (
     <section
-      class="mb-4 grid gap-2 rounded-lg bg-sub-alt px-3 py-2 text-sm text-sub sm:px-4 sm:py-3"
+      class="mb-4 grid gap-2 rounded-lg bg-sub-alt px-3 py-2 text-sm text-text sm:px-4 sm:py-3"
       aria-labelledby="daily-result-title"
       data-testid="daily-result"
     >
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="daily-result-title" class="text-base text-main">
+        <h2 id="daily-result-title" class="text-base font-semibold">
           <span class="whitespace-nowrap">{dailyCopy.title} ·</span>{" "}
           <span class="whitespace-nowrap">
             {formatUtcDayLabel(props.run.day)}
@@ -43,7 +45,9 @@ export function DailyResultBanner(props: { run: DailyRun }): JSXElement {
         </span>
         <Show when={props.run.newBest}>
           <span
-            class="rounded bg-main px-2 text-bg"
+            // theme bg where it reads on main (default themes), else text/black/white
+            class="rounded bg-main px-2 text-(--pill-on-main-text)"
+            style={{ "--pill-on-main-text": selfPillText(getTheme()) }}
             data-testid="daily-result-new-best"
           >
             {dailyCopy.newBest}
@@ -55,7 +59,7 @@ export function DailyResultBanner(props: { run: DailyRun }): JSXElement {
           {(best) => (
             <span>
               {dailyCopy.bestToday}{" "}
-              <span class="text-main" data-testid="daily-result-best">
+              <span class="font-semibold" data-testid="daily-result-best">
                 {formatDailyBest(best())}
               </span>
             </span>

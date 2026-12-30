@@ -8,6 +8,7 @@ import { For, JSXElement, Show } from "solid-js";
 
 import { setConfig, setQuoteLengthAll } from "../../config/setters";
 import { getConfig } from "../../config/store";
+import { isDailyActive, leaveDaily } from "../../daily/controller";
 import { restartTestEvent } from "../../events/test";
 import { isAuthenticated } from "../../states/core";
 import { showModal } from "../../states/modals";
@@ -56,7 +57,9 @@ const isPunctuationDisabled = () =>
 
 export function MobileTestConfigModal(): JSXElement {
   const handleModeClick = (mode: Mode) => {
-    if (mode === getConfig.mode) return;
+    // like desktop: any mode pick leaves the daily (incl. regular quotes)
+    if (isDailyActive()) leaveDaily({ keep: ["mode"] });
+    else if (mode === getConfig.mode) return;
     setConfig("mode", mode);
     restartTestEvent.dispatch();
   };
@@ -90,7 +93,8 @@ export function MobileTestConfigModal(): JSXElement {
       const len = parseInt(value, 10) as QuoteLength;
       let arr: QuoteLengthConfig;
 
-      if (e.shiftKey) {
+      // during the daily no length is selected, so add to nothing
+      if (e.shiftKey && !isDailyActive()) {
         arr = [...getConfig.quoteLength, len];
       } else {
         arr = [len];
@@ -102,7 +106,9 @@ export function MobileTestConfigModal(): JSXElement {
     }
   };
 
+  // picking a length (or a searched quote) leaves the daily, keeping quotes
   const isQuoteLengthActive = (value: string) => {
+    if (isDailyActive()) return false;
     if (value === "all") {
       return areUnsortedArraysEqual(getConfig.quoteLength, [0, 1, 2, 3]);
     }
@@ -145,7 +151,7 @@ export function MobileTestConfigModal(): JSXElement {
           {(mode) => (
             <MCButton
               text={mode}
-              active={getConfig.mode === mode}
+              active={getConfig.mode === mode && !isDailyActive()}
               onClick={() => handleModeClick(mode)}
             />
           )}

@@ -134,6 +134,11 @@ export function leaveDaily(
         if (same(Config[key], snap[key])) continue;
         setConfig(key, structuredClone(snap[key]));
       }
+      // quote mode is now the player's choice: save it, even if nothing
+      // else was restored (it was only set temporarily by the daily)
+      if (keep.has("quoteLength") && !same(Config.mode, snap.mode)) {
+        setConfig("mode", Config.mode);
+      }
     } finally {
       applying = false;
     }

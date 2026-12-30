@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   config: {} as Record<string, unknown>,
   saved: [] as Record<string, unknown>[],
+  savedKeys: [] as string[],
   restarts: 0,
   flag: true,
 }));
@@ -20,7 +21,10 @@ vi.mock("../../src/ts/config/setters", async () => {
     setConfig: (key: string, value: unknown, opts?: { nosave?: boolean }) => {
       const previousValue = h.config[key];
       h.config[key] = value;
-      if (opts?.nosave !== true) h.saved.push({ ...h.config });
+      if (opts?.nosave !== true) {
+        h.saved.push({ ...h.config });
+        h.savedKeys.push(key);
+      }
       configEvent.dispatch({
         key,
         newValue: value,
@@ -80,6 +84,7 @@ describe("daily controller", () => {
     for (const k of Object.keys(h.config)) Reflect.deleteProperty(h.config, k);
     Object.assign(h.config, structuredClone(PLAYER));
     h.saved.length = 0;
+    h.savedKeys.length = 0;
     h.restarts = 0;
     h.flag = true;
   });
@@ -131,6 +136,11 @@ describe("daily controller", () => {
     expect(h.config["mode"]).toBe("quote");
     expect(h.config["quoteLength"]).toEqual([2]);
     expect(h.config["language"]).toBe("spanish");
+    // quote mode is saved as the player's own choice now
+    // (the real setter saves only the changed key)
+    expect(h.savedKeys).toEqual(
+      expect.arrayContaining(["quoteLength", "mode"]),
+    );
   });
 
   it("the persistent config shows the player's real settings", () => {

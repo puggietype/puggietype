@@ -32,14 +32,14 @@ function DailyBarInner(): JSXElement {
   return (
     <section
       class={cn(
-        "content mx-auto mb-4 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-lg bg-sub-alt px-3 py-2 text-center text-sm text-sub",
+        "content mx-auto mb-4 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-lg bg-sub-alt px-3 py-2 text-center text-sm text-text",
         "transition-opacity duration-125",
         getFocus() ? "pointer-events-none opacity-0" : "",
       )}
       aria-label={dailyCopy.title}
       data-testid="daily-bar"
     >
-      <span class="text-main">{dailyCopy.title}</span>
+      <span class="font-semibold">{dailyCopy.title}</span>
       <span class="whitespace-nowrap" data-testid="daily-bar-date">
         {formatUtcDayLabel(getDailyDay())}
       </span>
@@ -61,7 +61,7 @@ function DailyBarInner(): JSXElement {
         <span role="status">{dailyCopy.ready}</span>
         <Button
           variant="text"
-          class="min-h-11 px-2"
+          class="min-h-11 px-2 text-text underline"
           text={dailyCopy.playNew}
           tabIndex={getFocus() ? -1 : undefined}
           dataset={{ "data-testid": "daily-bar-play-new" }}
@@ -70,7 +70,7 @@ function DailyBarInner(): JSXElement {
       </Show>
       <Button
         variant="text"
-        class="min-h-11 px-2"
+        class="min-h-11 px-2 text-text underline"
         text={dailyCopy.leave}
         tabIndex={getFocus() ? -1 : undefined}
         dataset={{ "data-testid": "daily-bar-leave" }}

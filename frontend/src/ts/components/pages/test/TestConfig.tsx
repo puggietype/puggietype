@@ -12,6 +12,7 @@ import {
 import { restartTestEvent } from "../../../events/test";
 import { createEffectOn } from "../../../hooks/effects";
 import { useRefWithUtils } from "../../../hooks/useRefWithUtils";
+import { selfPillText } from "../../../multiplayer/self-highlight";
 import { isAuthenticated } from "../../../states/core";
 import { showModal } from "../../../states/modals";
 import {
@@ -19,6 +20,7 @@ import {
   getFocus,
   isTestRestarting,
 } from "../../../states/test";
+import { getTheme } from "../../../states/theme";
 import { FaObject } from "../../../types/font-awesome";
 import { areUnsortedArraysEqual } from "../../../utils/arrays";
 import { cn } from "../../../utils/cn";
@@ -54,7 +56,10 @@ export function TestConfig(): JSXElement {
         <Mode />
         <Mode2 />
       </div>
-      <div class="mx-auto flex flex-wrap justify-center gap-2 place-self-center md:hidden">
+      <div
+        class="mx-auto flex flex-wrap justify-center gap-2 place-self-center md:hidden"
+        style={{ "--pill-on-main-text": selfPillText(getTheme()) }}
+      >
         <Button
           class={mobilePillClass()}
           tabIndex={getResultVisible() ? -1 : undefined}
@@ -71,7 +76,7 @@ export function TestConfig(): JSXElement {
         />
         <Show when={isDailyAvailable()}>
           <Button
-            class={mobilePillClass()}
+            class={mobilePillClass(isDailyActive())}
             tabIndex={getResultVisible() ? -1 : undefined}
             ariaHidden={getResultVisible()}
             ariaPressed={isDailyActive()}
@@ -90,9 +95,14 @@ export function TestConfig(): JSXElement {
   );
 }
 
-function mobilePillClass(): string {
+/**
+ * mobile pills: muted text; an active pill (bg-main) uses selfPillText via
+ * --pill-on-main-text: the theme bg where it reads on main, else text/black/white
+ */
+export function mobilePillClass(active = false): string {
   return cn(
-    "flex px-4 py-2 text-sub transition-opacity duration-125",
+    "flex px-4 py-2 transition-opacity duration-125",
+    active ? "[--themable-button-text:var(--pill-on-main-text)]" : "text-sub",
     getResultVisible() ? "pointer-events-none opacity-0" : "",
   );
 }
@@ -278,19 +288,28 @@ function Mode2(): JSXElement {
 
   return (
     <div class="relative grid w-max" ref={wrapperRef}>
+      {/* hidden during the daily: no quote length applies to it */}
       <Anime
-        class="grid"
+        class={cn("grid", isDailyActive() && "pointer-events-none")}
         animation={{
-          opacity: getConfig.mode === "zen" ? 0 : 1,
+          opacity: getConfig.mode === "zen" || isDailyActive() ? 0 : 1,
           // marginLeft:
           // getConfig.mode === "zen" ? "calc(-1*var(--card-gap))" : "0",
           duration: durationMs,
         }}
       >
-        <Mode2Time class={cn(cardClass, sClass)} ref={timeRef} />
-        <Mode2Words class={cn(cardClass, sClass)} ref={wordsRef} />
-        <Mode2Quote class={cn(cardClass, sClass)} ref={quoteRef} />
-        <Mode2Custom class={cn(cardClass, sClass)} ref={customRef} />
+        {/* contents: the cards stay grid items of the Anime wrapper */}
+        <div
+          class="contents"
+          inert={isDailyActive()}
+          aria-hidden={isDailyActive() ? "true" : undefined}
+          data-testid="test-config-mode2"
+        >
+          <Mode2Time class={cn(cardClass, sClass)} ref={timeRef} />
+          <Mode2Words class={cn(cardClass, sClass)} ref={wordsRef} />
+          <Mode2Quote class={cn(cardClass, sClass)} ref={quoteRef} />
+          <Mode2Custom class={cn(cardClass, sClass)} ref={customRef} />
+        </div>
       </Anime>
       <TCButton
         class={

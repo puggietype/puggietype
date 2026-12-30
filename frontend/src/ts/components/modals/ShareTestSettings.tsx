@@ -1,15 +1,22 @@
-import type { Difficulty, FunboxName } from "@monkeytype/schemas/configs";
+import type {
+  Config as ConfigType,
+  Difficulty,
+  FunboxName,
+} from "@monkeytype/schemas/configs";
 import type { CustomTextSettings } from "@monkeytype/schemas/results";
 import type { Mode, Mode2 } from "@monkeytype/schemas/shared";
 
 import { createForm } from "@tanstack/solid-form";
 import { compressToURI } from "lz-ts";
-import { JSXElement, Show } from "solid-js";
+import { createMemo, JSXElement, Show } from "solid-js";
 
+import { getPersistentConfig } from "../../config/persistent";
 import { getConfig } from "../../config/store";
+import { isDailyActive } from "../../daily/controller";
 import { showSuccessNotification } from "../../states/notifications";
-import { getCurrentQuote } from "../../states/test";
+import { getCurrentQuote, getSelectedQuoteId } from "../../states/test";
 import * as CustomText from "../../test/custom-text";
+import { areUnsortedArraysEqual } from "../../utils/arrays";
 import { cn } from "../../utils/cn";
 import { getMode2 } from "../../utils/misc";
 import { capitalizeFirstLetter } from "../../utils/strings";
@@ -29,7 +36,58 @@ type SharedTestSettings = [
   FunboxName[] | null,
 ];
 
+const SHARED_KEYS = [
+  "mode",
+  "time",
+  "words",
+  "quoteLength",
+  "punctuation",
+  "numbers",
+  "language",
+  "difficulty",
+  "funbox",
+] as const satisfies readonly (keyof ConfigType)[];
+
+/**
+ * the player's real settings, not the daily's temporary ones (like "Export
+ * settings JSON"). Reactive: reruns when a shared setting or the daily changes.
+ */
+export function createShareConfig(): () => ConfigType {
+  const config = createMemo(
+    () => {
+      for (const key of SHARED_KEYS) void getConfig[key];
+      void isDailyActive();
+      return getPersistentConfig();
+    },
+    undefined,
+    { equals: false },
+  );
+  return config;
+}
+
+/**
+ * the quote to share as mode2. During the daily the current quote is the
+ * daily's, so only a quote the player picked (search) is known.
+ */
+export function getShareQuote(config: ConfigType): { id: number } | null {
+  if (!isDailyActive()) return getCurrentQuote();
+  if (areUnsortedArraysEqual(config.quoteLength, [-2])) {
+    return { id: getSelectedQuoteId() };
+  }
+  return null;
+}
+
+/** mode2 to share, null when unknown (quotes during the daily) */
+export function getShareMode2(config: ConfigType): Mode2<Mode> | null {
+  const quote = getShareQuote(config);
+  if (config.mode === "quote" && quote === null && isDailyActive()) {
+    return null;
+  }
+  return getMode2(config, quote);
+}
+
 export function ShareTestSettings(): JSXElement {
+  const config = createShareConfig();
   const form = createForm(() => ({
     defaultValues: {
       mode: false,
@@ -53,17 +111,17 @@ export function ShareTestSettings(): JSXElement {
     const values = formValues();
 
     const settingsMap = [
-      { enabled: values.mode, getValue: () => getConfig.mode },
+      { enabled: values.mode, getValue: () => config().mode },
       {
         enabled: values.mode2,
-        getValue: () => getMode2(getConfig, getCurrentQuote()),
+        getValue: () => getShareMode2(config()),
       },
       { enabled: values.customText, getValue: () => CustomText.getData() },
-      { enabled: values.punctuation, getValue: () => getConfig.punctuation },
-      { enabled: values.numbers, getValue: () => getConfig.numbers },
-      { enabled: values.language, getValue: () => getConfig.language },
-      { enabled: values.difficulty, getValue: () => getConfig.difficulty },
-      { enabled: values.funbox, getValue: () => getConfig.funbox },
+      { enabled: values.punctuation, getValue: () => config().punctuation },
+      { enabled: values.numbers, getValue: () => config().numbers },
+      { enabled: values.language, getValue: () => config().language },
+      { enabled: values.difficulty, getValue: () => config().difficulty },
+      { enabled: values.funbox, getValue: () => config().funbox },
     ];
 
     for (const [index, { enabled, getValue }] of settingsMap.entries()) {
@@ -78,17 +136,15 @@ export function ShareTestSettings(): JSXElement {
 
   const mode2subtext = () => {
     let out = "";
-    if (getConfig.mode === "quote") {
+    if (config().mode === "quote") {
       out += "Quote ID ";
     }
-    out += capitalizeFirstLetter(
-      getMode2(getConfig, getCurrentQuote()) || "none",
-    );
+    out += capitalizeFirstLetter(getShareMode2(config()) ?? "none");
 
-    if (getConfig.mode === "time") {
+    if (config().mode === "time") {
       out += " seconds";
     }
-    if (getConfig.mode === "words") {
+    if (config().mode === "words") {
       out += " words";
     }
 
@@ -106,7 +162,7 @@ export function ShareTestSettings(): JSXElement {
               <div>
                 <div>Mode</div>
                 <div class="text-em-xs text-sub">
-                  {capitalizeFirstLetter(getConfig.mode)}
+                  {capitalizeFirstLetter(config().mode)}
                 </div>
               </div>
             }
@@ -114,7 +170,7 @@ export function ShareTestSettings(): JSXElement {
         )}
       </form.Field>
 
-      <Show when={getConfig.mode === "custom"}>
+      <Show when={config().mode === "custom"}>
         <form.Field name="customText">
           {(field) => (
             <Checkbox
@@ -139,7 +195,13 @@ export function ShareTestSettings(): JSXElement {
           )}
         </form.Field>
       </Show>
-      <Show when={getConfig.mode !== "custom" && getConfig.mode !== "zen"}>
+      <Show
+        when={
+          config().mode !== "custom" &&
+          config().mode !== "zen" &&
+          getShareMode2(config()) !== null
+        }
+      >
         <form.Field name="mode2">
           {(field) => (
             <Checkbox
@@ -159,7 +221,7 @@ export function ShareTestSettings(): JSXElement {
         </form.Field>
       </Show>
 
-      <Show when={getConfig.mode !== "zen"}>
+      <Show when={config().mode !== "zen"}>
         <form.Field name="punctuation">
           {(field) => (
             <Checkbox
@@ -169,7 +231,7 @@ export function ShareTestSettings(): JSXElement {
                 <div>
                   <div>Punctuation</div>
                   <div class="text-em-xs text-sub">
-                    {getConfig.punctuation ? "enabled" : "disabled"}
+                    {config().punctuation ? "enabled" : "disabled"}
                   </div>
                 </div>
               }
@@ -185,7 +247,7 @@ export function ShareTestSettings(): JSXElement {
                 <div>
                   <div>Numbers</div>
                   <div class="text-em-xs text-sub">
-                    {getConfig.numbers ? "enabled" : "disabled"}
+                    {config().numbers ? "enabled" : "disabled"}
                   </div>
                 </div>
               }
@@ -200,7 +262,7 @@ export function ShareTestSettings(): JSXElement {
               label={
                 <div>
                   <div>Language</div>
-                  <div class="text-em-xs text-sub">{getConfig.language}</div>
+                  <div class="text-em-xs text-sub">{config().language}</div>
                 </div>
               }
             />
@@ -214,7 +276,7 @@ export function ShareTestSettings(): JSXElement {
               label={
                 <div>
                   <div>Difficulty</div>
-                  <div class="text-em-xs text-sub">{getConfig.difficulty}</div>
+                  <div class="text-em-xs text-sub">{config().difficulty}</div>
                 </div>
               }
             />
@@ -230,8 +292,8 @@ export function ShareTestSettings(): JSXElement {
               <div>
                 <div>Funbox</div>
                 <div class="text-em-xs text-sub">
-                  {getConfig.funbox.length > 0
-                    ? getConfig.funbox.join(", ")
+                  {config().funbox.length > 0
+                    ? config().funbox.join(", ")
                     : `none`}
                 </div>
               </div>
