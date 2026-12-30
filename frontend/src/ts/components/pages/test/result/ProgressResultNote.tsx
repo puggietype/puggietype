@@ -7,7 +7,8 @@ import { Fa } from "../../../common/Fa";
 
 /**
  * a small pill under the main stats when this test reached a level or badge.
- * Badge names don't break inside, so several wrap cleanly at 320px.
+ * The "badges earned:" label and each badge name don't break inside, and the
+ * "·" stays with the level, so lines only break between names at 320px.
  */
 export function ProgressResultNote(props: { gain: ProgressGain }): JSXElement {
   const names = (): string[] =>
@@ -32,10 +33,12 @@ export function ProgressResultNote(props: { gain: ProgressGain }): JSXElement {
           )}
         </Show>
         <Show when={props.gain.level !== undefined && names().length > 0}>
-          {" · "}
+          {"\u00a0· "}
         </Show>
         <Show when={names().length > 0}>
-          {progressCopy.badgeEarnedLabel(names().length)}{" "}
+          <span class="whitespace-nowrap">
+            {progressCopy.badgeEarnedLabel(names().length)}
+          </span>{" "}
           <For each={names()}>
             {(name, i) => (
               <>
