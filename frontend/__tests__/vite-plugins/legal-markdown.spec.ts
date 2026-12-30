@@ -134,9 +134,9 @@ const stripComments = (html: string): string =>
   html.replace(/<!--[\s\S]*?-->/g, "");
 
 const STATS_SECTION =
-  '**Personal stats** (only if you turn on "keep stats on this device"): your browser keeps, in localStorage ("puggie-stats") on this device only, the date, mode, length (quote tests by length group only, not which quote), language, punctuation/numbers settings, speed, raw speed, accuracy, consistency and duration of up to your last 1000 finished solo tests; your best result for each test setup (up to 200); the days you practised (up to 400); your best daily challenge result and attempt count for each UTC day (up to 400 days); how many solo tests you\'ve finished in total and which progress badges you\'ve earned, with the date each was earned (your level is worked out from that count); and, per key, totals of how often it was typed and missed (not the text you typed or the order of your keystrokes). It isn\'t recorded in races or in a tab that has visited a kids guide. It is not sent to us or anyone else and is not linked to your account. Your on/off choice is saved on this device too (localStorage "puggie-stats-enabled"). It stays until you press "reset my stats" (on the Stats page or in Settings), older entries are dropped at those limits, or you clear this site\'s data. "reset my stats" deletes the saved stats but keeps your on/off choice. Turning it off later stops new recording but doesn\'t delete what\'s saved.';
+  '**Personal stats** (only if you turn on "keep stats on this device"): your browser keeps, in localStorage ("puggie-stats") on this device only, the date, mode, length (quote tests by length group only, not which quote), language, punctuation/numbers settings, speed, raw speed, accuracy, consistency and duration of up to your last 1000 finished solo tests; your best result for each test setup (up to 200); the days you practised (up to 400); your best daily challenge result and attempt count for each UTC day (up to 400 days); and, per key, totals of how often it was typed and missed (not the text you typed or the order of your keystrokes). A separate key ("puggie-progress") keeps how many solo tests you\'ve finished in total and which progress badges you\'ve earned, with the date each was earned (your level is worked out from that count), plus the time and speed of your newest saved test so it\'s only used with these stats. It isn\'t recorded in races or in a tab that has visited a kids guide. It is not sent to us or anyone else and is not linked to your account. Your on/off choice is saved on this device too (localStorage "puggie-stats-enabled"). It stays until you press "reset my stats" (on the Stats page or in Settings), older entries are dropped at those limits, or you clear this site\'s data. "reset my stats" deletes the saved stats, test count and badges but keeps your on/off choice. Turning it off later stops new recording but doesn\'t delete what\'s saved.';
 const STATS_ROW =
-  '| Personal stats (localStorage "puggie-stats" and its on/off key "puggie-stats-enabled") | in your browser only, until you press "reset my stats" (Stats page or Settings), older entries drop off at the limits (1000 tests, 200 bests, 400 days, 400 daily challenge days; the total test count and earned badges are kept until reset), or you clear site data. "reset my stats" deletes the stats but keeps the on/off choice; the on/off key stays until you change it or clear site data. |';
+  '| Personal stats (localStorage "puggie-stats", its test count and badges key "puggie-progress", and its on/off key "puggie-stats-enabled") | in your browser only, until you press "reset my stats" (Stats page or Settings), older entries drop off at the limits (1000 tests, 200 bests, 400 days, 400 daily challenge days; the total test count and earned badges are kept until reset), or you clear site data. "reset my stats" deletes the stats, test count and badges but keeps the on/off choice; the on/off key stays until you change it or clear site data. |';
 
 describe("legal-markdown", () => {
   for (const name of ["terms", "privacy"]) {
@@ -398,10 +398,15 @@ describe("legal-markdown", () => {
     expect(STATS_SECTION).toContain(
       "your best daily challenge result and attempt count for each UTC day (up to 400 days)",
     );
-    // progress levels/badges: lifetime count and earned badges, kept until reset
+    // progress levels/badges: lifetime count and earned badges in their own
+    // key, kept until reset
     expect(STATS_SECTION).toContain(
-      "how many solo tests you've finished in total and which progress badges you've earned",
+      "A separate key (\"puggie-progress\") keeps how many solo tests you've finished in total and which progress badges you've earned",
     );
+    expect(STATS_SECTION).toContain(
+      '"reset my stats" deletes the saved stats, test count and badges',
+    );
+    expect(STATS_ROW).toContain('"puggie-progress"');
     expect(STATS_ROW).toContain(
       "the total test count and earned badges are kept until reset",
     );
