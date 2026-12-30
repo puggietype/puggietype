@@ -19,6 +19,7 @@ import ThemesCommands from "./lists/themes";
 import LoadChallengeCommands from "./lists/load-challenge";
 
 import { Config } from "../config/store";
+import { exportConfigJson } from "../config/persistent";
 import { setConfig } from "../config/setters";
 import { randomizeTheme } from "../controllers/theme-controller";
 import { showModal } from "../states/modals";
@@ -229,7 +230,7 @@ export const commands: CommandsSubgroup = {
       alias: "export config",
       input: true,
       defaultValue: (): string => {
-        return JSON.stringify(Config);
+        return exportConfigJson();
       },
     },
     {

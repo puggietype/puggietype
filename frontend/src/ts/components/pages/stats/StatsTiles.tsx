@@ -1,4 +1,4 @@
-import { For, JSXElement } from "solid-js";
+import { For, JSXElement, Show } from "solid-js";
 
 import { statsCopy } from "../../../stats/copy";
 import { formatDuration, tiles } from "../../../stats/derive";
@@ -10,8 +10,10 @@ const round = (n: number | null, suffix = ""): string =>
 export function StatsTiles(props: {
   store: StatsStore;
   now: number;
+  /** set when the daily card (with its own "daily streak") is shown above */
+  streakHint?: boolean;
 }): JSXElement {
-  const items = (): { label: string; value: string }[] => {
+  const items = (): { label: string; value: string; hint?: string }[] => {
     const t = tiles(props.store, props.now);
     const c = statsCopy.tiles;
     return [
@@ -20,7 +22,11 @@ export function StatsTiles(props: {
       { label: c.avgWpm, value: round(t.avgWpm) },
       { label: c.bestWpm, value: round(t.bestWpm) },
       { label: c.avgAcc, value: round(t.avgAcc, "%") },
-      { label: c.streak, value: statsCopy.streak.days(t.streak) },
+      {
+        label: c.streak,
+        value: statsCopy.streak.days(t.streak),
+        hint: props.streakHint ? statsCopy.streak.currentHint : undefined,
+      },
     ];
   };
   return (
@@ -33,6 +39,13 @@ export function StatsTiles(props: {
               <dd class="text-3xl text-main" data-testid="stats-tile">
                 {item.value}
               </dd>
+              <Show when={item.hint}>
+                {(hint) => (
+                  <dd class="text-sm text-sub" data-testid="stats-tile-hint">
+                    {hint()}
+                  </dd>
+                )}
+              </Show>
             </div>
           )}
         </For>

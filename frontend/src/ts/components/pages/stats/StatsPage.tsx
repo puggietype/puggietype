@@ -92,7 +92,11 @@ export function StatsPage(): JSXElement {
           </Show>
         }
       >
-        <StatsTiles store={store()} now={now} />
+        <StatsTiles
+          store={store()}
+          now={now}
+          streakHint={isFlagEnabled("dailyChallenge") && isStatsOptIn()}
+        />
         <StatsChart
           kind="speed"
           results={store().results}

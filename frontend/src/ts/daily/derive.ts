@@ -1,9 +1,9 @@
 // Daily challenge: pure display helpers (no app imports).
 import { previousUtcDay } from "./picker";
 
-/** "84 WPM · 98%" */
+/** "84 wpm · 98%" */
 export function formatDailyBest(best: { wpm: number; acc: number }): string {
-  return `${Math.round(best.wpm)} WPM · ${Math.floor(best.acc)}%`;
+  return `${Math.round(best.wpm)} wpm · ${Math.floor(best.acc)}%`;
 }
 
 /**

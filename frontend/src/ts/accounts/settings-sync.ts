@@ -13,7 +13,7 @@ import {
   saveFullConfigToLocalStorage,
   setAccountsConfigSavedListener,
 } from "../config/persistence";
-import { Config } from "../config/store";
+import { getPersistentConfig } from "../config/persistent";
 import { migrateConfig } from "../config/utils";
 import { showNoticeNotification } from "../states/notifications";
 import { getSettings, putSettings } from "./api";
@@ -173,8 +173,9 @@ function syncedPart(config: ConfigType): Partial<ConfigType> {
   return part;
 }
 
+// the player's real settings: a daily challenge's temporary ones never sync
 function serialize(): string {
-  return JSON.stringify(syncedPart(Config));
+  return JSON.stringify(syncedPart(getPersistentConfig()));
 }
 
 function isDirty(uid: string): boolean {
@@ -201,7 +202,7 @@ function isCurrent(uid: string): boolean {
  */
 export function toConfig(
   settings: unknown,
-  local: ConfigType = Config,
+  local: ConfigType = getPersistentConfig(),
 ): ConfigType | undefined {
   if (
     typeof settings !== "object" ||
@@ -308,8 +309,9 @@ async function pull(uid: string): Promise<void> {
   if (config === undefined) return;
   applying = true;
   try {
-    if (JSON.stringify(config) !== JSON.stringify(Config)) {
-      await applyConfig(config);
+    if (JSON.stringify(config) !== JSON.stringify(getPersistentConfig())) {
+      // a daily challenge stays on, with these as the settings it restores
+      await applyConfig(config, { background: true });
       saveFullConfigToLocalStorage(true);
     }
     lastSynced = serialize();

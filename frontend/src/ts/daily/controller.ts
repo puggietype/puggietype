@@ -2,10 +2,12 @@
 // Entering snapshots the player's settings in memory and applies the daily
 // ones without saving them; leaving (button, another mode or setting, or
 // leaving the test page) restores them. Retries replay the day's quote.
+// While on, the snapshot is registered as the persistent config overlay, so
+// saves, account sync, presets and export see the player's real settings.
 import type { Config as ConfigType } from "@monkeytype/schemas/configs";
 import { createSignal } from "solid-js";
 
-import { configLS } from "../config/persistence";
+import { setPersistentConfigOverlay } from "../config/persistent";
 import { setConfig } from "../config/setters";
 import { Config } from "../config/store";
 import { configEvent } from "../events/config";
@@ -53,6 +55,8 @@ let snapshot: Snapshot | null = null;
 // snapshot keys the player changed during the daily; their choice stays
 let changedByPlayer = new Set<SnapshotKey>();
 let applying = false;
+// a background full config change (account sync) is being applied
+let rebasing = false;
 // day of the quote in the current words, and of the started test
 let loadedDay: string | null = null;
 let startedDay: string | null = null;
@@ -179,32 +183,65 @@ export function takeDailyRunDay(ce: {
   return d;
 }
 
-/** keeps the daily's unsaved settings out of the saved config */
-function scrubSavedConfig(): void {
+/**
+ * the player's real values of the settings the daily overrides: the
+ * snapshot, minus settings they changed during the daily
+ */
+export function getDailyRealSettings(): Partial<ConfigType> | undefined {
   const snap = snapshot;
-  if (snap === null) return;
-  const restore: Partial<ConfigType> = {};
-  for (const key of LOCKED_KEYS) {
-    if (!changedByPlayer.has(key)) {
-      (restore as Record<string, unknown>)[key] = snap[key];
-    }
+  if (!active() || snap === null) return undefined;
+  const real: Record<string, unknown> = {};
+  for (const key of DAILY_SNAPSHOT_KEYS) {
+    if (!changedByPlayer.has(key)) real[key] = snap[key];
   }
+  return real;
+}
+
+setPersistentConfigOverlay(getDailyRealSettings);
+
+/** a synced config was applied: it becomes the snapshot, the daily stays */
+function rebase(): void {
+  const snap = {} as Record<SnapshotKey, unknown>;
+  for (const key of DAILY_SNAPSHOT_KEYS) {
+    snap[key] = structuredClone(Config[key]);
+  }
+  snapshot = snap as Snapshot;
+  changedByPlayer = new Set();
+  let changed = false;
+  applying = true;
   try {
-    configLS.set({ ...Config, ...restore });
-  } catch (e) {
-    console.error("daily: could not restore saved settings", e);
+    for (const key of LOCKED_KEYS) {
+      if (same(Config[key], DAILY_SETTINGS[key])) continue;
+      set(key, structuredClone(DAILY_SETTINGS[key]) as ConfigType[LockedKey]);
+      changed = true;
+    }
+  } finally {
+    applying = false;
   }
+  if (changed) restartTestEvent.dispatch();
 }
 
 configEvent.subscribe((event) => {
   if (!active() || applying) return;
   if (event.key === "fullConfigChange") {
-    // preset, import or account load: the new config wins
+    if (event.background === true) {
+      rebasing = true;
+      return;
+    }
+    // preset or import: the new config (built on the player's real
+    // settings, see getPersistentConfig) wins
     snapshot = null;
     leaveDaily();
     return;
   }
-  if (event.key === "fullConfigChangeFinished") return;
+  if (event.key === "fullConfigChangeFinished") {
+    if (rebasing) {
+      rebasing = false;
+      rebase();
+    }
+    return;
+  }
+  if (rebasing) return;
   const key = event.key;
   if (LEAVE_KEYS.includes(key)) {
     const target = (DAILY_SETTINGS as Record<string, unknown>)[key];
@@ -213,11 +250,14 @@ configEvent.subscribe((event) => {
       return;
     }
   }
-  if ((DAILY_SNAPSHOT_KEYS as readonly string[]).includes(key)) {
+  // only the player's own changes; nosave ones are another feature's
+  // temporary values (e.g. arabic lazy mode) and are never saved
+  if (
+    event.nosave !== true &&
+    (DAILY_SNAPSHOT_KEYS as readonly string[]).includes(key)
+  ) {
     changedByPlayer.add(key as SnapshotKey);
   }
-  // another setting was saved: the whole config went to localStorage
-  if (event.nosave !== true) scrubSavedConfig();
 });
 
 /** tests only */
@@ -225,6 +265,8 @@ export function __resetDailyController(): void {
   setActive(false);
   snapshot = null;
   changedByPlayer = new Set();
+  rebasing = false;
+  applying = false;
   loadedDay = null;
   startedDay = null;
 }

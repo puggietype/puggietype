@@ -1,4 +1,3 @@
-import { Config } from "../config/store";
 import { applyConfig } from "../config/lifecycle";
 import * as DB from "../db";
 import { showSuccessNotification } from "../states/notifications";
@@ -9,6 +8,7 @@ import {
   saveActiveToLocalStorage,
 } from "../collections/tags";
 import { saveFullConfigToLocalStorage } from "../config/persistence";
+import { getPersistentConfig } from "../config/persistent";
 import { __nonReactive, type PresetItem } from "../collections/presets";
 
 export async function apply(_id: string): Promise<void> {
@@ -22,7 +22,8 @@ export async function apply(_id: string): Promise<void> {
 
   if (isPartialPreset(presetToApply)) {
     await applyConfig({
-      ...structuredClone(Config),
+      // the player's real settings, not a daily challenge's temporary ones
+      ...structuredClone(getPersistentConfig()),
       ...presetToApply.config,
     });
   } else {

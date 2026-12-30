@@ -29,6 +29,7 @@ export function StatsStreak(props: {
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
           <dt class="text-sm text-sub">{copy.current}</dt>
           <dd class="text-2xl text-main">{copy.days(s().current)}</dd>
+          <dd class="text-sm text-sub">{copy.currentHint}</dd>
         </div>
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
           <dt class="text-sm text-sub">{copy.best}</dt>

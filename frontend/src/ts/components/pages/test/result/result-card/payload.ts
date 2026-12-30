@@ -28,7 +28,7 @@ export type ResultCardPayload = {
   site: typeof CARD_SITE;
   /** the accounts API displayName, only after opt-in */
   handle?: string;
-  /** a daily challenge run: "Daily Challenge · Dec 29, 2026" (UTC day) */
+  /** a daily challenge run: "daily challenge · Dec 29, 2026" (UTC day) */
   daily?: { label: string; bestToday: boolean };
 };
 
@@ -45,9 +45,9 @@ export type ResultCardSource = Pick<
   | "timestamp"
 >;
 
-/** "Daily Challenge · Dec 29, 2026" */
+/** "daily challenge · Dec 29, 2026" */
 export function dailyCardLabel(day: string): string {
-  return `Daily Challenge · ${formatUtcDayLabel(day)}`;
+  return `daily challenge · ${formatUtcDayLabel(day)}`;
 }
 
 const QUOTE_GROUPS = ["short", "medium", "long", "thicc"];

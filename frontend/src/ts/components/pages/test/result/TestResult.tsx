@@ -121,10 +121,13 @@ export function TestResult(): JSXElement {
               >
                 {(run) => <DailyResultBanner run={run()} />}
               </Show>
-              <InGameLeaderboard
-                result={test().result}
-                invalid={isTestInvalid()}
-              />
+              {/* leaderboards are time and words only: no prompt for a daily */}
+              <Show when={lastDailyRun()?.t !== test().result.timestamp}>
+                <InGameLeaderboard
+                  result={test().result}
+                  invalid={isTestInvalid()}
+                />
+              </Show>
               <ResultSecondaryStats result={test().result} />
               <ResultWordsHistory eventLog={test().eventLog} />
               <ResultReplay />

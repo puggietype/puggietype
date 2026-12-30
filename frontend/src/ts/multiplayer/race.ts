@@ -3,6 +3,8 @@ import { batch } from "solid-js";
 
 import { setConfig } from "../config/setters";
 import { Config } from "../config/store";
+import { getPersistentConfig } from "../config/persistent";
+import { leaveDaily } from "../daily/controller";
 import { saveFullConfigToLocalStorage } from "../config/persistence";
 import { navigationEvent } from "../events/navigation";
 import { getActivePage } from "../states/core";
@@ -1210,9 +1212,12 @@ function applyEntry(entry: ConfigEntry): boolean {
 
 /** override race-affecting config without persisting it; false on failure */
 function applyRaceConfig(info: RaceInfo): boolean {
+  // a race replaces the daily challenge; its settings go back first
+  leaveDaily();
   if (loadSavedConfig() === undefined) {
     const saved = RACE_CONFIG_KEYS.map(
-      (key) => [key, structuredClone(Config[key])] as ConfigEntry,
+      (key) =>
+        [key, structuredClone(getPersistentConfig()[key])] as ConfigEntry,
     );
     sessionStorage.setItem(SAVED_CONFIG_KEY, JSON.stringify(saved));
   }

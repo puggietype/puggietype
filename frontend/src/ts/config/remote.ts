@@ -6,7 +6,7 @@ import { saveFullConfigToLocalStorage } from "./persistence";
 import Ape from "../ape";
 import { SnapshotInitError } from "../utils/snapshot-init-error";
 import { getDefaultConfig } from "../constants/default-config";
-import { Config } from "./store";
+import { getPersistentConfig } from "./persistent";
 import { runRemoteConfigVersionMigration } from "./version";
 import { getAuthenticatedUser } from "../firebase";
 import { saveConfigSilently } from "../ape/config";
@@ -19,14 +19,15 @@ export async function updateFromServer(): Promise<void> {
     saveConfigSilently,
   );
 
+  // the player's real settings, not a daily challenge's temporary ones
   const areConfigsEqual =
-    JSON.stringify(Config) === JSON.stringify(remoteConfig);
+    JSON.stringify(getPersistentConfig()) === JSON.stringify(remoteConfig);
 
-  if (Config === undefined || !areConfigsEqual) {
+  if (!areConfigsEqual) {
     console.log(
       "no local config or local and db configs are different - applying db",
     );
-    await applyConfig(remoteConfig);
+    await applyConfig(remoteConfig, { background: true });
     saveFullConfigToLocalStorage(true);
   }
 }

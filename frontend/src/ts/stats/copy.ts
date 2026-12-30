@@ -58,6 +58,7 @@ export const statsCopy = {
   streak: {
     title: "streak",
     current: "current",
+    currentHint: "days in a row with any test",
     best: "best",
     last30: "days active in the last 30",
     strip: "last 30 days",

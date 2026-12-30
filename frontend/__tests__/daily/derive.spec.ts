@@ -13,6 +13,6 @@ describe("daily derive", () => {
   });
 
   it("formats a best", () => {
-    expect(formatDailyBest({ wpm: 84.4, acc: 98.7 })).toBe("84 WPM · 98%");
+    expect(formatDailyBest({ wpm: 84.4, acc: 98.7 })).toBe("84 wpm · 98%");
   });
 });

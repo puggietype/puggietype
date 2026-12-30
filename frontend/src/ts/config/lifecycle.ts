@@ -69,15 +69,24 @@ const lastConfigsToApply: Set<keyof ConfigSchemas.Config> = new Set([
   "funbox",
 ]);
 
+/**
+ * `background`: not the player's action (account sync, server config).
+ * Temporary settings (daily challenge) stay on and take the new config as
+ * the player's real settings; otherwise the new config ends them.
+ */
 export async function applyConfig(
   partialConfig: Partial<ConfigSchemas.Config>,
+  options: { background?: boolean } = {},
 ): Promise<void> {
   if (partialConfig === undefined || partialConfig === null) return;
 
   //migrate old values if needed, remove additional keys and merge with default config
   const fullConfig: ConfigSchemas.Config = migrateConfig(partialConfig);
 
-  configEvent.dispatch({ key: "fullConfigChange" });
+  configEvent.dispatch({
+    key: "fullConfigChange",
+    background: options.background === true,
+  });
 
   const defaultConfig = getDefaultConfig();
   for (const key of typedKeys(fullConfig)) {
@@ -108,8 +117,9 @@ export async function applyConfig(
     saveToLocalStorage(key);
   }
 
-  configEvent.dispatch({ key: "fullConfigChangeFinished" });
+  // store first, so listeners that set config again keep their values
   setFullConfigStore(fullConfig);
+  configEvent.dispatch({ key: "fullConfigChangeFinished" });
 }
 
 export async function resetConfig(): Promise<void> {

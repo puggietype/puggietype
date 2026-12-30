@@ -1,8 +1,13 @@
 import { JSXElement, Show } from "solid-js";
 
 import { enterDaily } from "../../../daily/controller";
+import { dailyCopy, formatLocalTime } from "../../../daily/copy";
 import { dailyStreak, formatDailyBest } from "../../../daily/derive";
-import { formatUtcDayLabel, utcDay } from "../../../daily/picker";
+import {
+  formatUtcDayLabel,
+  msUntilNextUtcDay,
+  utcDay,
+} from "../../../daily/picker";
 import { StatsStore } from "../../../stats/store";
 import { Button } from "../../common/Button";
 import { H2 } from "../../common/Headers";
@@ -24,13 +29,15 @@ export function StatsDaily(props: {
     >
       <H2
         id="stats-daily-title"
-        text="Daily Challenge"
+        text={dailyCopy.title}
         fa={{ icon: "fa-calendar-day" }}
         class="pb-0 text-[1.5em]"
       />
       <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
-          <dt class="text-sm text-sub">Today, {formatUtcDayLabel(today())}</dt>
+          <dt class="text-sm text-sub">
+            {dailyCopy.today}, {formatUtcDayLabel(today())}
+          </dt>
           <dd class="grid justify-items-start gap-2 text-main">
             <Show
               when={todays()}
@@ -38,7 +45,7 @@ export function StatsDaily(props: {
                 <Button
                   href="/"
                   router-link
-                  text="Play today's daily"
+                  text={dailyCopy.playToday}
                   fa={{ icon: "fa-calendar-day" }}
                   class="min-h-11"
                   dataset={{ "data-testid": "stats-daily-play" }}
@@ -50,29 +57,30 @@ export function StatsDaily(props: {
                 <span data-testid="stats-daily-today">
                   <span class="text-2xl">{formatDailyBest(entry())}</span>
                   <span class="block text-sm text-sub">
-                    {entry().attempts === 1
-                      ? "1 attempt"
-                      : `${entry().attempts} attempts`}
+                    {dailyCopy.attempts(entry().attempts)}
                   </span>
                 </span>
               )}
             </Show>
+            <span class="text-sm text-sub" data-testid="stats-daily-next">
+              {dailyCopy.nextAt(
+                formatLocalTime(props.now + msUntilNextUtcDay(props.now)),
+              )}
+            </span>
           </dd>
         </div>
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
-          <dt class="text-sm text-sub">Dailies completed</dt>
+          <dt class="text-sm text-sub">{dailyCopy.completed}</dt>
           <dd class="text-2xl text-main" data-testid="stats-daily-total">
             {days().length}
           </dd>
         </div>
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">
-          <dt class="text-sm text-sub">Daily streak</dt>
+          <dt class="text-sm text-sub">{dailyCopy.streak}</dt>
           <dd class="text-2xl text-main" data-testid="stats-daily-streak">
-            {(() => {
-              const n = dailyStreak(days(), today());
-              return n === 1 ? "1 day" : `${n} days`;
-            })()}
+            {dailyCopy.days(dailyStreak(days(), today()))}
           </dd>
+          <dd class="text-sm text-sub">{dailyCopy.streakHint}</dd>
         </div>
       </dl>
     </section>

@@ -204,7 +204,7 @@ describe("daily challenge card", () => {
 
   it("labels the UTC day and the best-today badge", () => {
     expect(daily(true).daily).toEqual({
-      label: "Daily Challenge · Dec 29, 2026",
+      label: "daily challenge · Dec 29, 2026",
       bestToday: true,
     });
     expect(
@@ -218,18 +218,18 @@ describe("daily challenge card", () => {
 
   it("caption and alt", () => {
     expect(resultCardCaption(daily(true))).toBe(
-      "Daily Challenge · Dec 29, 2026 • 72 WPM • 97% acc • best today on puggietype.com",
+      "daily challenge · Dec 29, 2026 • 72 WPM • 97% acc • best today on puggietype.com",
     );
     expect(
       resultCardCaption({ ...daily(false), handle: "Sleepy Pug 42" }),
     ).toBe(
-      "Daily Challenge · Dec 29, 2026 • 72 WPM • 97% acc • Sleepy Pug 42 on puggietype.com",
+      "daily challenge · Dec 29, 2026 • 72 WPM • 97% acc • Sleepy Pug 42 on puggietype.com",
     );
     expect(resultCardCaption(daily(true))).not.toMatch(
       /https?:|\?|@|#|utm|verified|official/i,
     );
     expect(resultCardAlt(daily(true))).toBe(
-      "PuggieType result: Daily Challenge · Dec 29, 2026, 72 WPM, 97 percent accuracy, raw 80, quote, best today.",
+      "PuggieType result: daily challenge · Dec 29, 2026, 72 WPM, 97 percent accuracy, raw 80, quote, best today.",
     );
   });
 });

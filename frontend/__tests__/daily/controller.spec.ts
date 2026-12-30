@@ -11,9 +11,6 @@ vi.mock("../../src/ts/multiplayer/feature-flags", () => ({
   isFlagEnabled: (flag: string) => flag === "dailyChallenge" && h.flag,
 }));
 vi.mock("../../src/ts/config/store", () => ({ Config: h.config }));
-vi.mock("../../src/ts/config/persistence", () => ({
-  configLS: { set: (c: Record<string, unknown>) => h.saved.push({ ...c }) },
-}));
 vi.mock("../../src/ts/events/test", () => ({
   restartTestEvent: { dispatch: () => h.restarts++ },
 }));
@@ -45,6 +42,7 @@ import {
   markDailyTestStart,
   takeDailyRunDay,
 } from "../../src/ts/daily/controller";
+import { getPersistentConfig } from "../../src/ts/config/persistent";
 import { setConfig } from "../../src/ts/config/setters";
 import { configEvent } from "../../src/ts/events/config";
 
@@ -133,16 +131,48 @@ describe("daily controller", () => {
     expect(h.config["language"]).toBe("spanish");
   });
 
-  it("saving another setting keeps daily values out of storage", () => {
+  it("the persistent config shows the player's real settings", () => {
+    expect(getPersistentConfig()).toBe(h.config);
     enterDaily(T);
     setConfig("time", 15);
+    setConfig("punctuation", false);
     expect(isDailyActive()).toBe(true);
-    const last = h.saved.at(-1);
-    expect(last).toMatchObject({
+    expect(h.config["mode"]).toBe("quote");
+    expect(getPersistentConfig()).toMatchObject({
+      ...PLAYER,
       time: 15,
-      mode: "time",
-      language: "spanish",
-      funbox: ["mirror"],
+      // changed by the player during the daily: their choice
+      punctuation: false,
+    });
+    leaveDaily();
+    expect(getPersistentConfig()).toBe(h.config);
+  });
+
+  it("a background full config change keeps the daily on a new base", () => {
+    enterDaily(T);
+    h.restarts = 0;
+    configEvent.dispatch({ key: "fullConfigChange", background: true });
+    // the synced config (built on the real settings) sets every key
+    const synced = { ...PLAYER, mode: "words", language: "french" };
+    for (const [k, v] of Object.entries(synced)) {
+      setConfig(k as Parameters<typeof setConfig>[0], v as never, {
+        nosave: true,
+      });
+    }
+    configEvent.dispatch({ key: "fullConfigChangeFinished" });
+    expect(isDailyActive()).toBe(true);
+    expect(h.config).toMatchObject({ mode: "quote", language: "english" });
+    expect(h.restarts).toBe(1);
+    expect(getPersistentConfig()).toMatchObject({
+      mode: "words",
+      language: "french",
+      difficulty: "master",
+    });
+    leaveDaily();
+    expect(h.config).toMatchObject({
+      mode: "words",
+      language: "french",
+      difficulty: "master",
     });
   });
 

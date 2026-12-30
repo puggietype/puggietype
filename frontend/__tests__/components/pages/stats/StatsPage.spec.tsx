@@ -116,6 +116,15 @@ describe("StatsPage", () => {
     expect(byTestId(container, "stats-weak-keys")).toHaveTextContent("e");
   });
 
+  it("streak tile: hint sets it apart from the daily streak above", () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(3)));
+    const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-daily")).not.toBeNull();
+    expect(byTestId(container, "stats-tile-hint")).toHaveTextContent(
+      statsCopy.streak.currentHint,
+    );
+  });
+
   it("charts: labelled image, toggles to a real table and back", () => {
     localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(25)));
     const { container } = render(() => <StatsPage />);
@@ -212,6 +221,9 @@ describe("StatsPage", () => {
     expect(byTestId(container, "stats-off-empty")).toBeNull();
     expect(byTestId(container, "stats-speed")).not.toBeNull();
     expect(byTestId(container, "stats-reset")).not.toBeNull();
+    // no daily card, so the streak tile needs no hint
+    expect(byTestId(container, "stats-daily")).toBeNull();
+    expect(byTestId(container, "stats-tile-hint")).toBeNull();
     fireEvent.click(byTestId(container, "stats-opt-in-on") as HTMLElement);
     expect(byTestId(container, "stats-off-notice")).toBeNull();
   });

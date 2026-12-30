@@ -2,13 +2,9 @@ import { JSXElement, Show } from "solid-js";
 
 import { createNow } from "../../../../daily/clock";
 import { leaveDaily, playTodaysDaily } from "../../../../daily/controller";
+import { dailyCopy } from "../../../../daily/copy";
 import { formatDailyBest } from "../../../../daily/derive";
-import {
-  formatCountdown,
-  formatUtcDayLabel,
-  msUntilNextUtcDay,
-  utcDay,
-} from "../../../../daily/picker";
+import { formatUtcDayLabel, utcDay } from "../../../../daily/picker";
 import {
   DailyRun,
   getDailyStatus,
@@ -18,9 +14,11 @@ import { statsEnabled } from "../../../../stats/enabled";
 import { isStatsOptIn } from "../../../../stats/opt-in";
 import { restart } from "../../../../test/test-logic";
 import { Button } from "../../../common/Button";
+import { NextDaily } from "../NextDaily";
 
-export const DAILY_SESSION_COPY =
-  "Saved for this session only. Keep stats on this device to save your daily bests and streak.";
+export const DAILY_SESSION_COPY = dailyCopy.session;
+
+const BUTTON = "min-h-11 px-3";
 
 /** the daily challenge summary on the result screen */
 export function DailyResultBanner(props: { run: DailyRun }): JSXElement {
@@ -29,64 +27,62 @@ export function DailyResultBanner(props: { run: DailyRun }): JSXElement {
   const rolledOver = () => props.run.day !== utcDay(now());
   return (
     <section
-      class="mb-4 grid gap-3 rounded-lg bg-sub-alt p-4 text-sub"
+      class="mb-4 grid gap-2 rounded-lg bg-sub-alt px-3 py-2 text-sm text-sub sm:px-4 sm:py-3"
       aria-labelledby="daily-result-title"
       data-testid="daily-result"
     >
-      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 id="daily-result-title" class="text-lg text-main">
-          Daily Challenge · {formatUtcDayLabel(props.run.day)}
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id="daily-result-title" class="text-base text-main">
+          <span class="whitespace-nowrap">{dailyCopy.title} ·</span>{" "}
+          <span class="whitespace-nowrap">
+            {formatUtcDayLabel(props.run.day)}
+          </span>
         </h2>
         <span data-testid="daily-result-attempt">
-          Attempt {props.run.attempt}
+          {dailyCopy.attempt(props.run.attempt)}
         </span>
         <Show when={props.run.newBest}>
           <span
-            class="rounded bg-main px-2 text-sm text-bg"
+            class="rounded bg-main px-2 text-bg"
             data-testid="daily-result-new-best"
           >
-            New best today!
+            {dailyCopy.newBest}
           </span>
         </Show>
       </div>
-      <dl class="flex flex-wrap gap-x-6 gap-y-1">
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <Show when={status().best}>
           {(best) => (
-            <div class="flex gap-2">
-              <dt>Best today</dt>
-              <dd class="text-main" data-testid="daily-result-best">
+            <span>
+              {dailyCopy.bestToday}{" "}
+              <span class="text-main" data-testid="daily-result-best">
                 {formatDailyBest(best())}
-              </dd>
-            </div>
+              </span>
+            </span>
           )}
         </Show>
-        <div class="flex gap-2">
-          <dt>Attempts</dt>
-          <dd class="text-main">{status().attempts}</dd>
-        </div>
-        <Show when={!rolledOver()}>
-          <div class="flex gap-2">
-            <dt>Next daily in</dt>
-            <dd class="text-main">
-              {formatCountdown(msUntilNextUtcDay(now()))}
-            </dd>
-          </div>
+        <Show
+          when={rolledOver()}
+          fallback={
+            <span data-testid="daily-result-next">
+              <NextDaily nowMs={now()} />
+            </span>
+          }
+        >
+          <span role="status" data-testid="daily-result-rollover">
+            {dailyCopy.ready}
+          </span>
         </Show>
-      </dl>
-      <Show when={rolledOver()}>
-        <p role="status" data-testid="daily-result-rollover">
-          A new daily challenge is ready.
-        </p>
-      </Show>
+      </div>
       <Show when={statsEnabled() && !isStatsOptIn()}>
         <div
-          class="flex flex-wrap items-center gap-x-4 gap-y-2"
+          class="flex flex-wrap items-center gap-x-3 gap-y-1"
           data-testid="daily-result-session"
         >
           <p>{DAILY_SESSION_COPY}</p>
           <Button
-            class="min-h-11 px-4"
-            text="Keep stats"
+            class={BUTTON}
+            text={dailyCopy.keepStats}
             dataset={{ "data-testid": "daily-result-keep" }}
             onClick={() => keepDailyStats()}
           />
@@ -95,23 +91,23 @@ export function DailyResultBanner(props: { run: DailyRun }): JSXElement {
       <div class="flex flex-wrap gap-2">
         <Show when={rolledOver()}>
           <Button
-            class="min-h-11 px-4"
-            text="Play new daily"
+            class={BUTTON}
+            text={dailyCopy.playNew}
             fa={{ icon: "fa-calendar-day" }}
             dataset={{ "data-testid": "daily-result-play-new" }}
             onClick={() => playTodaysDaily()}
           />
         </Show>
         <Button
-          class="min-h-11 px-4"
-          text="Try again"
+          class={BUTTON}
+          text={dailyCopy.tryAgain}
           fa={{ icon: "fa-redo-alt" }}
           dataset={{ "data-testid": "daily-result-retry" }}
           onClick={() => void restart()}
         />
         <Button
-          class="min-h-11 px-4"
-          text="Leave daily"
+          class={BUTTON}
+          text={dailyCopy.leave}
           dataset={{ "data-testid": "daily-result-leave" }}
           onClick={() => leaveDaily({ restart: true })}
         />

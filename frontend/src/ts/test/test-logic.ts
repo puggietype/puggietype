@@ -1061,8 +1061,10 @@ export async function finish(difficultyFailed = false): Promise<void> {
 
   // personal stats hook (personalStats flag): saved on the device, never throws
   // daily challenge hook (dailyChallenge flag): the run counts for the day
-  // of its quote; saved with the stats above only while keep stats is on
-  const dailyDay = takeDailyRunDay(completedEvent);
+  // of its quote; saved with the stats above only while keep stats is on.
+  // A bailed out run didn't type the whole quote, so it isn't an attempt.
+  const dailyRunDay = takeDailyRunDay(completedEvent);
+  const dailyDay = completedEvent.bailedOut ? undefined : dailyRunDay;
   if (!dontSave) {
     if (dailyDay === undefined) {
       recordStatsResult(completedEvent, eventLog);
