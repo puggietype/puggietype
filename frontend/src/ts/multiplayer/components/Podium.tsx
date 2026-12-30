@@ -102,7 +102,10 @@ export function Podium(props: {
     <div
       // side by side from a 1280px viewport; below that the table needs the full width for names.
       // arbitrary min-[1280px]: our xl is 1361px (tailwind.css @theme), not Tailwind's default 1280
-      class="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] items-center gap-8 min-[1280px]:max-w-none min-[1280px]:grid-cols-[2fr_3fr]"
+      class={cn(
+        "mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] items-center gap-8 min-[1280px]:max-w-none min-[1280px]:grid-cols-[2fr_3fr]",
+        crowded() && "min-[1280px]:items-start",
+      )}
       data-testid="mp-podium"
       style={{
         "--self-tint": `${hl().pct}%`,
@@ -117,7 +120,7 @@ export function Podium(props: {
           // over 8 (16-player private rooms): a smaller dog keeps the table
           // and the buttons under it closer to the fold
           crowded()
-            ? "max-w-32 min-[1280px]:max-w-64"
+            ? "max-w-32 min-[1280px]:sticky min-[1280px]:top-24 min-[1280px]:max-w-64"
             : dense()
               ? "max-w-40 min-[1280px]:max-w-80"
               : "max-w-56 min-[1280px]:max-w-80",

@@ -224,15 +224,19 @@ export function Lobby(props: { room: RoomState }): JSXElement {
               <label
                 class={cn(
                   "flex items-center gap-2 text-sm text-sub",
-                  tooLargeToOpen() ? "cursor-not-allowed" : "cursor-pointer",
+                  tooLargeToOpen()
+                    ? "cursor-not-allowed opacity-60"
+                    : "cursor-pointer",
                 )}
               >
                 <input
                   type="checkbox"
                   role="switch"
                   class={cn(
-                    "size-4 accent-main",
-                    tooLargeToOpen() ? "cursor-not-allowed" : "cursor-pointer",
+                    "size-4 shrink-0 accent-main",
+                    tooLargeToOpen()
+                      ? "cursor-not-allowed ring-1 ring-sub/50"
+                      : "cursor-pointer",
                   )}
                   data-testid="mp-open-toggle"
                   checked={props.room.open}
