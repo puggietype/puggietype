@@ -11,10 +11,34 @@ import { Config } from "./store";
 type Overlay = () => Partial<ConfigType> | undefined;
 
 let overlay: Overlay | undefined;
+let leaveOverlay: (() => void) | undefined;
 
-/** one overlay at a time; undefined removes it */
-export function setPersistentConfigOverlay(next: Overlay | undefined): void {
+/**
+ * one overlay at a time; undefined removes it. `leave` ends the temporary
+ * settings and puts the real ones back (see leaveTemporaryConfig)
+ */
+export function setPersistentConfigOverlay(
+  next: Overlay | undefined,
+  leave?: () => void,
+): void {
   overlay = next;
+  leaveOverlay = next === undefined ? undefined : leave;
+}
+
+/** temporary settings (the daily challenge) are applied right now */
+export function hasTemporaryConfig(): boolean {
+  return overlay?.() !== undefined;
+}
+
+/**
+ * ends the temporary settings and restores the player's real ones, so a
+ * change can be applied on top of them as if made outside (e.g. a funbox
+ * toggle). Returns false if there was nothing to leave.
+ */
+export function leaveTemporaryConfig(): boolean {
+  if (!hasTemporaryConfig() || leaveOverlay === undefined) return false;
+  leaveOverlay();
+  return !hasTemporaryConfig();
 }
 
 /**

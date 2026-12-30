@@ -16,6 +16,8 @@ import { isConfigValueValid } from "./validation";
 import { FunboxName } from "@monkeytype/schemas/configs";
 import { typedKeys } from "@monkeytype/util/objects";
 import { isTestActive } from "../states/test";
+import { checkCompatibility } from "@monkeytype/funbox";
+import { getPersistentConfig, leaveTemporaryConfig } from "./persistent";
 
 export function setConfig<T extends keyof ConfigSchemas.Config>(
   key: T,
@@ -155,13 +157,18 @@ export function setQuoteLengthAll(nosave?: boolean): boolean {
 }
 
 export function toggleFunbox(funbox: FunboxName, nosave?: boolean): boolean {
+  // daily challenge: the live funboxes are the daily's (none). A player's
+  // toggle applies to their real settings instead, as if made outside the
+  // daily; internal nosave toggles only touch the live funboxes
+  const temporary = nosave !== true && !Config.funbox.includes(funbox);
+  const base = temporary ? getPersistentConfig() : Config;
   // steam: funboxes that need a blocked third-party API cannot be enabled
   // (define compared inline so the web build drops this block)
   if (
     typeof __PLATFORM__ !== "undefined" &&
     __PLATFORM__ === "steam" &&
     !isFunboxAvailable(funbox) &&
-    !Config.funbox.includes(funbox)
+    !base.funbox.includes(funbox)
   ) {
     return false;
   }
@@ -175,7 +182,20 @@ export function toggleFunbox(funbox: FunboxName, nosave?: boolean): boolean {
     return false;
   }
 
-  const funboxCheck = canSetFunboxWithConfig(funbox, Config);
+  if (
+    base !== Config &&
+    !base.funbox.includes(funbox) &&
+    !checkCompatibility(base.funbox, funbox)
+  ) {
+    showNoticeNotification(
+      `${capitalizeFirstLetter(
+        funbox.replace(/_/g, " "),
+      )} funbox is not compatible with the current funbox selection`,
+    );
+    return false;
+  }
+
+  const funboxCheck = canSetFunboxWithConfig(funbox, base);
   if (!funboxCheck.ok) {
     const errorStrings = funboxCheck.errors.map(
       (e) =>
@@ -188,6 +208,12 @@ export function toggleFunbox(funbox: FunboxName, nosave?: boolean): boolean {
       { durationMs: 5000, useInnerHtml: true },
     );
     return false;
+  }
+
+  if (base !== Config && leaveTemporaryConfig()) {
+    // the real funboxes are back; picking one of them keeps it on (nothing
+    // looked active in the daily, so the pick never turns it off)
+    if (Config.funbox.includes(funbox)) return true;
   }
 
   const previousValue = Config.funbox;
