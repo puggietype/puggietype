@@ -64,9 +64,10 @@ function removeProgress(): void {
 }
 
 /**
- * puggie-progress for `store`, when it belongs to it. Stale (stats reset or
- * replaced, or missing) or corrupt progress is removed: a removal, never a
- * write. A newer build's record is left alone.
+ * puggie-progress for `store`, when it belongs to it. Read only: stale (stats
+ * reset or replaced, or missing) or corrupt progress is ignored here and
+ * replaced or removed by the next write (a finished test, keep stats turned
+ * on, reset). A newer build's record is never written.
  */
 function loadSavedProgress(
   store: StatsStore,
@@ -86,7 +87,6 @@ function loadSavedProgress(
     statsMissing ||
     resultsSince(read.saved, store) === undefined
   ) {
-    removeProgress();
     return { saved: undefined, writable: true };
   }
   return { saved: read.saved, writable: true };

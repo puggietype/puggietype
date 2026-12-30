@@ -220,18 +220,19 @@ describe("progress recording and privacy", () => {
       JSON.stringify(addResult(emptyStats(), m.toStatsResult(ce(9)))),
     );
     expect(m.loadProgress(m.loadStats(), T).tests).toBe(1);
-    expect(progress()).toBeNull();
+    // ignored on read, replaced on the next test
+    expect(progress()?.tests).toBe(5);
     m.recordStatsResult(ce(10), undefined);
     expect(progress()?.tests).toBe(2);
   });
 
-  it("puggie-stats missing: saved progress is ignored and removed", async () => {
+  it("puggie-stats missing: saved progress is ignored, then replaced", async () => {
     localStorage.setItem(STATS_OPT_IN_KEY, "true");
     const m = await boot();
     m.recordStatsResult(ce(), undefined);
     localStorage.removeItem(STATS_STORAGE_KEY);
     expect(m.loadProgress(m.loadStats(), T).tests).toBe(0);
-    expect(progress()).toBeNull();
+    expect(progress()?.tests).toBe(1);
     // same result again in a fresh history: no reattach
     localStorage.setItem(
       PROGRESS_STORAGE_KEY,
@@ -284,6 +285,46 @@ describe("progress recording and privacy", () => {
     const m = await boot();
     expect(m.loadProgress(m.loadStats(), T).tests).toBe(5);
     expect(progress()).toBeNull();
+  });
+
+  it("viewing stale or corrupt progress leaves localStorage byte-identical", async () => {
+    localStorage.setItem(STATS_OPT_IN_KEY, "true");
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(old(5)));
+    const snapshot = (): Record<string, string | null> =>
+      Object.fromEntries(
+        Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]),
+      );
+    const m = await boot();
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    const removeItem = vi.spyOn(Storage.prototype, "removeItem");
+    const stale = JSON.stringify({
+      v: 1,
+      tests: 50,
+      badges: { "first-paw": T },
+      last: { t: 1, wpm: 1 },
+    });
+    for (const raw of [stale, "{oops"]) {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, raw);
+      setItem.mockClear();
+      const before = snapshot();
+      expect(m.loadProgress(m.loadStats(), T).tests).toBe(5);
+      expect(snapshot()).toEqual(before);
+      expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBe(raw);
+      expect(setItem).not.toHaveBeenCalled();
+      expect(removeItem).not.toHaveBeenCalled();
+    }
+    // stats missing too
+    localStorage.removeItem(STATS_STORAGE_KEY);
+    localStorage.setItem(PROGRESS_STORAGE_KEY, stale);
+    setItem.mockClear();
+    removeItem.mockClear();
+    const before = snapshot();
+    expect(m.loadProgress(m.loadStats(), T).tests).toBe(0);
+    expect(snapshot()).toEqual(before);
+    expect(setItem).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+    setItem.mockRestore();
+    removeItem.mockRestore();
   });
 
   it("turning keep stats on saves the backfill once", async () => {

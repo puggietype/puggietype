@@ -6,7 +6,8 @@
 //   were added without progress (an older build, or progressLevels off) and
 //   are counted on top.
 // - it's gone (stats reset or replaced, by any build or tab): stale. It's
-//   ignored and removed, and progress is worked out from history again.
+//   ignored on read (never removed on page view), replaced or removed on
+//   the next write, and progress is worked out from history again.
 // The newest result only rolls off when 1000+ tests are added without
 // progress; that also reads as stale (never reattach to the wrong history).
 import { z } from "zod";
