@@ -72,12 +72,14 @@ const byTestId = (c: HTMLElement, id: string): HTMLElement | null =>
 describe("StatsPage", () => {
   beforeEach(() => {
     localStorage.removeItem(STATS_STORAGE_KEY);
+    localStorage.removeItem(PROGRESS_STORAGE_KEY);
     setStatsOptIn(true);
     modal.last = undefined;
   });
   afterEach(() => {
     cleanup();
     localStorage.removeItem(STATS_STORAGE_KEY);
+    localStorage.removeItem(PROGRESS_STORAGE_KEY);
     localStorage.removeItem(STATS_OPT_IN_KEY);
   });
 
@@ -283,6 +285,25 @@ describe("StatsPage", () => {
     // viewing works it out from history but writes nothing
     expect(localStorage.getItem(STATS_STORAGE_KEY)).toBe(raw);
     expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("viewing with stale progress leaves it as is", () => {
+    const raw = JSON.stringify(seeded(6));
+    const stale = JSON.stringify({
+      v: 1,
+      tests: 99,
+      badges: {},
+      last: { t: 1, wpm: 1 },
+    });
+    localStorage.setItem(STATS_STORAGE_KEY, raw);
+    localStorage.setItem(PROGRESS_STORAGE_KEY, stale);
+    const { container } = render(() => <StatsPage />);
+    // shown from history, the stale record ignored and not removed
+    expect(byTestId(container, "stats-progress-tests")).toHaveTextContent(
+      "6 tests finished",
+    );
+    expect(localStorage.getItem(STATS_STORAGE_KEY)).toBe(raw);
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBe(stale);
   });
 
   it("progress: level card under the tiles, badges further down", () => {
