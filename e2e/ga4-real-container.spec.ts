@@ -7,6 +7,8 @@ import { pathToFileURL } from "node:url";
 
 import { expect, test, type Request } from "@playwright/test";
 
+import { describeGoogleRequest, urlShape } from "./consent-diag";
+
 /**
  * Live GET of https://www.googletagmanager.com/gtag/js?id=G-B8GK1C9T6T,
  * fetched once in this process. Collects and every other Google URL are
@@ -102,6 +104,8 @@ test.beforeEach(() => {
 });
 
 type Hit = {
+  /** safe summary for failure messages: host, path, method, en, gcs, npa, gcd */
+  info: string;
   en: string;
   gcs: string;
   npa: string;
@@ -178,13 +182,49 @@ function hitsFrom(request: Request): Hit[] {
         ...Object.fromEntries(new URLSearchParams(line)),
       }))
     : [base];
+  const info = describeGoogleRequest(request);
   return rows.map((row) => ({
+    info,
     en: row["en"] ?? "",
     gcs: row["gcs"] ?? "",
     npa: row["npa"] ?? "",
     dl: row["dl"] ?? "",
     dr: row["dr"] ?? "",
   }));
+}
+
+function hasQueryOrHash(value: string): boolean {
+  return /[?#]/.test(value);
+}
+
+/** Strict, but failures show only safe fields and the dl/dr shape. */
+function expectConsented(hit: Hit, opts: { dl: boolean }): void {
+  expect(hit.gcs, `gcs: ${hit.info}`).toBe("G101");
+  expect(hit.npa, `npa: ${hit.info}`).toBe("1");
+  if (opts.dl) {
+    expect(hasQueryOrHash(hit.dl), `dl=${urlShape(hit.dl)}: ${hit.info}`).toBe(
+      false,
+    );
+  }
+  expect(hasQueryOrHash(hit.dr), `dr=${urlShape(hit.dr)}: ${hit.info}`).toBe(
+    false,
+  );
+}
+
+function infos(rows: { info: string }[]): string[] {
+  return rows.map((row) => row.info);
+}
+
+/** Exact dl list; failures show only path and query keys per hit. */
+function expectDls(hits: Hit[], want: string[]): void {
+  const got = hits.map((hit) => hit.dl);
+  const same =
+    got.length === want.length && got.every((dl, i) => dl === want[i]);
+  const shapes = hits.map((hit) => `dl=${urlShape(hit.dl)}: ${hit.info}`);
+  expect(
+    same,
+    `want ${want.map(urlShape).join(", ")}; got\n${shapes.join("\n")}`,
+  ).toBe(true);
 }
 
 async function servePage(): Promise<{ url: string; close: () => void }> {
@@ -301,15 +341,10 @@ test("real GA4 container sends one consented page view per route", async ({
     });
     await page.waitForTimeout(6000);
     expect(servedFixture).toBe(true);
-    expect(afterLoad).toBe(1);
+    expect(afterLoad, infos(hits).join("\n")).toBe(1);
     const views = hits.filter((hit) => hit.en === "page_view");
-    expect(views).toHaveLength(2);
-    for (const hit of hits) {
-      expect(hit.gcs, hit.en).toBe("G101");
-      expect(hit.npa, hit.en).toBe("1");
-      expect(hit.dl, hit.en).not.toMatch(/[?#]/);
-      expect(hit.dr, hit.en).not.toMatch(/[?#]/);
-    }
+    expect(infos(views)).toHaveLength(2);
+    for (const hit of hits) expectConsented(hit, { dl: true });
     expect(views.map((hit) => new URL(hit.dl).pathname)).toEqual([
       "/login",
       "/next",
@@ -477,8 +512,9 @@ test("forced sampling does not send /td or /a or raw room and profile paths", as
   page,
 }) => {
   const harness = await bundleGa4Harness();
-  const googleUrls: string[] = [];
-  const isTdUrls: string[] = [];
+  /** url and post body are checked; only `info` goes in failure messages */
+  const googleReqs: { url: string; body: string; info: string }[] = [];
+  const isTdUrls: { url: string; info: string }[] = [];
   let servedFixture = false;
   await page.addInitScript(() => {
     Math.random = () => 0.99999;
@@ -495,8 +531,9 @@ test("forced sampling does not send /td or /a or raw room and profile paths", as
       return;
     }
     if (isGtagJsPath(url)) {
-      isTdUrls.push(url);
-      googleUrls.push(url);
+      const info = describeGoogleRequest(route.request());
+      isTdUrls.push({ url, info });
+      googleReqs.push({ url, body: "", info });
       await route.fulfill({
         status: 200,
         contentType: "application/javascript",
@@ -505,11 +542,11 @@ test("forced sampling does not send /td or /a or raw room and profile paths", as
       return;
     }
     if (isGoogle(url)) {
-      googleUrls.push(url);
-      const body = route.request().postData();
-      if (body !== null && body !== undefined && body !== "") {
-        googleUrls.push(body);
-      }
+      googleReqs.push({
+        url,
+        body: route.request().postData() ?? "",
+        info: describeGoogleRequest(route.request()),
+      });
       await route.fulfill({
         status: 204,
         headers: { "access-control-allow-origin": "*" },
@@ -522,17 +559,22 @@ test("forced sampling does not send /td or /a or raw room and profile paths", as
 
   function assertCleanGoogle(label: string): void {
     expect(
-      googleUrls.filter((url) => isGtmDiagnostics(url)),
+      infos(
+        googleReqs.filter(
+          (req) => isGtmDiagnostics(req.url) || isGtmDiagnostics(req.body),
+        ),
+      ),
       label,
     ).toEqual([]);
-    expect(isTdUrls, label).toEqual([]);
-    for (const url of googleUrls) {
-      expect(rawPathLeak(url), label).toBe(false);
+    expect(infos(isTdUrls), label).toEqual([]);
+    for (const req of googleReqs) {
+      expect(rawPathLeak(req.url), `${label} url: ${req.info}`).toBe(false);
+      expect(rawPathLeak(req.body), `${label} body: ${req.info}`).toBe(false);
     }
   }
 
   for (const startPath of ["/r/ABCD?x=1#h", "/profile/x?utm_source=qa"]) {
-    googleUrls.length = 0;
+    googleReqs.length = 0;
     isTdUrls.length = 0;
     servedFixture = false;
     const served = await serveHarness(harness, startPath);
@@ -542,7 +584,7 @@ test("forced sampling does not send /td or /a or raw room and profile paths", as
       expect(servedFixture, startPath).toBe(true);
       assertCleanGoogle(startPath);
 
-      const beforeWithdraw = googleUrls.length;
+      const beforeWithdraw = googleReqs.length;
       await page.evaluate(() => {
         (
           window as unknown as { __ptGaWithdraw?: () => void }
@@ -555,7 +597,10 @@ test("forced sampling does not send /td or /a or raw room and profile paths", as
         ).PtGa4.onSpaRouteChange();
       });
       await page.waitForTimeout(6000);
-      expect(googleUrls.length, `withdraw ${startPath}`).toBe(beforeWithdraw);
+      expect(
+        infos(googleReqs.slice(beforeWithdraw)),
+        `withdraw ${startPath}`,
+      ).toEqual([]);
       assertCleanGoogle(`withdraw ${startPath}`);
     } finally {
       served.close();
@@ -605,7 +650,7 @@ test("em-on popstate stub sends one page_view on Back and Forward", async ({
     });
     await page.waitForTimeout(7000);
     expect(servedFixture).toBe(true);
-    expect(hits.filter((hit) => hit.en === "page_view")).toHaveLength(1);
+    expect(infos(hits.filter((hit) => hit.en === "page_view"))).toHaveLength(1);
 
     await page.evaluate(() => {
       history.pushState({}, "", "/settings");
@@ -614,7 +659,7 @@ test("em-on popstate stub sends one page_view on Back and Forward", async ({
       ).PtGa4.onSpaRouteChange();
     });
     await page.waitForTimeout(6000);
-    expect(hits.filter((hit) => hit.en === "page_view")).toHaveLength(2);
+    expect(infos(hits.filter((hit) => hit.en === "page_view"))).toHaveLength(2);
 
     await page.evaluate(() => {
       history.pushState({}, "", "/about");
@@ -623,7 +668,7 @@ test("em-on popstate stub sends one page_view on Back and Forward", async ({
       ).PtGa4.onSpaRouteChange();
     });
     await page.waitForTimeout(6000);
-    expect(hits.filter((hit) => hit.en === "page_view")).toHaveLength(3);
+    expect(infos(hits.filter((hit) => hit.en === "page_view"))).toHaveLength(3);
 
     const beforeBack = hits.filter((hit) => hit.en === "page_view").length;
     await page.goBack();
@@ -634,7 +679,7 @@ test("em-on popstate stub sends one page_view on Back and Forward", async ({
     });
     await page.waitForTimeout(6000);
     const afterBack = hits.filter((hit) => hit.en === "page_view");
-    expect(afterBack).toHaveLength(beforeBack + 1);
+    expect(infos(afterBack)).toHaveLength(beforeBack + 1);
     expect(new URL(afterBack.at(-1)?.dl ?? "").pathname).toBe("/settings");
     expect(
       await page.evaluate(
@@ -651,7 +696,7 @@ test("em-on popstate stub sends one page_view on Back and Forward", async ({
     });
     await page.waitForTimeout(6000);
     const afterForward = hits.filter((hit) => hit.en === "page_view");
-    expect(afterForward).toHaveLength(beforeForward + 1);
+    expect(infos(afterForward)).toHaveLength(beforeForward + 1);
     expect(new URL(afterForward.at(-1)?.dl ?? "").pathname).toBe("/about");
     expect(
       await page.evaluate(
@@ -660,8 +705,8 @@ test("em-on popstate stub sends one page_view on Back and Forward", async ({
     ).toBe(2);
 
     for (const hit of hits.filter((row) => row.en === "page_view")) {
-      expect(hit.gcs, hit.dl).toBe("G101");
-      expect(hit.npa, hit.dl).toBe("1");
+      expect(hit.gcs, `gcs: ${hit.info}`).toBe("G101");
+      expect(hit.npa, `npa: ${hit.info}`).toBe("1");
     }
   } finally {
     served.close();
@@ -675,13 +720,17 @@ test("landing UTM: only allowlisted tags reach Google, route change drops them",
   const landing =
     "/?utm_source=youtube&utm_medium=video&gclid=TESTGCLID&fbclid=x&email=ada@example.com&token=sekret#access_token=y";
   const hits: Hit[] = [];
-  const googleTexts: string[] = [];
+  /** url or post body to scan, with the request's safe summary */
+  const googleTexts: { raw: string; info: string }[] = [];
   let servedFixture = false;
   await page.route("**/*", async (route) => {
     const url = route.request().url();
     if (isAllowedGtagScript(url)) {
       servedFixture = true;
-      googleTexts.push(url);
+      googleTexts.push({
+        raw: url,
+        info: describeGoogleRequest(route.request()),
+      });
       await route.fulfill({
         status: 200,
         contentType: "application/javascript",
@@ -690,7 +739,10 @@ test("landing UTM: only allowlisted tags reach Google, route change drops them",
       return;
     }
     if (isGtagJsPath(url)) {
-      googleTexts.push(url);
+      googleTexts.push({
+        raw: url,
+        info: describeGoogleRequest(route.request()),
+      });
       await route.fulfill({
         status: 200,
         contentType: "application/javascript",
@@ -699,10 +751,11 @@ test("landing UTM: only allowlisted tags reach Google, route change drops them",
       return;
     }
     if (isGoogle(url)) {
-      googleTexts.push(url);
+      const info = describeGoogleRequest(route.request());
+      googleTexts.push({ raw: url, info });
       const body = route.request().postData();
       if (body !== null && body !== undefined && body !== "") {
-        googleTexts.push(body);
+        googleTexts.push({ raw: body, info: `${info} (body)` });
       }
       hits.push(...hitsFrom(route.request()));
       await route.fulfill({
@@ -723,7 +776,7 @@ test("landing UTM: only allowlisted tags reach Google, route change drops them",
     await page.waitForTimeout(7000);
     expect(servedFixture).toBe(true);
     const landingViews = hits.filter((hit) => hit.en === "page_view");
-    expect(landingViews.map((hit) => hit.dl)).toEqual([landingDl]);
+    expectDls(landingViews, [landingDl]);
 
     await page.evaluate(() => {
       history.pushState({}, "", `/about${location.search}`);
@@ -734,15 +787,10 @@ test("landing UTM: only allowlisted tags reach Google, route change drops them",
     expect(new URL(page.url()).search).toContain("utm_source=youtube");
     await page.waitForTimeout(6000);
     const views = hits.filter((hit) => hit.en === "page_view");
-    expect(views.map((hit) => hit.dl)).toEqual([landingDl, `${origin}/about`]);
+    expectDls(views, [landingDl, `${origin}/about`]);
 
     for (const hit of hits) {
-      expect(hit.gcs, hit.en).toBe("G101");
-      expect(hit.npa, hit.en).toBe("1");
-      expect(hit.dr, hit.en).not.toMatch(/[?#]/);
-      if (hit.dl !== landingDl) {
-        expect(hit.dl, hit.en).not.toMatch(/[?#]/);
-      }
+      expectConsented(hit, { dl: hit.dl !== landingDl });
     }
 
     expect(googleTexts.length).toBeGreaterThan(1);
@@ -755,19 +803,24 @@ test("landing UTM: only allowlisted tags reach Google, route change drops them",
       "sekret",
       "access_token",
     ];
-    for (const raw of googleTexts) {
+    for (const { raw, info } of googleTexts) {
       const decoded = decodeUrlText(decodeUrlText(raw));
       for (const text of [raw.toLowerCase(), decoded.toLowerCase()]) {
         for (const needle of forbidden) {
-          expect(text, needle).not.toContain(needle);
+          expect(text.includes(needle), `${needle} in ${info}`).toBe(false);
         }
         const utm = text.match(/utm_[a-z]+=[^&\s#]*/g) ?? [];
         for (const pair of utm) {
-          expect(["utm_source=youtube", "utm_medium=video"], raw).toContain(
-            pair,
-          );
+          const key = pair.split("=")[0] ?? "";
+          expect(
+            ["utm_source=youtube", "utm_medium=video"].includes(pair),
+            `unexpected ${key} value in ${info}`,
+          ).toBe(true);
         }
-        expect(text, raw).not.toMatch(/[?&]email=|[?&]token=/);
+        expect(
+          /[?&]email=|[?&]token=/.test(text),
+          `email= or token= in ${info}`,
+        ).toBe(false);
       }
     }
   } finally {

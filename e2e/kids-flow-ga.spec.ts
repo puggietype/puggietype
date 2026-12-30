@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { describeGoogleRequest } from "./consent-diag";
 import { skipNgrokWarning } from "./tunnel";
 
 const GA_REQUEST = /google-analytics|googletagmanager|gtag\/js/i;
@@ -53,10 +54,13 @@ async function seedAnalyticsAccept(page: Page): Promise<void> {
   });
 }
 
+/** Safe summaries (host, path, method, en, gcs, npa, gcd), never raw URLs. */
 function watchGa(page: Page): string[] {
   const hits: string[] = [];
   page.on("request", (request) => {
-    if (GA_REQUEST.test(request.url())) hits.push(request.url());
+    if (GA_REQUEST.test(request.url())) {
+      hits.push(describeGoogleRequest(request));
+    }
   });
   return hits;
 }
