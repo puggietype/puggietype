@@ -6,7 +6,7 @@ _Effective date: November 20, 2026. Last updated: December 18, 2026. "We", "us" 
 PuggieType's solo typing test needs no account. You must be **at least 13 years old** to create an account or use multiplayer. If you are under 18, or under the age of majority where you live, use accounts and multiplayer only with the permission of a parent or guardian, who agrees to these Terms on your behalf.
 
 ## 2. Multiplayer
-Multiplayer races take place in rooms of up to 8 players. **Private lobbies:** when you create one you get an invite link and code, and anyone who has the link or code can join while it is open, so share it only with people you want to race. **Open Rooms** are public lobbies that anyone can browse and join. **Quick Match** puts you in a public room with players near your speed. Rooms close when everyone leaves, or after a period of inactivity.
+Multiplayer races take place in rooms of up to 16 players in private lobbies, or up to 8 players in Open Rooms and Quick Match. **Private lobbies:** when you create one you get an invite link and code, and anyone who has the link or code can join while it is open, so share it only with people you want to race. **Open Rooms** are public lobbies that anyone can browse and join. **Quick Match** puts you in a public room with players near your speed. Rooms close when everyone leaves, or after a period of inactivity.
 
 Quick Match may include computer-controlled Pug Bots. Bots are named "Pug Bot · ~NN wpm" (the number is the bot's approximate target pace, not its result), always carry a visible "Bot" label, and never count toward stats or leaderboards.
 
