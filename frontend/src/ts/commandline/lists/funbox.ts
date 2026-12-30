@@ -3,7 +3,7 @@ import * as Funbox from "../../test/funbox/funbox";
 import * as TestLogic from "../../test/test-logic";
 import { getAllFunboxes, checkCompatibility } from "@monkeytype/funbox";
 import { Command, CommandsSubgroup } from "../types";
-import { getActiveFunboxNames } from "../../test/funbox/list";
+import { getPersistentConfig } from "../../config/persistent";
 
 const list: Command[] = [
   {
@@ -29,7 +29,8 @@ __PLATFORM__ === "steam"
     id: `changeFunbox${funbox.name}`,
     display: funbox.name.replace(/_/g, " "),
     available: () => {
-      const activeNames = getActiveFunboxNames();
+      // the player's real funboxes (a daily challenge clears the live ones)
+      const activeNames = getPersistentConfig().funbox;
       if (activeNames.includes(funbox.name)) return true;
       return checkCompatibility(activeNames, funbox.name);
     },

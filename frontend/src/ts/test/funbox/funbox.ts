@@ -9,6 +9,10 @@ import {
   toggleFunbox as configToggleFunbox,
   setConfig,
 } from "../../config/setters";
+import {
+  hasTemporaryConfig,
+  leaveTemporaryConfig,
+} from "../../config/persistent";
 import * as FunboxMemory from "./funbox-memory";
 import { HighlightMode, FunboxName } from "@monkeytype/schemas/configs";
 import { Mode } from "@monkeytype/schemas/shared";
@@ -38,12 +42,24 @@ export function toggleScript(...params: string[]): void {
 }
 
 export function setFunbox(funbox: FunboxName[]): boolean {
+  // daily challenge: put the player's real settings back first, so the
+  // remembered settings are restored over them (as if picked outside)
+  leaveTemporaryConfig();
   FunboxMemory.load();
   setConfig("funbox", funbox);
   return true;
 }
 
 export function toggleFunbox(funbox: FunboxName): void {
+  // daily challenge: the toggle applies to the player's real funboxes; the
+  // config toggle checks it against them and only then leaves the daily.
+  // Loading the remembered settings here could leave the daily early
+  // (e.g. memory's mode) and skip that check. They belong to the real
+  // funboxes, which come back on, so they stay remembered
+  if (hasTemporaryConfig()) {
+    configToggleFunbox(funbox, false);
+    return;
+  }
   if (
     !checkCompatibility(getActiveFunboxNames(), funbox) &&
     !Config.funbox.includes(funbox)

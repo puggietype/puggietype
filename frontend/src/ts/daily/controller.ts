@@ -220,7 +220,7 @@ export function getDailyRealSettings(): Partial<ConfigType> | undefined {
   return real;
 }
 
-setPersistentConfigOverlay(getDailyRealSettings);
+setPersistentConfigOverlay(getDailyRealSettings, () => leaveDaily());
 
 /** a synced config was applied: it becomes the snapshot, the daily stays */
 function rebase(): void {
@@ -268,7 +268,12 @@ configEvent.subscribe((event) => {
   const key = event.key;
   if (LEAVE_KEYS.includes(key)) {
     const target = (DAILY_SETTINGS as Record<string, unknown>)[key];
-    if (key === "quoteLength" || !same(event.newValue, target)) {
+    // an explicit funbox pick (e.g. "none") is the player's choice too
+    if (
+      key === "quoteLength" ||
+      (key === "funbox" && event.nosave !== true) ||
+      !same(event.newValue, target)
+    ) {
       leaveDaily({ keep: [key] });
       return;
     }
