@@ -17,9 +17,13 @@ export const progressCopy = {
     `${earned} of ${total} earned`,
   earned: "earned",
   locked: "locked",
+  showAll: (total: number): string => `show all ${total} badges`,
+  showFewer: "show fewer badges",
   levelReached: (n: number): string => `level ${count(n)} reached`,
+  badgeEarnedLabel: (n: number): string =>
+    `${n === 1 ? "badge" : "badges"} earned:`,
   badgeEarned: (names: string[]): string =>
-    `${names.length === 1 ? "badge" : "badges"} earned: ${names.join(", ")}`,
+    `${progressCopy.badgeEarnedLabel(names.length)} ${names.join(", ")}`,
 } as const;
 
 /** the result screen line, e.g. "level 3 reached · badge earned: flawless" */

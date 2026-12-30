@@ -27,6 +27,7 @@ vi.mock("../../../../src/ts/stats/enabled", () => ({
 }));
 
 import { StatsPage } from "../../../../src/ts/components/pages/stats/StatsPage";
+import { PROGRESS_STORAGE_KEY } from "../../../../src/ts/progress/saved";
 import { statsCopy } from "../../../../src/ts/stats/copy";
 import {
   isStatsOptIn,
@@ -248,20 +249,67 @@ describe("StatsPage", () => {
     expect(bar).toHaveAttribute("aria-valuenow", "1");
     expect(bar).toHaveAttribute("aria-valuemax", "4");
     expect(bar).toHaveAttribute("aria-valuetext", "1 of 4 tests to level 4");
-    const first = byTestId(section, "stats-badge-first-paw");
+    const badges = byTestId(container, "stats-badges-section") as HTMLElement;
+    const first = byTestId(badges, "stats-badge-first-paw");
     expect(first).toHaveAttribute("data-earned", "true");
     expect(first).toHaveTextContent("earned");
-    const locked = byTestId(section, "stats-badge-paw-parade");
-    expect(locked).toHaveAttribute("data-earned", "false");
-    expect(locked).toHaveTextContent("locked");
-    expect(locked).toHaveTextContent("finish 200 tests");
     // 6 days in a row: three in a row, not a week
-    expect(byTestId(section, "stats-badge-three-in-a-row")).toHaveAttribute(
+    expect(byTestId(badges, "stats-badge-three-in-a-row")).toHaveAttribute(
       "data-earned",
       "true",
     );
+    // far-off locked badges sit behind "show all"
+    expect(byTestId(badges, "stats-badge-flying-paws")).toBeNull();
+    const toggle = byTestId(badges, "stats-badges-toggle") as HTMLElement;
+    expect(toggle.tagName).toBe("BUTTON");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls", "stats-badges");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(byTestId(badges, "stats-badge-flying-paws")).not.toBeNull();
+    const locked = byTestId(badges, "stats-badge-paw-parade");
+    expect(locked).toHaveAttribute("data-earned", "false");
+    expect(locked).toHaveTextContent("locked");
+    expect(locked).toHaveTextContent("finish 200 tests");
+    // icons: text colour (locked dimmed), never main or sub
+    for (const icon of badges.querySelectorAll(
+      "[data-testid=stats-badge-icon]",
+    )) {
+      expect(icon.className).toMatch(/\btext-text(\/70)?\b/);
+      expect(icon.className).not.toMatch(/text-(main|sub)\b/);
+    }
+    // two columns on phones
+    expect(byTestId(badges, "stats-badges")).toHaveClass("grid-cols-2");
     // viewing works it out from history but writes nothing
     expect(localStorage.getItem(STATS_STORAGE_KEY)).toBe(raw);
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("progress: level card under the tiles, badges further down", () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(6)));
+    const { container } = render(() => <StatsPage />);
+    const order = [
+      container.querySelector("[data-testid=stats-tile]"),
+      byTestId(container, "stats-progress"),
+      byTestId(container, "stats-badges-section"),
+      byTestId(container, "stats-recent"),
+    ];
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1]).not.toBeNull();
+      expect(
+        (order[i - 1] as Node).compareDocumentPosition(order[i] as Node) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
+
+  it("saved stats this build can't read: a notice to reset, no empty state", () => {
+    const bad = JSON.stringify({ ...emptyStats(), v: 2 });
+    localStorage.setItem(STATS_STORAGE_KEY, bad);
+    const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-unreadable")).not.toBeNull();
+    expect(byTestId(container, "stats-empty")).toBeNull();
+    expect(localStorage.getItem(STATS_STORAGE_KEY)).toBe(bad);
   });
 
   it("progress: every /stats section heading uses text-text", () => {
@@ -293,8 +341,12 @@ describe("StatsPage", () => {
     const saved = JSON.parse(
       localStorage.getItem(STATS_STORAGE_KEY) ?? "null",
     ) as StatsStore;
-    expect(saved.progress?.tests).toBe(5);
-    expect(saved.progress?.badges).toHaveProperty("first-paw");
     expect(saved.results).toHaveLength(5);
+    expect(Object.keys(saved)).not.toContain("progress");
+    const progress = JSON.parse(
+      localStorage.getItem(PROGRESS_STORAGE_KEY) ?? "null",
+    ) as { tests: number; badges: Record<string, number> };
+    expect(progress.tests).toBe(5);
+    expect(progress.badges).toHaveProperty("first-paw");
   });
 });
