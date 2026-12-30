@@ -22,7 +22,8 @@ type RecordInput = Pick<
   | "acc"
   | "consistency"
   | "testDuration"
->;
+> &
+  Partial<Pick<CompletedEvent, "funbox" | "bailedOut">>;
 
 const clampPercent = (n: number): number => Math.min(100, Math.max(0, n));
 
@@ -64,7 +65,10 @@ export function recordStatsResult(
             ),
             eventLog.context.targetWords,
           );
-    return saveResult(toStatsResult(ce), keys, dailyDay);
+    return saveResult(toStatsResult(ce), keys, dailyDay, {
+      funbox: ce.funbox,
+      bailedOut: ce.bailedOut,
+    });
   } catch (e) {
     console.error("personal stats: could not record result", e);
     return false;

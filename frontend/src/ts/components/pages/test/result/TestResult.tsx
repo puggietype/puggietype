@@ -15,6 +15,8 @@ import { isAuthAvailable } from "../../../../firebase";
 import { useRefWithUtils } from "../../../../hooks/useRefWithUtils";
 import { isAgeConfirmed } from "../../../../multiplayer/age-gate";
 import { MULTIPLAYER_ENABLED } from "../../../../multiplayer/flags";
+import { hasGain } from "../../../../progress/progress";
+import { lastProgressGain, progressEnabled } from "../../../../progress/state";
 import { getIsScreenshotting, isAuthenticated } from "../../../../states/core";
 import { getGlarsesMode } from "../../../../states/glarses-mode";
 import { resultState } from "../../../../states/result";
@@ -23,6 +25,7 @@ import {
   getLastResult,
   isTestInvalid,
 } from "../../../../states/test";
+import { isStatsOptIn } from "../../../../stats/opt-in";
 import { restart, retrySavingResult } from "../../../../test/test-logic";
 import { setResultElement } from "../../../../test/test-ui";
 import { cn } from "../../../../utils/cn";
@@ -33,6 +36,7 @@ import {
 import { Button } from "../../../common/Button";
 import { Fa } from "../../../common/Fa";
 import { DailyResultBanner } from "./DailyResultBanner";
+import { ProgressResultNote } from "./ProgressResultNote";
 import { ResultButtons } from "./ResultButtons";
 import { ResultGuidePrompt } from "./ResultGuidePrompt";
 import { ResultMainStats } from "./ResultMainStats";
@@ -120,6 +124,21 @@ export function TestResult(): JSXElement {
                 }
               >
                 {(run) => <DailyResultBanner run={run()} />}
+              </Show>
+              {/* below the main stats: never shifts them */}
+              <Show
+                when={(() => {
+                  const gain = lastProgressGain();
+                  return !getIsScreenshotting() &&
+                    progressEnabled() &&
+                    isStatsOptIn() &&
+                    gain?.t === test().result.timestamp &&
+                    hasGain(gain)
+                    ? gain
+                    : undefined;
+                })()}
+              >
+                {(gain) => <ProgressResultNote gain={gain()} />}
               </Show>
               {/* leaderboards are time and words only: no prompt for a daily */}
               <Show when={lastDailyRun()?.t !== test().result.timestamp}>

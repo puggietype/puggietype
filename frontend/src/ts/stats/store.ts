@@ -102,6 +102,8 @@ export const StatsStoreSchema = z
       .refine(maxKeys(MAX_DAILY), "too many daily entries")
       .optional(),
   })
+  // known fields stay strict; unknown top-level keys are split off before
+  // this runs (see readStats)
   .strict();
 export type StatsStore = z.infer<typeof StatsStoreSchema>;
 
@@ -248,13 +250,59 @@ export function addDaily(
   });
 }
 
-/** corrupt, unknown or wrong-version data reads as empty */
-export function parseStats(raw: string | null): StatsStore {
-  if (raw === null) return emptyStats();
+/**
+ * top-level keys this build never keeps in puggie-stats: "progress" was
+ * written there by an unreleased build and makes older builds (strict schema)
+ * read the whole store as empty. Progress lives in "puggie-progress" now.
+ */
+const DROPPED_KEYS: readonly string[] = ["progress"];
+
+const KNOWN_KEYS = new Set(Object.keys(StatsStoreSchema.shape));
+
+export type StatsRead =
+  | { kind: "missing" }
+  /** `extra`: unknown top-level keys (a newer build's), kept on write */
+  | { kind: "ok"; store: StatsStore; extra: Record<string, unknown> }
+  /** saved but not readable (corrupt, newer version): never overwritten */
+  | { kind: "unreadable" };
+
+/**
+ * reads raw puggie-stats. Known fields are checked as strictly as ever;
+ * unknown top-level keys don't fail the read, they're split off into `extra`.
+ */
+export function readStats(raw: string | null): StatsRead {
+  if (raw === null) return { kind: "missing" };
+  let json: unknown;
   try {
-    const parsed = StatsStoreSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : emptyStats();
+    json = JSON.parse(raw);
   } catch {
-    return emptyStats();
+    return { kind: "unreadable" };
   }
+  if (typeof json !== "object" || json === null || Array.isArray(json)) {
+    return { kind: "unreadable" };
+  }
+  const known: Record<string, unknown> = {};
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(json)) {
+    if (KNOWN_KEYS.has(k)) known[k] = v;
+    else if (!DROPPED_KEYS.includes(k)) extra[k] = v;
+  }
+  const parsed = StatsStoreSchema.safeParse(known);
+  return parsed.success
+    ? { kind: "ok", store: parsed.data, extra }
+    : { kind: "unreadable" };
+}
+
+/** puggie-stats JSON: `store` plus the unknown keys it was read with */
+export function serializeStats(
+  store: StatsStore,
+  extra: Record<string, unknown> = {},
+): string {
+  return JSON.stringify({ ...extra, ...store });
+}
+
+/** the stored data, or empty when missing or unreadable (display only) */
+export function parseStats(raw: string | null): StatsStore {
+  const read = readStats(raw);
+  return read.kind === "ok" ? read.store : emptyStats();
 }

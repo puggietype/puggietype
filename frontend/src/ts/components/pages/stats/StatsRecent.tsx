@@ -20,7 +20,7 @@ export function StatsRecent(props: { results: StatsResult[] }): JSXElement {
         id="stats-recent-title"
         text={copy.title}
         fa={{ icon: "fa-history" }}
-        class="pb-0 text-[1.5em]"
+        class="pb-0 text-[1.5em] text-text"
       />
       <div
         class="overflow-x-auto rounded-lg bg-sub-alt"

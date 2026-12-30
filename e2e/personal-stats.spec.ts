@@ -9,6 +9,8 @@ import { skipNgrokWarning } from "./tunnel";
 
 const KEY = "puggie-stats";
 const OPT_IN = "puggie-stats-enabled";
+/** levels and badges (progressLevels); written and reset with puggie-stats */
+const PROGRESS = "puggie-progress";
 /** no ?flags=: the shipped default (flag on, keep stats off) */
 const ON = "";
 const OFF = "?flags=none";
@@ -157,6 +159,14 @@ test("seeded: every section, table toggle, reset to the empty state", async ({
     });
   }
 
+  await page.evaluate(
+    (k) =>
+      localStorage.setItem(
+        k,
+        JSON.stringify({ v: 1, tests: 1, badges: {}, last: { t: 1, wpm: 1 } }),
+      ),
+    PROGRESS,
+  );
   await page.getByTestId("stats-reset").click();
   await expect(
     page.getByText(/^Delete your stats saved on this device\?/),
@@ -166,6 +176,7 @@ test("seeded: every section, table toggle, reset to the empty state", async ({
   await expect(page.getByText("your stats were reset")).toBeVisible();
   await expect(heading(page)).toBeFocused();
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  expect(await stored(page, PROGRESS)).toBeNull();
   // reset keeps the keep stats choice
   expect(await stored(page, OPT_IN)).toBe("true");
   await expect(
@@ -187,6 +198,7 @@ test("keep stats: off by default, on records, off stops and keeps data", async (
   // default off: the link still shows, but finishing a test stores nothing
   await finishWords10(page);
   expect(await stored(page, KEY)).toBeNull();
+  expect(await stored(page, PROGRESS)).toBeNull();
   expect(await stored(page, OPT_IN)).toBeNull();
   const link = page.getByTestId("result-view-stats");
   await expect(link).toHaveText("view stats");
@@ -269,6 +281,7 @@ test("settings: keep stats switch and reset (keeps the choice)", async ({
   await page.getByRole("button", { name: "reset", exact: true }).click();
   await expect(page.getByText("your stats were reset")).toBeVisible();
   expect(await stored(page, KEY)).toBeNull();
+  expect(await stored(page, PROGRESS)).toBeNull();
   expect(await stored(page, OPT_IN)).toBe("true");
 });
 
@@ -285,6 +298,7 @@ test("?flags=none (flag off): /stats is a 404, no nav item, nothing stored", asy
   await finishWords10(page);
   await expect(page.getByTestId("result-view-stats")).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  expect(await stored(page, PROGRESS)).toBeNull();
   expect(await stored(page, OPT_IN)).toBeNull();
 
   await page.goto(`/stats${OFF}`);
@@ -472,6 +486,7 @@ test("kids guide, then a test in the same tab: nothing recorded", async ({
   await finishWords10(page);
   await expect(page.getByTestId("result-view-stats")).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  expect(await stored(page, PROGRESS)).toBeNull();
 });
 
 /** WCAG contrast of a node's text against the first opaque background up the tree */

@@ -31,7 +31,7 @@ export function StatsBests(props: { pbs: StatsStore["pbs"] }): JSXElement {
         id="stats-bests-title"
         text={statsCopy.bests.title}
         fa={{ icon: "fa-crown" }}
-        class="pb-0 text-[1.5em]"
+        class="pb-0 text-[1.5em] text-text"
       />
       <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
         <For each={pbCards(props.pbs)}>

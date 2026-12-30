@@ -1,18 +1,25 @@
-import { createSignal, JSXElement, lazy, Show } from "solid-js";
+import { createMemo, createSignal, JSXElement, lazy, Show } from "solid-js";
 
 import { refreshDailyStore } from "../../../daily/session";
 import { isFlagEnabled } from "../../../multiplayer/feature-flags";
+import { progressEnabled } from "../../../progress/state";
 import { statsCopy } from "../../../stats/copy";
 import { isStatsOptIn } from "../../../stats/opt-in";
-import { loadStats } from "../../../stats/storage";
+import {
+  isStatsUnreadable,
+  loadProgress,
+  loadStats,
+} from "../../../stats/storage";
 import { emptyStats, StatsStore } from "../../../stats/store";
 import { Button } from "../../common/Button";
 import { showResetStatsModal } from "./reset-stats-modal";
 import { StartTestButton } from "./StartTestButton";
+import { StatsBadges } from "./StatsBadges";
 import { StatsBests } from "./StatsBests";
 import { StatsChart } from "./StatsChart";
 import { StatsDaily } from "./StatsDaily";
 import { StatsOptIn } from "./StatsOptIn";
+import { StatsProgress } from "./StatsProgress";
 import { StatsRecent } from "./StatsRecent";
 import { StatsStreak } from "./StatsStreak";
 import { StatsTiles } from "./StatsTiles";
@@ -32,11 +39,19 @@ export function StatsPage(): JSXElement {
   let headingRef: HTMLHeadingElement | undefined;
   const now = Date.now();
   const hasTests = (): boolean => store().results.length > 0;
+  const [unreadable, setUnreadable] = createSignal(isStatsUnreadable());
+  const showProgress = (): boolean =>
+    progressEnabled() && isStatsOptIn() && hasTests();
+  // read only: worked out from history when nothing is saved yet
+  const progress = createMemo(() =>
+    showProgress() ? loadProgress(store(), now) : undefined,
+  );
 
   const reset = (): void => {
     showResetStatsModal(
       () => {
         setStore(emptyStats());
+        setUnreadable(false);
         refreshDailyStore();
       },
       () => headingRef?.focus(),
@@ -68,27 +83,45 @@ export function StatsPage(): JSXElement {
       <Show when={isFlagEnabled("dailyChallenge") && isStatsOptIn()}>
         <StatsDaily store={store()} now={now} />
       </Show>
+      <Show when={unreadable()}>
+        <section
+          class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-4"
+          role="status"
+          data-testid="stats-unreadable"
+        >
+          <p>{statsCopy.unreadable}</p>
+          <Button
+            text={statsCopy.reset.button}
+            fa={{ icon: "fa-trash" }}
+            class="min-h-11"
+            danger
+            onClick={reset}
+          />
+        </section>
+      </Show>
       <Show
         when={hasTests()}
         fallback={
-          <Show
-            when={isStatsOptIn()}
-            fallback={
+          <Show when={!unreadable()}>
+            <Show
+              when={isStatsOptIn()}
+              fallback={
+                <section
+                  class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-6"
+                  data-testid="stats-off-empty"
+                >
+                  <p>{statsCopy.optIn.offEmpty}</p>
+                </section>
+              }
+            >
               <section
                 class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-6"
-                data-testid="stats-off-empty"
+                data-testid="stats-empty"
               >
-                <p>{statsCopy.optIn.offEmpty}</p>
+                <p>{statsCopy.empty}</p>
+                <StartTestButton text={statsCopy.start} />
               </section>
-            }
-          >
-            <section
-              class="grid justify-items-start gap-4 rounded-lg bg-sub-alt p-6"
-              data-testid="stats-empty"
-            >
-              <p>{statsCopy.empty}</p>
-              <StartTestButton text={statsCopy.start} />
-            </section>
+            </Show>
           </Show>
         }
       >
@@ -97,6 +130,7 @@ export function StatsPage(): JSXElement {
           now={now}
           streakHint={isFlagEnabled("dailyChallenge") && isStatsOptIn()}
         />
+        <Show when={progress()}>{(p) => <StatsProgress progress={p()} />}</Show>
         <StatsChart
           kind="speed"
           results={store().results}
@@ -122,6 +156,7 @@ export function StatsPage(): JSXElement {
             <StatsWeakKeys keys={store().keys} />
           </div>
         </div>
+        <Show when={progress()}>{(p) => <StatsBadges progress={p()} />}</Show>
         <StatsRecent results={store().results} />
       </Show>
       <Show when={hasTests()}>

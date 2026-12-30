@@ -22,6 +22,7 @@ export const FEATURE_FLAGS = [
   "personalStats",
   "privateNicknames",
   "dailyChallenge",
+  "progressLevels",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
@@ -34,7 +35,9 @@ export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
  * section live first); nothing is saved until the player turns on "keep stats
  * on this device", and ?flags=none or a list without it turns the page off.
  * dailyChallenge is default-on (Dec 2026); ?flags=none, a ?flags= list
- * without it and VITE_FLAGS turn it off.
+ * without it and VITE_FLAGS turn it off. progressLevels is default-on (Dec
+ * 2026) and also needs personalStats; ?flags=none, a ?flags= list without it
+ * and VITE_FLAGS turn it off.
  */
 export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
 
