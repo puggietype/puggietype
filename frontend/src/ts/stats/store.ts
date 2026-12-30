@@ -9,6 +9,8 @@ export const MAX_RESULTS = 1000;
 export const MAX_PBS = 200;
 export const MAX_DAYS = 400;
 export const MAX_KEYS = 96;
+/** daily challenge bests kept (one per UTC day) */
+export const MAX_DAILY = 400;
 export const MAX_STATS_BYTES = 256 * 1024;
 
 export const STATS_MODES = ["time", "words", "quote", "custom", "zen"] as const;
@@ -60,6 +62,18 @@ const KeyTotalsSchema = z.tuple([
   z.number().int().nonnegative(),
 ]);
 
+const DailyBestSchema = z
+  .object({
+    wpm: nonneg,
+    raw: nonneg,
+    acc: percent,
+    con: percent.nullable(),
+    attempts: z.number().int().positive(),
+    t: nonneg,
+  })
+  .strict();
+export type DailyBest = z.infer<typeof DailyBestSchema>;
+
 const maxKeys =
   (max: number) =>
   (record: Record<string, unknown>): boolean =>
@@ -82,6 +96,11 @@ export const StatsStoreSchema = z
         KeyTotalsSchema,
       )
       .refine(maxKeys(MAX_KEYS), "too many keys"),
+    /** daily challenge best + attempt count per UTC day (no quote id) */
+    daily: z
+      .record(z.string().regex(DAY_RE), DailyBestSchema)
+      .refine(maxKeys(MAX_DAILY), "too many daily entries")
+      .optional(),
   })
   .strict();
 export type StatsStore = z.infer<typeof StatsStoreSchema>;
@@ -192,6 +211,40 @@ export function addResult(
     pbs,
     days: addDay(store.days, localDay(result.t)),
     keys: mergeKeys(store.keys, keys),
+    ...(store.daily === undefined ? {} : { daily: store.daily }),
+  });
+}
+
+/**
+ * counts `attempts` daily challenge runs for UTC `day` and keeps the better
+ * of `best` and the saved best. Keeps the newest MAX_DAILY days.
+ */
+export function addDaily(
+  store: StatsStore,
+  day: string,
+  best: StatsPb,
+  attempts = 1,
+): StatsStore {
+  if (!DAY_RE.test(day) || attempts < 1) return store;
+  const prev = store.daily?.[day];
+  const keep: StatsPb =
+    prev === undefined || beatsPb(best, prev)
+      ? best
+      : {
+          wpm: prev.wpm,
+          raw: prev.raw,
+          acc: prev.acc,
+          con: prev.con,
+          t: prev.t,
+        };
+  const entries = Object.entries({
+    ...store.daily,
+    [day]: { ...keep, attempts: (prev?.attempts ?? 0) + attempts },
+  });
+  entries.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return capBytes({
+    ...store,
+    daily: Object.fromEntries(entries.slice(-MAX_DAILY)),
   });
 }
 

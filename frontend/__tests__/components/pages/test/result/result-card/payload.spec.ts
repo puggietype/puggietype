@@ -6,6 +6,7 @@ import {
   resultCardAlt,
   resultCardCaption,
   resultCardFilename,
+  type ResultCardPayload,
   type ResultCardSource,
 } from "../../../../../../src/ts/components/pages/test/result/result-card/payload";
 import { Formatting } from "../../../../../../src/ts/utils/format";
@@ -185,6 +186,50 @@ describe("caption, alt and filename", () => {
     );
     expect(resultCardFilename()).toMatch(
       /^puggietype-result-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.png$/,
+    );
+  });
+});
+
+describe("daily challenge card", () => {
+  const daily = (bestToday: boolean): ResultCardPayload =>
+    buildResultCardPayload(
+      source({ mode: "quote", mode2: "1234", timestamp }),
+      {
+        character: "puggie",
+        formatting: wpm,
+        handle: undefined,
+        daily: { day: "2026-12-29", bestToday },
+      },
+    );
+
+  it("labels the UTC day and the best-today badge", () => {
+    expect(daily(true).daily).toEqual({
+      label: "daily challenge · Dec 29, 2026",
+      bestToday: true,
+    });
+    expect(
+      buildResultCardPayload(source(), {
+        character: "puggie",
+        formatting: wpm,
+        handle: undefined,
+      }).daily,
+    ).toBeUndefined();
+  });
+
+  it("caption and alt", () => {
+    expect(resultCardCaption(daily(true))).toBe(
+      "daily challenge · Dec 29, 2026 • 72 WPM • 97% acc • best today on puggietype.com",
+    );
+    expect(
+      resultCardCaption({ ...daily(false), handle: "Sleepy Pug 42" }),
+    ).toBe(
+      "daily challenge · Dec 29, 2026 • 72 WPM • 97% acc • Sleepy Pug 42 on puggietype.com",
+    );
+    expect(resultCardCaption(daily(true))).not.toMatch(
+      /https?:|\?|@|#|utm|verified|official/i,
+    );
+    expect(resultCardAlt(daily(true))).toBe(
+      "PuggieType result: daily challenge · Dec 29, 2026, 72 WPM, 97 percent accuracy, raw 80, quote, best today.",
     );
   });
 });

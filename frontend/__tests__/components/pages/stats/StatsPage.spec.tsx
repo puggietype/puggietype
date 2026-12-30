@@ -116,6 +116,15 @@ describe("StatsPage", () => {
     expect(byTestId(container, "stats-weak-keys")).toHaveTextContent("e");
   });
 
+  it("streak tile: hint sets it apart from the daily streak above", () => {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(3)));
+    const { container } = render(() => <StatsPage />);
+    expect(byTestId(container, "stats-daily")).not.toBeNull();
+    expect(byTestId(container, "stats-tile-hint")).toHaveTextContent(
+      statsCopy.streak.currentHint,
+    );
+  });
+
   it("charts: labelled image, toggles to a real table and back", () => {
     localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(seeded(25)));
     const { container } = render(() => <StatsPage />);
@@ -146,7 +155,7 @@ describe("StatsPage", () => {
     fireEvent.click(byTestId(container, "stats-reset") as HTMLElement);
     const options = modal.last;
     expect(options?.text).toBe(
-      "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
+      "Delete your stats saved on this device? This removes your test history, bests, daily challenge bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     );
 
     const result = await options?.execFn({});
@@ -212,6 +221,9 @@ describe("StatsPage", () => {
     expect(byTestId(container, "stats-off-empty")).toBeNull();
     expect(byTestId(container, "stats-speed")).not.toBeNull();
     expect(byTestId(container, "stats-reset")).not.toBeNull();
+    // no daily card, so the streak tile needs no hint
+    expect(byTestId(container, "stats-daily")).toBeNull();
+    expect(byTestId(container, "stats-tile-hint")).toBeNull();
     fireEvent.click(byTestId(container, "stats-opt-in-on") as HTMLElement);
     expect(byTestId(container, "stats-off-notice")).toBeNull();
   });

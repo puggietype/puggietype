@@ -7,6 +7,7 @@ import * as Caret from "./caret";
 import * as Misc from "../utils/misc";
 import * as Strings from "../utils/strings";
 import * as CompositionState from "../legacy-states/composition";
+import { isDailyActive } from "../daily/controller";
 import * as ResultWordHighlight from "../components/pages/test/result/result-word-highlight";
 import { debounce, throttle } from "throttle-debounce";
 import { ModifierKeys } from "../constants/modifier-keys";
@@ -110,9 +111,26 @@ export function focusWords(force = false): void {
   focusInputElement(true);
   if (isTestActive()) {
     keepWordsInputInTheCenter(true);
+  } else if (isDailyActive()) {
+    scrollTopmostKeepingInView(typingTestEl().native);
   } else {
     Misc.scrollToCenterOrTop(typingTestEl().native);
   }
+}
+
+/**
+ * daily: smallest scroll that still shows all of `el`, so the header, test
+ * config and daily bar above it stay on screen whenever they fit (short phones,
+ * "try again" from a long result page)
+ */
+function scrollTopmostKeepingInView(el: HTMLElement): void {
+  const rect = el.getBoundingClientRect();
+  const top = rect.top + window.scrollY;
+  const target = Math.min(
+    top,
+    Math.max(0, top + rect.height - window.innerHeight),
+  );
+  if (Math.abs(target - window.scrollY) > 1) window.scrollTo({ top: target });
 }
 
 function keepWordsInputInTheCenter(force = false): void {

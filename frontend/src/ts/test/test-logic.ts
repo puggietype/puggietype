@@ -159,7 +159,10 @@ import {
   isRaceRestartLocked,
 } from "../multiplayer/engine-hooks";
 import { recordSoloPace } from "../multiplayer/recent-pace";
-import { recordStatsResult } from "../stats/record";
+import { markDailyTestStart, takeDailyRunDay } from "../daily/controller";
+import { recordDailyRun } from "../daily/session";
+import { recordStatsResult, toStatsResult } from "../stats/record";
+import { toPb } from "../stats/storage";
 import { sendSoloCompleted } from "../analytics/solo-completed";
 import { getAccountUser } from "../accounts/state";
 
@@ -183,6 +186,7 @@ export function startTest(now: number): boolean {
     }
   } catch (e) {}
   GhostCaret.start(now);
+  markDailyTestStart();
   //use a recursive self-adjusting timer to avoid time drift
   void TestTimer.start(now);
   TestUI.onTestStart();
@@ -1056,7 +1060,20 @@ export async function finish(difficultyFailed = false): Promise<void> {
   if (!dontSave) GhostCaret.recordResult(completedEvent, eventLog);
 
   // personal stats hook (personalStats flag): saved on the device, never throws
-  if (!dontSave) recordStatsResult(completedEvent, eventLog);
+  // daily challenge hook (dailyChallenge flag): the run counts for the day
+  // of its quote; saved with the stats above only while keep stats is on.
+  // A bailed out run didn't type the whole quote, so it isn't an attempt.
+  const dailyRunDay = takeDailyRunDay(completedEvent);
+  const dailyDay = completedEvent.bailedOut ? undefined : dailyRunDay;
+  if (!dontSave) {
+    if (dailyDay === undefined) {
+      recordStatsResult(completedEvent, eventLog);
+    } else {
+      recordDailyRun(dailyDay, toPb(toStatsResult(completedEvent)), () =>
+        recordStatsResult(completedEvent, eventLog, dailyDay),
+      );
+    }
+  }
 
   // accounts hook (VITE_FEATURE_ACCOUNTS): personal best, fire and forget
   if (

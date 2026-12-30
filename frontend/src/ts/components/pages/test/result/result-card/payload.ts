@@ -2,6 +2,8 @@ import type { TypingSpeedUnit } from "@monkeytype/schemas/configs";
 
 import { format } from "date-fns/format";
 
+import { formatUtcDayLabel } from "../../../../../daily/picker";
+
 import type { Character } from "../../../../../multiplayer/protocol";
 import type { CompletedResult } from "../../../../../states/test";
 import type { Formatting } from "../../../../../utils/format";
@@ -26,6 +28,8 @@ export type ResultCardPayload = {
   site: typeof CARD_SITE;
   /** the accounts API displayName, only after opt-in */
   handle?: string;
+  /** a daily challenge run: "daily challenge · Dec 29, 2026" (UTC day) */
+  daily?: { label: string; bestToday: boolean };
 };
 
 export type ResultCardSource = Pick<
@@ -40,6 +44,11 @@ export type ResultCardSource = Pick<
   | "language"
   | "timestamp"
 >;
+
+/** "daily challenge · Dec 29, 2026" */
+export function dailyCardLabel(day: string): string {
+  return `daily challenge · ${formatUtcDayLabel(day)}`;
+}
 
 const QUOTE_GROUPS = ["short", "medium", "long", "thicc"];
 
@@ -82,6 +91,8 @@ export function buildResultCardPayload(
     formatting: Formatting;
     handle: string | undefined;
     quoteGroup?: number;
+    /** the run's UTC challenge day and whether it is that day's best */
+    daily?: { day: string; bestToday: boolean };
   },
 ): ResultCardPayload {
   const f = options.formatting;
@@ -99,11 +110,22 @@ export function buildResultCardPayload(
   };
   const handle = cleanHandle(options.handle);
   if (handle !== undefined) payload.handle = handle;
+  if (options.daily !== undefined) {
+    payload.daily = {
+      label: dailyCardLabel(options.daily.day),
+      bestToday: options.daily.bestToday,
+    };
+  }
   return payload;
 }
 
 /** native share text: stats and the plain host, no link, tags or mentions */
 export function resultCardCaption(p: ResultCardPayload): string {
+  if (p.daily !== undefined) {
+    const best = p.daily.bestToday ? " • best today" : "";
+    const by = p.handle !== undefined ? ` • ${p.handle}` : "";
+    return `${p.daily.label} • ${p.speed} ${p.unit.toUpperCase()} • ${p.accuracy} acc${best}${by} on ${p.site}`;
+  }
   const stats = `${p.speed} ${p.unit.toUpperCase()} • ${p.accuracy} acc • ${p.testType}`;
   const by = p.handle !== undefined ? ` • ${p.handle}` : "";
   return `${stats}${by} on ${p.site}`;
@@ -119,6 +141,11 @@ export function resultCardAlt(p: ResultCardPayload): string {
     p.testType,
     p.date,
   ];
+  if (p.daily !== undefined) {
+    parts.splice(0, 0, p.daily.label);
+    parts.splice(parts.indexOf(p.date), 1);
+    if (p.daily.bestToday) parts.push("best today");
+  }
   if (p.handle !== undefined) parts.push(p.handle);
   return `PuggieType result: ${parts.join(", ")}.`;
 }

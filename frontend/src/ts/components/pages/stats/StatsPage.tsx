@@ -1,5 +1,7 @@
 import { createSignal, JSXElement, lazy, Show } from "solid-js";
 
+import { refreshDailyStore } from "../../../daily/session";
+import { isFlagEnabled } from "../../../multiplayer/feature-flags";
 import { statsCopy } from "../../../stats/copy";
 import { isStatsOptIn } from "../../../stats/opt-in";
 import { loadStats } from "../../../stats/storage";
@@ -9,6 +11,7 @@ import { showResetStatsModal } from "./reset-stats-modal";
 import { StartTestButton } from "./StartTestButton";
 import { StatsBests } from "./StatsBests";
 import { StatsChart } from "./StatsChart";
+import { StatsDaily } from "./StatsDaily";
 import { StatsOptIn } from "./StatsOptIn";
 import { StatsRecent } from "./StatsRecent";
 import { StatsStreak } from "./StatsStreak";
@@ -32,7 +35,10 @@ export function StatsPage(): JSXElement {
 
   const reset = (): void => {
     showResetStatsModal(
-      () => setStore(emptyStats()),
+      () => {
+        setStore(emptyStats());
+        refreshDailyStore();
+      },
       () => headingRef?.focus(),
     );
   };
@@ -59,6 +65,9 @@ export function StatsPage(): JSXElement {
           {statsCopy.optIn.offNotice}
         </p>
       </Show>
+      <Show when={isFlagEnabled("dailyChallenge") && isStatsOptIn()}>
+        <StatsDaily store={store()} now={now} />
+      </Show>
       <Show
         when={hasTests()}
         fallback={
@@ -83,7 +92,11 @@ export function StatsPage(): JSXElement {
           </Show>
         }
       >
-        <StatsTiles store={store()} now={now} />
+        <StatsTiles
+          store={store()}
+          now={now}
+          streakHint={isFlagEnabled("dailyChallenge") && isStatsOptIn()}
+        />
         <StatsChart
           kind="speed"
           results={store().results}

@@ -3,9 +3,16 @@ import { ComponentProps, For, JSXElement, Show } from "solid-js";
 import { configMetadata } from "../../../config/metadata";
 import { setConfig, setQuoteLengthAll } from "../../../config/setters";
 import { getConfig } from "../../../config/store";
+import {
+  enterDaily,
+  isDailyActive,
+  isDailyAvailable,
+  leaveDaily,
+} from "../../../daily/controller";
 import { restartTestEvent } from "../../../events/test";
 import { createEffectOn } from "../../../hooks/effects";
 import { useRefWithUtils } from "../../../hooks/useRefWithUtils";
+import { selfPillText } from "../../../multiplayer/self-highlight";
 import { isAuthenticated } from "../../../states/core";
 import { showModal } from "../../../states/modals";
 import {
@@ -13,6 +20,7 @@ import {
   getFocus,
   isTestRestarting,
 } from "../../../states/test";
+import { getTheme } from "../../../states/theme";
 import { FaObject } from "../../../types/font-awesome";
 import { areUnsortedArraysEqual } from "../../../utils/arrays";
 import { cn } from "../../../utils/cn";
@@ -48,26 +56,61 @@ export function TestConfig(): JSXElement {
         <Mode />
         <Mode2 />
       </div>
-      <Button
-        class={cn(
-          "mx-auto flex place-self-center px-4 py-2 text-sub md:hidden",
-          "transition-opacity duration-125",
-          getResultVisible() ? "pointer-events-none opacity-0" : "",
-        )}
-        tabIndex={getResultVisible() ? -1 : undefined}
-        ariaHidden={getResultVisible()}
-        dataset={{ "data-testid": "mobile-test-settings" }}
-        variant="button"
-        onClick={() => {
-          showModal("MobileTestConfig");
-        }}
-        text="test settings"
-        fa={{
-          icon: "fa-cog",
-        }}
-      />
+      <div
+        class="mx-auto flex flex-wrap justify-center gap-2 place-self-center md:hidden"
+        style={{ "--pill-on-main-text": selfPillText(getTheme()) }}
+      >
+        <Button
+          class={mobilePillClass()}
+          tabIndex={getResultVisible() ? -1 : undefined}
+          ariaHidden={getResultVisible()}
+          dataset={{ "data-testid": "mobile-test-settings" }}
+          variant="button"
+          onClick={() => {
+            showModal("MobileTestConfig");
+          }}
+          text="test settings"
+          fa={{
+            icon: "fa-cog",
+          }}
+        />
+        <Show when={isDailyAvailable()}>
+          <Button
+            class={mobilePillClass(isDailyActive())}
+            tabIndex={getResultVisible() ? -1 : undefined}
+            ariaHidden={getResultVisible()}
+            ariaPressed={isDailyActive()}
+            active={isDailyActive()}
+            dataset={{ "data-testid": "mobile-daily-toggle" }}
+            variant="button"
+            onClick={toggleDaily}
+            text="daily"
+            fa={{
+              icon: "fa-calendar-day",
+            }}
+          />
+        </Show>
+      </div>
     </>
   );
+}
+
+/**
+ * mobile pills: muted text; an active pill (bg-main) uses selfPillText via
+ * --pill-on-main-text: the theme bg where it reads on main, else text/black/white
+ */
+export function mobilePillClass(active = false): string {
+  return cn(
+    "flex px-4 py-2 transition-opacity duration-125",
+    active ? "[--themable-button-text:var(--pill-on-main-text)]" : "text-sub",
+    getResultVisible() ? "pointer-events-none opacity-0" : "",
+  );
+}
+
+function toggleDaily(): void {
+  if (isTestRestarting()) return;
+  if (isDailyActive()) leaveDaily({ restart: true });
+  else enterDaily();
 }
 
 function TCButton(props: {
@@ -75,6 +118,8 @@ function TCButton(props: {
   fa?: FaObject;
   text?: string;
   ariaLabel?: string;
+  ariaPressed?: boolean;
+  dataset?: Record<string, string>;
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -86,6 +131,8 @@ function TCButton(props: {
       fa={props.fa ? { ...props.fa, fixedWidth: true } : undefined}
       text={props.text}
       ariaLabel={props.ariaLabel}
+      ariaPressed={props.ariaPressed}
+      dataset={props.dataset}
       active={props.active}
       onClick={() => {
         if (isTestRestarting()) return;
@@ -148,14 +195,26 @@ function Mode(): JSXElement {
               configMetadata.mode.optionsMetadata?.[modeOption]
                 ?.displayString ?? modeOption
             }
-            active={getConfig.mode === modeOption}
+            active={getConfig.mode === modeOption && !isDailyActive()}
             onClick={() => {
-              setConfig("mode", modeOption);
+              // any mode pick leaves the daily (incl. regular quotes)
+              if (isDailyActive()) leaveDaily({ mode: modeOption });
+              else setConfig("mode", modeOption);
               restartTestEvent.dispatch();
             }}
           />
         )}
       </For>
+      <Show when={isDailyAvailable()}>
+        <TCButton
+          fa={{ icon: "fa-calendar-day" }}
+          text="daily"
+          ariaPressed={isDailyActive()}
+          active={isDailyActive()}
+          dataset={{ "data-testid": "daily-toggle" }}
+          onClick={toggleDaily}
+        />
+      </Show>
     </div>
   );
 }
@@ -229,19 +288,28 @@ function Mode2(): JSXElement {
 
   return (
     <div class="relative grid w-max" ref={wrapperRef}>
+      {/* hidden during the daily: no quote length applies to it */}
       <Anime
-        class="grid"
+        class={cn("grid", isDailyActive() && "pointer-events-none")}
         animation={{
-          opacity: getConfig.mode === "zen" ? 0 : 1,
+          opacity: getConfig.mode === "zen" || isDailyActive() ? 0 : 1,
           // marginLeft:
           // getConfig.mode === "zen" ? "calc(-1*var(--card-gap))" : "0",
           duration: durationMs,
         }}
       >
-        <Mode2Time class={cn(cardClass, sClass)} ref={timeRef} />
-        <Mode2Words class={cn(cardClass, sClass)} ref={wordsRef} />
-        <Mode2Quote class={cn(cardClass, sClass)} ref={quoteRef} />
-        <Mode2Custom class={cn(cardClass, sClass)} ref={customRef} />
+        {/* contents: the cards stay grid items of the Anime wrapper */}
+        <div
+          class="contents"
+          inert={isDailyActive()}
+          aria-hidden={isDailyActive() ? "true" : undefined}
+          data-testid="test-config-mode2"
+        >
+          <Mode2Time class={cn(cardClass, sClass)} ref={timeRef} />
+          <Mode2Words class={cn(cardClass, sClass)} ref={wordsRef} />
+          <Mode2Quote class={cn(cardClass, sClass)} ref={quoteRef} />
+          <Mode2Custom class={cn(cardClass, sClass)} ref={customRef} />
+        </div>
       </Anime>
       <TCButton
         class={
@@ -331,7 +399,10 @@ function Mode2Quote(props: ComponentProps<"div">): JSXElement {
     <div {...props}>
       <TCButton
         text="all"
-        active={areUnsortedArraysEqual(getConfig.quoteLength, [0, 1, 2, 3])}
+        active={
+          !isDailyActive() &&
+          areUnsortedArraysEqual(getConfig.quoteLength, [0, 1, 2, 3])
+        }
         onClick={() => {
           setQuoteLengthAll();
           restartTestEvent.dispatch();
@@ -341,7 +412,10 @@ function Mode2Quote(props: ComponentProps<"div">): JSXElement {
         {({ text, length }) => (
           <TCButton
             text={text}
-            active={areUnsortedArraysEqual(getConfig.quoteLength, [length])}
+            active={
+              !isDailyActive() &&
+              areUnsortedArraysEqual(getConfig.quoteLength, [length])
+            }
             onClick={() => {
               setConfig("quoteLength", [length]);
               restartTestEvent.dispatch();

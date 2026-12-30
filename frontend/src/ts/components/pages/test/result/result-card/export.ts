@@ -1,4 +1,5 @@
 import { getAccountUser } from "../../../../../accounts/state";
+import { lastDailyRun } from "../../../../../daily/session";
 import { loadCharacter } from "../../../../../multiplayer/character-storage";
 import { getFormatting } from "../../../../../states/core";
 import {
@@ -47,6 +48,15 @@ export function cardHandle(showHandle: boolean): string | undefined {
 }
 
 /** the payload for the last solo result, or null when no card is offered */
+/** the daily day and best-today flag when the last result was a daily run */
+function dailyCardInfo(
+  timestamp: number,
+): { day: string; bestToday: boolean } | undefined {
+  const run = lastDailyRun();
+  if (run?.t !== timestamp) return undefined;
+  return { day: run.day, bestToday: run.bestToday };
+}
+
 export function currentCardPayload(
   showHandle = loadShowHandle(),
 ): ResultCardPayload | null {
@@ -58,6 +68,7 @@ export function currentCardPayload(
     formatting: getFormatting(),
     handle: cardHandle(showHandle),
     quoteGroup: resultState.details?.quote?.group,
+    daily: dailyCardInfo(result.timestamp),
   });
 }
 

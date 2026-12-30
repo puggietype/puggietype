@@ -9,6 +9,8 @@ export type ConfigEventKey =
 export type ConfigEventData = {
   nosave?: boolean;
   fullConfig?: Config;
+  /** fullConfigChange: applied by sync, not by the player */
+  background?: boolean;
 } & {
   [K in ConfigEventKey]?: K extends keyof Config
     ? { key: K; newValue: Config[K]; previousValue: Config[K] }

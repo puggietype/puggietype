@@ -42,14 +42,19 @@ export function toStatsResult(ce: RecordInput): StatsResult {
   };
 }
 
-/** never throws: a stats problem must not get in the way of the result */
+/**
+ * never throws: a stats problem must not get in the way of the result.
+ * `dailyDay` marks a daily challenge run for that UTC day. Returns whether
+ * it was saved.
+ */
 export function recordStatsResult(
   ce: RecordInput,
   eventLog: Pick<EventLog, "events" | "context"> | undefined,
-): void {
+  dailyDay?: string,
+): boolean {
   try {
     // flag on, not kids, and the player turned keep stats on this device on
-    if (!statsEnabled() || !readStatsOptIn()) return;
+    if (!statsEnabled() || !readStatsOptIn()) return false;
     const keys =
       eventLog === undefined
         ? {}
@@ -59,8 +64,9 @@ export function recordStatsResult(
             ),
             eventLog.context.targetWords,
           );
-    saveResult(toStatsResult(ce), keys);
+    return saveResult(toStatsResult(ce), keys, dailyDay);
   } catch (e) {
     console.error("personal stats: could not record result", e);
+    return false;
   }
 }

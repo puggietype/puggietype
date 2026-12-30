@@ -58,6 +58,7 @@ export const statsCopy = {
   streak: {
     title: "streak",
     current: "current",
+    currentHint: "days in a row with any test",
     best: "best",
     last30: "days active in the last 30",
     strip: "last 30 days",
@@ -71,7 +72,7 @@ export const statsCopy = {
   reset: {
     button: "reset my stats",
     title: "reset my stats",
-    text: "Delete your stats saved on this device? This removes your test history, bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
+    text: "Delete your stats saved on this device? This removes your test history, bests, daily challenge bests, weak keys and streak. It can't be undone. Your keep stats on this device choice stays as it is.",
     confirm: "reset",
     done: "your stats were reset",
   },

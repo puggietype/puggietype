@@ -10,7 +10,7 @@ import { getDefaultConfig } from "../constants/default-config";
 import { resetAccountOnlyConfig } from "../constants/standalone";
 import { resetExcludedSounds } from "../steam/asset-clearance";
 import { sanitize } from "../utils/sanitize";
-import { Config } from "./store";
+import { getPersistentConfig } from "./persistent";
 /**
  * migrates possible outdated config and merges with the default config values
  * @param config partial or possible outdated config
@@ -255,13 +255,15 @@ function replaceLegacyValues(
 
 export function getConfigChanges(): Partial<ConfigSchema> {
   const configChanges: Partial<ConfigSchema> = {};
-  typedKeys(Config)
+  // the player's real settings, not temporary ones (daily challenge)
+  const config = getPersistentConfig();
+  typedKeys(config)
     .filter((key) => {
-      return Config[key] !== getDefaultConfig()[key];
+      return config[key] !== getDefaultConfig()[key];
     })
     .forEach((key) => {
       //@ts-expect-error this is fine
-      configChanges[key] = Config[key];
+      configChanges[key] = config[key];
     });
   return configChanges;
 }

@@ -3,6 +3,7 @@ import { saveConfig } from "../ape/config";
 import { getUserId } from "../states/core";
 import { setAccountButtonSpinner } from "../states/header";
 import { Config } from "./store";
+import { getPersistentConfig } from "./persistent";
 import * as ConfigSchemas from "@monkeytype/schemas/configs";
 import { getDefaultConfig } from "../constants/default-config";
 import { migrateConfig } from "./utils";
@@ -50,7 +51,9 @@ export function saveToLocalStorage(
   noDbCheck = false,
 ): void {
   if (nosave) return;
-  configLS.set(Config);
+  // the key being saved is the player's choice; temporary settings (daily
+  // challenge) are saved as the player's real values
+  configLS.set(getPersistentConfig([key]));
   if (!noDbCheck) {
     //@ts-expect-error this is fine
     configToSend[key] = Config[key];
@@ -61,12 +64,13 @@ export function saveToLocalStorage(
 
 export function saveFullConfigToLocalStorage(noDbCheck = false): void {
   console.log("saving full config to localStorage");
-  configLS.set(Config);
+  const config = getPersistentConfig();
+  configLS.set(config);
   if (!noDbCheck) {
     // user pushed a whole config (import, preset): its pug value is their choice
     recordUserConfigVersion(getUserId(), localStorage);
     setAccountButtonSpinner(true);
-    void saveConfig(Config).finally(() => {
+    void saveConfig(config).finally(() => {
       setAccountButtonSpinner(false);
     });
     if (__FEATURE_ACCOUNTS__) notifyAccountsConfigSaved();

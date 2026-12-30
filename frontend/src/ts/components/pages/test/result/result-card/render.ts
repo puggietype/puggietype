@@ -101,7 +101,18 @@ export function renderResultCardCanvas(
   fitText(ctx, payload.site, PAD, PAD + 48, 52, 520);
   ctx.textAlign = "right";
   ctx.fillStyle = theme.label;
-  fitText(ctx, payload.date, right, PAD + 48, 44, 360);
+  if (payload.daily === undefined) {
+    fitText(ctx, payload.date, right, PAD + 48, 44, 360);
+  } else {
+    // the UTC date is in the daily line, so the corner holds the badge
+    if (payload.daily.bestToday) {
+      ctx.fillStyle = theme.text;
+      fitText(ctx, "best today", right, PAD + 48, 44, 360);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = theme.accent;
+    fitText(ctx, payload.daily.label, PAD, 210, 48, CARD_SIZE - PAD * 2);
+  }
 
   // speed
   ctx.textAlign = "left";
