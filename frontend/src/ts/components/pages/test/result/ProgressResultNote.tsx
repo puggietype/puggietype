@@ -12,7 +12,9 @@ export function ProgressResultNote(props: { gain: ProgressGain }): JSXElement {
       role="status"
       data-testid="progress-result-note"
     >
-      <Fa icon="fa-award" class="text-main" />
+      <span aria-hidden="true">
+        <Fa icon="fa-award" class="text-main" />
+      </span>
       <span>{gainText(props.gain)}</span>
     </p>
   );

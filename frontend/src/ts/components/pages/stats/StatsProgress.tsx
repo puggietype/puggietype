@@ -18,6 +18,10 @@ export function StatsProgress(props: {
   const progress = () => currentProgress(props.store, props.now);
   const level = () => levelProgress(progress().tests);
   const next = (): number => level().level + 1;
+  const fillPercent = (): number =>
+    level().needed > 0
+      ? Math.min(100, (level().done / level().needed) * 100)
+      : 0;
   const earnedCount = (): number =>
     BADGES.filter((b) => progress().badges[b.id] !== undefined).length;
   return (
@@ -59,8 +63,8 @@ export function StatsProgress(props: {
           data-testid="stats-progress-bar"
         >
           <div
-            class="h-full rounded-full bg-main"
-            style={{ width: `${(level().done / level().needed) * 100}%` }}
+            class="h-full rounded-full bg-text motion-safe:transition-[width]"
+            style={{ width: `${fillPercent()}%` }}
           ></div>
         </div>
         <span class="text-sm" data-testid="stats-progress-next">
@@ -88,7 +92,9 @@ export function StatsProgress(props: {
               <li
                 class={cn(
                   "grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 rounded-lg border-2 bg-sub-alt p-3 text-text",
-                  earned() ? "border-main" : "border-transparent",
+                  earned()
+                    ? "border-solid border-text"
+                    : "border-dashed border-sub",
                 )}
                 data-testid={`stats-badge-${badge.id}`}
                 data-earned={earned() ? "true" : "false"}
@@ -109,12 +115,16 @@ export function StatsProgress(props: {
                     when={earned()}
                     fallback={
                       <>
-                        <Fa icon="fa-lock" class="mr-1" />
+                        <span aria-hidden="true">
+                          <Fa icon="fa-lock" class="mr-1" />
+                        </span>
                         {progressCopy.locked}
                       </>
                     }
                   >
-                    <Fa icon="fa-check" class="mr-1" />
+                    <span aria-hidden="true">
+                      <Fa icon="fa-check" class="mr-1" />
+                    </span>
                     {progressCopy.earned}
                   </Show>
                 </span>
