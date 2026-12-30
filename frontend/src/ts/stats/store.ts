@@ -12,6 +12,8 @@ export const MAX_KEYS = 96;
 /** daily challenge bests kept (one per UTC day) */
 export const MAX_DAILY = 400;
 export const MAX_STATS_BYTES = 256 * 1024;
+/** earned badge ids kept (more than the current set, for future badges) */
+export const MAX_BADGES = 64;
 
 export const STATS_MODES = ["time", "words", "quote", "custom", "zen"] as const;
 export type StatsMode = (typeof STATS_MODES)[number];
@@ -74,6 +76,20 @@ const DailyBestSchema = z
   .strict();
 export type DailyBest = z.infer<typeof DailyBestSchema>;
 
+/**
+ * progress levels and badges: lifetime finished tests (results are capped)
+ * and earned badge id -> time earned. Optional: older saved data has none.
+ * Badge ids aren't an enum so data saved by a newer build still parses.
+ */
+const ProgressSchema = z
+  .object({
+    tests: z.number().int().nonnegative(),
+    badges: z.record(z.string().regex(/^[a-z0-9-]{1,32}$/), nonneg),
+  })
+  // not strict: a field a newer build adds is dropped, not a parse failure
+  .strip();
+export type StatsProgress = z.infer<typeof ProgressSchema>;
+
 const maxKeys =
   (max: number) =>
   (record: Record<string, unknown>): boolean =>
@@ -101,6 +117,11 @@ export const StatsStoreSchema = z
       .record(z.string().regex(DAY_RE), DailyBestSchema)
       .refine(maxKeys(MAX_DAILY), "too many daily entries")
       .optional(),
+    /** progress levels and badges (progressLevels flag) */
+    progress: ProgressSchema.refine(
+      (p) => maxKeys(MAX_BADGES)(p.badges),
+      "too many badges",
+    ).optional(),
   })
   .strict();
 export type StatsStore = z.infer<typeof StatsStoreSchema>;
@@ -212,6 +233,7 @@ export function addResult(
     days: addDay(store.days, localDay(result.t)),
     keys: mergeKeys(store.keys, keys),
     ...(store.daily === undefined ? {} : { daily: store.daily }),
+    ...(store.progress === undefined ? {} : { progress: store.progress }),
   });
 }
 

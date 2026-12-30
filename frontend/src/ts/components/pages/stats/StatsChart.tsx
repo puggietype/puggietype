@@ -63,7 +63,7 @@ export function StatsChart(props: {
         id={headingId()}
         text={copy().title}
         fa={{ icon: props.kind === "speed" ? "fa-chart-line" : "fa-bullseye" }}
-        class="pb-0 text-[1.5em]"
+        class="pb-0 text-[1.5em] text-text"
       />
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <FilterGroup

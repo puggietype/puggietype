@@ -2,6 +2,8 @@ import { createSignal, JSXElement, lazy, Show } from "solid-js";
 
 import { refreshDailyStore } from "../../../daily/session";
 import { isFlagEnabled } from "../../../multiplayer/feature-flags";
+import { hasProgressData } from "../../../progress/progress";
+import { progressEnabled } from "../../../progress/state";
 import { statsCopy } from "../../../stats/copy";
 import { isStatsOptIn } from "../../../stats/opt-in";
 import { loadStats } from "../../../stats/storage";
@@ -13,6 +15,7 @@ import { StatsBests } from "./StatsBests";
 import { StatsChart } from "./StatsChart";
 import { StatsDaily } from "./StatsDaily";
 import { StatsOptIn } from "./StatsOptIn";
+import { StatsProgress } from "./StatsProgress";
 import { StatsRecent } from "./StatsRecent";
 import { StatsStreak } from "./StatsStreak";
 import { StatsTiles } from "./StatsTiles";
@@ -67,6 +70,11 @@ export function StatsPage(): JSXElement {
       </Show>
       <Show when={isFlagEnabled("dailyChallenge") && isStatsOptIn()}>
         <StatsDaily store={store()} now={now} />
+      </Show>
+      <Show
+        when={progressEnabled() && isStatsOptIn() && hasProgressData(store())}
+      >
+        <StatsProgress store={store()} now={now} />
       </Show>
       <Show
         when={hasTests()}

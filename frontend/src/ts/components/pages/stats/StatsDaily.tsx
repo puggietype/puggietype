@@ -31,7 +31,7 @@ export function StatsDaily(props: {
         id="stats-daily-title"
         text={dailyCopy.title}
         fa={{ icon: "fa-calendar-day" }}
-        class="pb-0 text-[1.5em]"
+        class="pb-0 text-[1.5em] text-text"
       />
       <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">

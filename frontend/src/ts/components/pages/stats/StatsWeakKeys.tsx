@@ -17,7 +17,7 @@ export function StatsWeakKeys(props: { keys: KeyTotals }): JSXElement {
         id="stats-weak-title"
         text={copy.title}
         fa={{ icon: "fa-keyboard" }}
-        class="pb-0 text-[1.5em]"
+        class="pb-0 text-[1.5em] text-text"
       />
       <Show
         when={weakKeys(props.keys).length > 0}

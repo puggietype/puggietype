@@ -23,7 +23,7 @@ export function StatsStreak(props: {
         id="stats-streak-title"
         text={copy.title}
         fa={{ icon: "fa-fire" }}
-        class="pb-0 text-[1.5em]"
+        class="pb-0 text-[1.5em] text-text"
       />
       <dl class="grid grid-cols-3 gap-3">
         <div class="grid content-start gap-1 rounded-lg bg-sub-alt p-3">

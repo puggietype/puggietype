@@ -6,6 +6,7 @@ import { createSignal } from "solid-js";
 import { z } from "zod";
 
 import { statsEnabled } from "./enabled";
+import { persistProgressBackfill } from "./storage";
 
 export const STATS_OPT_IN_KEY = "puggie-stats-enabled";
 
@@ -44,4 +45,6 @@ export function setStatsOptIn(on: boolean): void {
     console.error("personal stats: could not save the on/off choice", e);
   }
   setOptIn(on);
+  // progress worked out from stats saved before it existed (no-op otherwise)
+  if (on) persistProgressBackfill();
 }
