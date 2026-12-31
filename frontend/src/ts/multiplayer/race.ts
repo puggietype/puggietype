@@ -1,4 +1,5 @@
 import { terminatedMessage } from "./terminated";
+import type { AccessoryId } from "../accessories/seasons";
 import { batch } from "solid-js";
 
 import { setConfig } from "../config/setters";
@@ -130,6 +131,8 @@ import {
   setReports,
   setResults,
   setRoom,
+  serverFeatures,
+  setSavedAccessory,
   setSavedCharacter,
   setServerFeatures,
   setLobbyNicknameError,
@@ -391,6 +394,14 @@ export function setCharacter(character: Character): void {
   setSavedCharacter(character);
   if (room() !== undefined && characterSelectOn()) {
     send({ type: "player:character", character });
+  }
+}
+
+/** pick an accessory: saved for next time, sent to the room if it relays them */
+export function setAccessory(accessory: AccessoryId): void {
+  setSavedAccessory(accessory);
+  if (room() !== undefined && serverFeatures()?.accessories === true) {
+    send({ type: "player:accessory", accessory });
   }
 }
 

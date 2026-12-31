@@ -319,7 +319,7 @@ describe("legal-markdown", () => {
     expect(md).not.toContain("server rejects");
     expect(md).not.toContain("no longer accepted");
     expect(md).not.toContain("separate 'Solo' board");
-    expect(md).toContain("Last updated: December 30, 2026.");
+    expect(md).toContain("Last updated: December 31, 2026.");
     const faq = readFileSync(path.join(srcDir, "faq.html"), "utf8");
     const faqAnswer =
       "Your settings stay in your browser, unless you use an optional account (ages 13+): then your settings and personal bests are also saved to your account, and only you can see them. Ranks shows solo test scores that players chose to submit: after a completed solo test, the score is sent only when you press Submit score. A score the server adds shows your random nickname, wpm, accuracy and raw speed, with that test's settings. Solo scores are lightly checked by our server for impossible speeds, and we may remove any score that looks cheated. The current website no longer submits multiplayer race results to Ranks. Daily, weekly and monthly boards reset on UTC time and clear when the period ends. Scores from an ended period stop showing right away, and the stored rows are deleted automatically, usually within an hour. All-time scores, including earlier multiplayer scores, are kept for up to 12 months. PuggieType also keeps the speeds of your last 10 valid 30-second English tests in your browser, to estimate your pace for Quick Match.";
@@ -373,7 +373,7 @@ describe("legal-markdown", () => {
       `\n${STEAM_RETENTION_ROW_A}\n${ACCOUNTS_RETENTION_ROWS}\n| Player reports`,
     );
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: December 30, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 31, 2026._",
     );
   });
 
@@ -411,7 +411,7 @@ describe("legal-markdown", () => {
       "the total test count and earned badges are kept until reset",
     );
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: December 30, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 31, 2026._",
     );
   });
 
@@ -454,7 +454,7 @@ describe("legal-markdown", () => {
       "| Game server logs | startup and error messages, 5-minute overall counts, the three anonymous daily quick-chat totals, the anonymous daily solo test totals and a detail-free note per Quick Match only; no personal data. Kept by Fly.io for 7 days |",
     );
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: December 30, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 31, 2026._",
     );
   });
 
@@ -694,6 +694,13 @@ describe("legal-markdown", () => {
     expect(faq.split(answer).length - 1).toBe(2);
   });
 
+  it("lists the seasonal accessory key in the browser storage table", () => {
+    const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
+    expect(privacy).toContain(
+      '| Seasonal dog accessory choice (localStorage "puggie-accessory") | saved in this browser until you choose none or clear site data; if the season has ended, it is removed the next time the site loads. In multiplayer, your choice is sent to the race server, and when accessory sharing is on, other racers in your room can see it. The server keeps it in memory with your multiplayer session, including across rooms and reconnects, until your session ends plus a 20-second reconnect window; if sharing is off, the server ignores it. It is not written to disk or logs |',
+    );
+  });
+
   it("has Legal's quick-chat clauses (C1-C5, L3) and no stale no-chat claims", () => {
     const terms = readFileSync(path.join(legalDir, "terms.md"), "utf-8");
     const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
@@ -803,7 +810,7 @@ describe("legal-markdown", () => {
     expect(hidden).toBeGreaterThan(-1);
     expect(lines[hidden + 1]).toBe(row);
     expect(md).toContain(
-      "_Effective date: November 20, 2026. Last updated: December 30, 2026._",
+      "_Effective date: November 20, 2026. Last updated: December 31, 2026._",
     );
   });
 

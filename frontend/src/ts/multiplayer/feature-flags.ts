@@ -24,6 +24,7 @@ export const FEATURE_FLAGS = [
   "dailyChallenge",
   "progressLevels",
   "privateRooms16",
+  "seasonalAccessories",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
@@ -40,7 +41,10 @@ export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
  * 2026) and also needs personalStats; ?flags=none, a ?flags= list without it
  * and VITE_FLAGS turn it off. privateRooms16 is default-on (Dec 2026) and
  * also needs the server flag; ?flags=none or a list without it keeps 8-player
- * copy everywhere.
+ * copy everywhere. seasonalAccessories is default-on (Dec 2026) and only
+ * shows while a season is active (winter: Dec 1 - Jan 31); remote dogs also
+ * need the server flag; ?flags=none or a list without it hides every
+ * accessory (the saved pick in puggie-accessory is kept).
  */
 export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
 

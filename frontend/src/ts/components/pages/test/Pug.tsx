@@ -8,9 +8,10 @@ import {
   onMount,
 } from "solid-js";
 
+import { AccessoryOverlay } from "../../../accessories/AccessoryOverlay";
 import { getConfig } from "../../../config/store";
 import { createEffectOn } from "../../../hooks/effects";
-import { myCharacter } from "../../../multiplayer/store";
+import { myAccessory, myCharacter } from "../../../multiplayer/store";
 import { getMonkeyState } from "../../../states/monkey";
 import { currentLiveStats, isTestActive } from "../../../states/test";
 import { cn } from "../../../utils/cn";
@@ -35,15 +36,18 @@ const BLINK_MS = 140;
 
 const frameNames = Object.keys(PUG_FRAME_FILES) as PugFrame[];
 
-async function loadFrames(
-  character: Character,
-): Promise<Partial<Record<PugFrame, string>>> {
+type LoadedFrames = {
+  character: Character;
+  svgs: Partial<Record<PugFrame, string>>;
+};
+
+async function loadFrames(character: Character): Promise<LoadedFrames> {
   const entries = await Promise.all(
     frameNames.map(
       async (name) => [name, await loadCharacterSvg(character, name)] as const,
     ),
   );
-  return Object.fromEntries(entries);
+  return { character, svgs: Object.fromEntries(entries) };
 }
 
 export function Pug(): JSXElement {
@@ -65,6 +69,9 @@ export function Pug(): JSXElement {
   });
 
   const [frame, setFrame] = createSignal<PugFrame>("idle");
+  // the overlay follows the dog whose frames are on screen, so a new pick
+  // swaps both together once its frames load
+  const shownCharacter = (): Character | undefined => frames.latest?.character;
   let halfTimeout: ReturnType<typeof setTimeout> | undefined;
 
   createEffectOn(
@@ -130,10 +137,16 @@ export function Pug(): JSXElement {
                   "[content-visibility:hidden]": frame() !== name,
                 })}
                 // oxlint-disable-next-line solid/no-innerhtml -- same-origin static svg, sanitised by normalizePugSvg
-                innerHTML={frames.latest?.[name] ?? ""}
+                innerHTML={frames.latest?.svgs[name] ?? ""}
               ></div>
             )}
           </For>
+          <AccessoryOverlay
+            character={shownCharacter()}
+            accessory={myAccessory()}
+            frame={frame()}
+            uiElement="pug-accessory"
+          />
           <div class="pug-steam" aria-hidden="true">
             <span>
               <svg viewBox="0 0 12 28">

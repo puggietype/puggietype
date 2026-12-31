@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Effective date: November 20, 2026. Last updated: December 30, 2026._
+_Effective date: November 20, 2026. Last updated: December 31, 2026._
 
 ## Who we are
 PuggieType (puggietype.com) is responsible for the personal data described in this policy. For any privacy question or request, email privacy@puggietype.com.
@@ -123,6 +123,7 @@ Depending on where you live (for example under the EU or UK GDPR, or California'
 | Kids-guide visit (sessionStorage "puggie-kids-flow") | for that browser tab only. It keeps the analytics banner and Google Analytics off in that tab, then the browser drops it when the tab session ends. |
 | Quick-chat mutes (sessionStorage "puggie-qc-muted") | for that browser tab only; the browser drops it when the tab session ends |
 | Your last private-room nickname (localStorage "puggie-private-nickname") | in this browser only, until you leave the nickname blank, choose to play as your pug name, or clear site data |
+| Seasonal dog accessory choice (localStorage "puggie-accessory") | saved in this browser until you choose none or clear site data; if the season has ended, it is removed the next time the site loads. In multiplayer, your choice is sent to the race server, and when accessory sharing is on, other racers in your room can see it. The server keeps it in memory with your multiplayer session, including across rooms and reconnects, until your session ends plus a 20-second reconnect window; if sharing is off, the server ignores it. It is not written to disk or logs |
 | "Hide quick-chat" choice (localStorage "puggie-qc-hidden") | in this browser until you turn it off or clear site data |
 | Result card handle choice (localStorage "puggie-result-card-show-handle") | in this browser only, until you turn it off or clear site data |
 | Session nickname (random, or a custom private-room nickname), lobby code, race data, IP address, speed for matching, and reporter counts (one-way hashes, on the game server) | in memory until your session or room ends, plus a 20-second reconnect window, plus 10 minutes for a hashed IP address and session ID of a player removed by the host; this session data is not written to disk or logs |

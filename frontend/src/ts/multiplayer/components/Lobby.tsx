@@ -7,6 +7,7 @@ import {
   Show,
 } from "solid-js";
 
+import { getActiveSeason } from "../../accessories/seasons";
 import { Button } from "../../components/common/Button";
 import { Fa } from "../../components/common/Fa";
 import {
@@ -33,19 +34,24 @@ import {
 import {
   leaveRoom,
   rerollName,
+  setAccessory,
   setReady,
   setRoomOpen,
   startRace,
   updateSettings,
 } from "../race";
 import {
+  accessoriesOn,
   characterSelectOn,
   isHost,
+  myAccessory,
   myCharacter,
   myId,
   openingRoom,
   openRoomsOn,
+  playerAccessory,
 } from "../store";
+import { AccessoryPicker } from "./AccessoryPicker";
 import { CharacterImage } from "./CharacterImage";
 import { CharacterPicker } from "./CharacterPicker";
 import { KickButton } from "./KickButton";
@@ -77,6 +83,12 @@ const LABEL = "text-sm tracking-wide text-sub";
  * pinned) still shows it last
  */
 const LEFT_CARD = "md:col-start-1 md:self-start";
+/** md+ rows by optional left cards (dogs, accessory): literals for tailwind */
+const LEFT_ROWS = [
+  "md:grid-rows-[auto_1fr]",
+  "md:grid-rows-[auto_auto_1fr]",
+  "md:grid-rows-[auto_auto_auto_1fr]",
+] as const;
 const PLAYERS_CARD = "sm:max-md:order-last md:col-start-2 md:row-span-full";
 const REROLL_COOLDOWN_MS = 2000;
 /**
@@ -189,9 +201,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
     <div
       class={cn(
         "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-sm:gap-4 max-xxs:gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[3fr_2fr]",
-        characterSelectOn()
-          ? "md:grid-rows-[auto_auto_1fr]"
-          : "md:grid-rows-[auto_1fr]",
+        LEFT_ROWS[(characterSelectOn() ? 1 : 0) + (accessoriesOn() ? 1 : 0)],
       )}
       data-testid="mp-lobby"
       data-ready-pinned={String(readyPinned())}
@@ -376,6 +386,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                       <CharacterImage
                         character={p.character}
                         frame="head"
+                        accessory={playerAccessory(p)}
                         class="h-7 w-8"
                         testId="mp-player-character"
                       />
@@ -490,6 +501,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
         <CharacterImage
           character={myCharacter()}
           frame="idle"
+          accessory={myAccessory()}
           class="mx-auto mt-2 h-36 w-36"
         />
       </section>
@@ -499,6 +511,17 @@ export function Lobby(props: { room: RoomState }): JSXElement {
           selected={me()?.character ?? DEFAULT_CHARACTER}
           locked={me()?.ready === true || racing()}
         />
+      </Show>
+
+      <Show when={accessoriesOn()}>
+        <section class={cn(CARD, LEFT_CARD)} data-testid="mp-accessory-card">
+          <AccessoryPicker
+            selected={myAccessory()}
+            onSelect={setAccessory}
+            locked={me()?.ready === true || racing()}
+            seasonName={getActiveSeason()?.name}
+          />
+        </section>
       </Show>
 
       <section class={cn(CARD, LEFT_CARD)} data-testid="mp-settings">

@@ -1,5 +1,12 @@
 import { createSignal } from "solid-js";
 
+import {
+  getActiveSeason,
+  resolveAccessory,
+  type AccessoryId,
+} from "../accessories/seasons";
+import { loadAccessory, saveAccessory } from "../accessories/storage";
+
 import { loadCharacter, saveCharacter } from "./character-storage";
 import { isFlagEnabled } from "./feature-flags";
 import { leaderboardSubmitBlocked } from "./leaderboards";
@@ -20,6 +27,7 @@ import {
   type Character,
   type Features,
   type PlayerProgress,
+  type PlayerState,
   type RaceResult,
   type RoomState,
   type Settings,
@@ -71,6 +79,15 @@ export { savedCharacter };
 export function setSavedCharacter(character: Character): void {
   saveCharacter(character);
   setSavedCharacterSignal(character);
+}
+
+const [savedAccessory, setSavedAccessorySignal] =
+  createSignal<AccessoryId>(loadAccessory());
+export { savedAccessory };
+
+export function setSavedAccessory(accessory: AccessoryId): void {
+  saveAccessory(accessory);
+  setSavedAccessorySignal(accessory);
 }
 
 /** feature flags from the server's welcome (absent: an older server) */
@@ -263,6 +280,35 @@ export function myCharacter(): Character {
   if (!isFlagEnabled("characterSelect")) return DEFAULT_CHARACTER;
   const seat = room()?.players.find((p) => p.id === myId());
   return seat?.character ?? savedCharacter();
+}
+
+/** accessories show: client flag on and a season is running today */
+export function accessoriesOn(): boolean {
+  return (
+    isFlagEnabled("seasonalAccessories") && getActiveSeason() !== undefined
+  );
+}
+
+/** our accessory: the seat's when the server relays them, else the saved pick */
+export function myAccessory(): AccessoryId {
+  if (!accessoriesOn()) return "none";
+  if (room() !== undefined && serverFeatures()?.accessories === true) {
+    const seat = room()?.players.find((p) => p.id === myId());
+    return resolveAccessory(seat?.accessory ?? savedAccessory());
+  }
+  return resolveAccessory(savedAccessory());
+}
+
+/** what a seat wears; others only when the server relays accessories */
+export function playerAccessory(
+  player: Pick<PlayerState, "id" | "accessory"> | undefined,
+): AccessoryId {
+  if (!accessoriesOn()) return "none";
+  if (player !== undefined && player.id === myId()) return myAccessory();
+  if (serverFeatures()?.accessories === true) {
+    return resolveAccessory(player?.accessory);
+  }
+  return "none";
 }
 
 /** ready-up and the next start happen on the results screen (not Quick Match) */

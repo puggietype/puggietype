@@ -13,6 +13,7 @@ import { selfPillText } from "../self-highlight";
 import {
   myId,
   opponentProgress,
+  playerAccessory,
   race,
   room,
   showOpponentCarets,
@@ -128,6 +129,7 @@ export function RaceProgressBars(props: { class?: string }): JSXElement {
                       <CharacterImage
                         character={player().character}
                         frame="head"
+                        accessory={playerAccessory(player())}
                         class={cn(
                           "hidden h-7 w-8 shrink-0 max-[601px]:block",
                           tight("max-[601px]:h-5 max-[601px]:w-6"),
