@@ -17,7 +17,11 @@ import { FunboxName } from "@monkeytype/schemas/configs";
 import { typedKeys } from "@monkeytype/util/objects";
 import { isTestActive } from "../states/test";
 import { checkCompatibility } from "@monkeytype/funbox";
-import { getPersistentConfig, leaveTemporaryConfig } from "./persistent";
+import {
+  getPersistentConfig,
+  hasTemporaryConfig,
+  leaveTemporaryConfig,
+} from "./persistent";
 
 export function setConfig<T extends keyof ConfigSchemas.Config>(
   key: T,
@@ -161,7 +165,9 @@ export function toggleFunbox(funbox: FunboxName, nosave?: boolean): boolean {
   // toggle applies to their real settings instead, as if made outside the
   // daily; internal nosave toggles only touch the live funboxes
   const temporary = nosave !== true && !Config.funbox.includes(funbox);
-  const base = temporary ? getPersistentConfig() : Config;
+  // (only the daily's: a ?quote= link's overlay isn't a temporary config)
+  const base =
+    temporary && hasTemporaryConfig() ? getPersistentConfig() : Config;
   // steam: funboxes that need a blocked third-party API cannot be enabled
   // (define compared inline so the web build drops this block)
   if (

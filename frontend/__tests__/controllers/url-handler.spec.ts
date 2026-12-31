@@ -16,6 +16,7 @@ import QuotesController from "../../src/ts/controllers/quotes-controller";
 import * as DailyController from "../../src/ts/daily/controller";
 import * as FeatureFlags from "../../src/ts/multiplayer/feature-flags";
 import * as MultiplayerStore from "../../src/ts/multiplayer/store";
+import { __resetQuoteLinkSession } from "../../src/ts/test/quote-link-session";
 
 //mock modules to avoid dependencies
 vi.mock("../../src/ts/test/test-logic", () => ({
@@ -363,10 +364,11 @@ describe("loadQuoteFromUrl", () => {
     history.replaceState(null, "", url);
     await loadQuoteFromUrl();
   };
-  const loaded = (): boolean => setSelectedQuoteIdMock.mock.calls.length > 0;
+  const loaded = (): boolean => TestState.getLinkedQuoteId() !== undefined;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    __resetQuoteLinkSession();
     getQuotesMock.mockResolvedValue({} as never);
     getQuoteByIdMock.mockImplementation((id: number) =>
       id === 5 ? ({ id } as never) : undefined,
@@ -374,14 +376,20 @@ describe("loadQuoteFromUrl", () => {
     flagMock.mockReturnValue(true);
     kidsMock.mockReturnValue(false);
     dailyMock.mockReturnValue(false);
-    setSelectedQuoteIdMock.mockImplementation((v) => v as never);
+    setSelectedQuoteIdMock.mockImplementation((v) => v);
     setConfigMock.mockImplementation(() => true);
   });
-  afterEach(() => history.replaceState(null, "", "/"));
+  afterEach(() => {
+    history.replaceState(null, "", "/");
+    __resetQuoteLinkSession();
+  });
 
-  it("loads a known quote id and removes the param", async () => {
+  it("loads a known quote id for this visit only and removes the param", async () => {
     await visit("/?quote=5&flags=none#x");
-    expect(setSelectedQuoteIdMock).toHaveBeenCalledWith(5);
+    // never saved: selectedQuoteId keeps the player's own pick
+    expect(setSelectedQuoteIdMock).not.toHaveBeenCalled();
+    expect(TestState.getLinkedQuoteId()).toBe(5);
+    expect(TestState.getSelectedQuoteId()).toBe(5);
     expect(setConfigMock).toHaveBeenCalledWith("mode", "quote", {
       nosave: true,
     });

@@ -39,6 +39,7 @@ import {
 import { setSelectedQuoteId } from "../states/test";
 import * as CustomText from "../test/custom-text";
 import { parseQuoteParam, stripQuoteParam } from "../test/quote-link";
+import { startQuoteLink } from "../test/quote-link-session";
 import { restart as restartTest } from "../test/test-logic";
 import * as Misc from "../utils/misc";
 import * as Strings from "../utils/strings";
@@ -365,8 +366,9 @@ export async function loadChallengeFromUrl(
  * quote of the current language, as quote search does; a &lang= other than
  * the current language is ignored (ids are per language). The param is always removed;
  * an unknown id, another flow (daily, challenge, settings link, kids flow)
- * or the flag off ignores it silently. Mode and length aren't saved to the
- * config; the id goes to the existing selectedQuoteId key, as quote search.
+ * or the flag off ignores it silently. Applies for this visit only: the id
+ * and settings are never saved (selectedQuoteId keeps the player's own pick),
+ * so a reload brings back the saved settings.
  */
 export async function loadQuoteFromUrl(): Promise<void> {
   const link = parseQuoteParam(window.location.search);
@@ -393,9 +395,11 @@ export async function loadQuoteFromUrl(): Promise<void> {
   ) {
     return;
   }
-  setSelectedQuoteId(link.id);
-  setConfig("mode", "quote", { nosave: true });
-  setConfig("quoteLength", [-2], { nosave: true });
+  // this visit only: nothing saved (not even later, see quote-link-session)
+  startQuoteLink(link.id, () => {
+    setConfig("mode", "quote", { nosave: true });
+    setConfig("quoteLength", [-2], { nosave: true });
+  });
   void restartTest({ nosave: true });
 }
 

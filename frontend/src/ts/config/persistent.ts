@@ -12,6 +12,27 @@ type Overlay = () => Partial<ConfigType> | undefined;
 
 let overlay: Overlay | undefined;
 let leaveOverlay: (() => void) | undefined;
+// ?quote= link: the real values of the settings the link applied for this
+// visit only. Not a temporary config (hasTemporaryConfig is the daily's)
+let linkOverlay: Overlay | undefined;
+let endLink: (() => void) | undefined;
+
+/**
+ * the ?quote= link's overlay (see quote-link-session); undefined removes it.
+ * `end` puts the real settings back in memory (see endLinkConfig)
+ */
+export function setLinkConfigOverlay(
+  next: Overlay | undefined,
+  end?: () => void,
+): void {
+  linkOverlay = next;
+  endLink = next === undefined ? undefined : end;
+}
+
+/** ends a ?quote= link's settings, restoring the real ones (unsaved) */
+export function endLinkConfig(): void {
+  endLink?.();
+}
 
 /**
  * one overlay at a time; undefined removes it. `leave` ends the temporary
@@ -49,8 +70,10 @@ export function leaveTemporaryConfig(): boolean {
 export function getPersistentConfig(
   live: readonly (keyof ConfigType)[] = [],
 ): ConfigType {
-  const real = overlay?.();
-  if (real === undefined) return Config;
+  const link = linkOverlay?.();
+  const daily = overlay?.();
+  if (link === undefined && daily === undefined) return Config;
+  const real = { ...link, ...daily };
   const keys = Object.keys(real).filter(
     (key) => !live.includes(key as keyof ConfigType),
   );

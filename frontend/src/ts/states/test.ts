@@ -287,11 +287,30 @@ export const __nonReactive = {
   },
 };
 
-export const [getSelectedQuoteId, setSelectedQuoteId] = useLocalStorage({
+const [getSavedQuoteId, setSavedQuoteId] = useLocalStorage({
   key: "selectedQuoteId",
   schema: z.number().int().min(1),
   fallback: 1,
 });
+
+/**
+ * ?quote= link (raceAgain flag): the linked quote for this visit only, never
+ * saved; it wins over the saved id until the player picks a quote
+ */
+export const [getLinkedQuoteId, setLinkedQuoteId] = createSignal<
+  number | undefined
+>(undefined);
+
+/** the quote id a "specific quote" test plays: the linked one, else the saved one */
+export function getSelectedQuoteId(): number {
+  return getLinkedQuoteId() ?? getSavedQuoteId();
+}
+
+/** the player's pick (quote search, settings link): saved, ends a linked quote */
+export function setSelectedQuoteId(id: number): number {
+  setLinkedQuoteId(undefined);
+  return setSavedQuoteId(id);
+}
 
 export const [isLanguageRightToLeft, setIsLanguageRightToLeft] =
   createSignal(false);
