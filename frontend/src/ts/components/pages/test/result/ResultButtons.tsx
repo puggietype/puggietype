@@ -2,6 +2,8 @@ import { createKeyHold } from "@tanstack/solid-hotkeys";
 import { JSXElement, onCleanup, onMount, Show } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
+import { isDailyActive } from "../../../../daily/controller";
+import { lastDailyRun } from "../../../../daily/session";
 import { isInputElementFocused } from "../../../../input/input-element";
 import { isFlagEnabled } from "../../../../multiplayer/feature-flags";
 import { inRace, onRaceResults } from "../../../../multiplayer/store";
@@ -38,11 +40,18 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
       flag: isFlagEnabled("raceAgain"),
       mode: getLastResult()?.mode ?? "",
       inMultiplayer: inRace() || onRaceResults(),
+      // the daily banner has its own try again: keep the old Repeat test
+      daily:
+        isDailyActive() ||
+        (lastDailyRun()?.t ?? -1) === getLastResult()?.timestamp,
     });
-  // phones (6-col grid): the labelled "Race this again" gets a full row so it
-  // stays on one line; the 3 icon buttons left then share a row (or 1 alone)
-  const iconSpan = (): string =>
-    raceAgain() ? "max-sm:col-span-2" : "max-sm:col-span-3";
+  // not offered: exactly the classes from before the feature (2-col phones).
+  // Offered, phones (6-col grid): the labelled "Race this again" gets a full
+  // row so it stays on one line; the 3 icon buttons then share a row (or 1)
+  const wide = (): string =>
+    raceAgain() ? "max-sm:col-span-6" : "max-sm:col-span-2";
+  const iconSpan = (): string | undefined =>
+    raceAgain() ? "max-sm:col-span-2" : undefined;
 
   // Alt+R / Option+R (e.code: Option+R types a character on macOS)
   onMount(() => {
@@ -73,17 +82,19 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
       ></div>
       <div
         class={cn(
-          // sm+: wrapping flex row; labels never wrap. All one-line widths at gap-4
-          // (1058px) overflow the 1024px row at 1280, so gap-x-2 (1010px) keeps
-          // one row there and narrower widths wrap whole buttons instead of
-          // squeezing "Race this again" onto two lines
-          "flex flex-wrap justify-center gap-x-2 gap-y-4 max-sm:grid max-sm:grid-flow-row max-sm:grid-cols-6 max-sm:gap-4 md:col-span-2",
+          // offered, sm+: wrapping flex row; labels never wrap. All one-line
+          // widths at gap-4 (1058px) overflow the 1024px row at 1280, so
+          // gap-x-2 (1010px) keeps one row there and narrower widths wrap
+          // whole buttons instead of squeezing "Race this again" onto 2 lines
+          raceAgain()
+            ? "flex flex-wrap justify-center gap-x-2 gap-y-4 max-sm:grid max-sm:grid-flow-row max-sm:grid-cols-6 max-sm:gap-4 md:col-span-2"
+            : "grid grid-flow-col justify-center gap-4 max-sm:grid-flow-row max-sm:grid-cols-2 md:col-span-2",
           getIsScreenshotting() && "hidden",
         )}
       >
         <ResultButton
           data-ui-element="restartTestButton"
-          class="max-sm:col-span-6"
+          class={wide()}
           text="Next test"
           fa={{ icon: "fa-chevron-right" }}
           onClick={() => {
@@ -93,7 +104,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         {/* raceAgain flag: "Race this again" (Alt+R) for solo quote/words/time */}
         <ResultButton
           data-ui-element="restartTestButtonWithSameWordset"
-          class={raceAgain() ? "max-sm:col-span-6" : "max-sm:col-span-3"}
+          class={raceAgain() ? "max-sm:col-span-6" : undefined}
           text={repeatButtonLabel(raceAgain()).text}
           label={repeatButtonLabel(raceAgain()).label}
           shortcut={raceAgain() ? RACE_AGAIN_SHORTCUT : undefined}
@@ -138,7 +149,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
           <Show when={!resultCardAvailable()}>
             <ResultButton
               id="saveScreenshotButton"
-              class="max-sm:col-span-6"
+              class={wide()}
               text={"Copy screenshot to clipboard\n(shift click to download)"}
               fa={
                 isShiftHeld()
@@ -158,7 +169,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         <Show when={!props.glarses && resultCardAvailable()}>
           <ResultButton
             id={RESULT_CARD_BUTTON_ID}
-            class="max-sm:col-span-6"
+            class={wide()}
             text="Share card"
             label="Share card"
             fa={{ icon: "fa-share-alt" }}
@@ -170,7 +181,10 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
           <a
             href="/stats"
             router-link=""
-            class="text inline-flex items-center gap-[0.5em] px-[2em] py-[1em] max-sm:col-span-6"
+            class={cn(
+              "text inline-flex items-center gap-[0.5em] px-[2em] py-[1em]",
+              wide(),
+            )}
             data-testid="result-view-stats"
           >
             <Fa icon="fa-chart-line" fixedWidth />

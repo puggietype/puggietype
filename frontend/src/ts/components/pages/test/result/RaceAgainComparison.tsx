@@ -1,17 +1,19 @@
-import { createSignal, For, JSXElement, onMount, Show } from "solid-js";
+import { createSignal, JSXElement, onMount, Show } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
 import {
   AttemptComparison,
+  DeltaView,
   formatComparison,
-  RACE_AGAIN_LABEL,
+  RACE_AGAIN_COMPARISON_TITLE,
   speedUnitFor,
 } from "../../../../test/race-again";
+import { cn } from "../../../../utils/cn";
 import { get as getTypingSpeedUnit } from "../../../../utils/typing-speed-units";
 
 /**
  * raceAgain flag: this run against the previous attempt on the same text.
- * The lines fill the (already mounted) status region after mount so screen
+ * The groups fill the (already mounted) status region after mount so screen
  * readers announce them once.
  */
 export function RaceAgainComparison(props: {
@@ -19,7 +21,7 @@ export function RaceAgainComparison(props: {
 }): JSXElement {
   const [ready, setReady] = createSignal(false);
   onMount(() => setReady(true));
-  const text = () => {
+  const view = () => {
     const unit = getConfig.typingSpeedUnit;
     return formatComparison(
       props.comparison,
@@ -28,43 +30,107 @@ export function RaceAgainComparison(props: {
   };
   return (
     <section
-      class="mb-4 grid w-fit max-w-full gap-1 rounded-lg bg-sub-alt px-3 py-2 text-sm text-text sm:px-4 sm:py-3"
+      class="mb-4 grid gap-1 rounded-lg bg-sub-alt px-3 py-2 text-sm sm:px-4 sm:py-3"
       aria-labelledby="race-again-title"
       data-testid="race-again-result"
     >
-      <h2 id="race-again-title" class="text-base font-semibold">
-        {RACE_AGAIN_LABEL}
+      <h2 id="race-again-title" class="text-sm font-normal text-sub">
+        {RACE_AGAIN_COMPARISON_TITLE}
       </h2>
-      <div role="status" class="grid gap-1">
+      {/* phones: last/this try side by side, change below; sm+: one row */}
+      <div
+        role="status"
+        class="grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:items-start sm:gap-x-6"
+      >
         <Show when={ready()}>
-          <p>
-            Previous attempt on this text:{" "}
-            <span class="font-semibold" data-testid="race-again-previous">
-              <Parts text={text().previous} />
+          <Group label="last try" testId="race-again-previous">
+            <Attempt
+              speed={view().previous.speed}
+              acc={view().previous.acc}
+              unit={view().unit}
+            />
+          </Group>
+          <span
+            aria-hidden="true"
+            class="self-end text-base text-sub max-sm:hidden"
+          >
+            →
+          </span>
+          <Group label="this try" testId="race-again-current">
+            <Attempt
+              speed={view().current.speed}
+              acc={view().current.acc}
+              unit={view().unit}
+            />
+          </Group>
+          <Group
+            label="change"
+            testId="race-again-delta"
+            class="max-sm:col-span-2"
+          >
+            <span class="flex flex-wrap gap-2">
+              <Chip delta={view().speed} />
+              <Chip delta={view().acc} />
             </span>
-          </p>
-          <p>
-            This attempt:{" "}
-            <span class="font-semibold" data-testid="race-again-delta">
-              <Parts text={text().current} />
-            </span>
-          </p>
+          </Group>
         </Show>
       </div>
     </section>
   );
 }
 
-/** "62 WPM · 96% accuracy": each half unbroken, the line may wrap at the dot */
-function Parts(props: { text: string }): JSXElement {
+function Group(props: {
+  label: string;
+  testId: string;
+  class?: string;
+  children: JSXElement;
+}): JSXElement {
   return (
-    <For each={props.text.split(" · ")}>
-      {(part, i) => (
-        <>
-          <Show when={i() > 0}> · </Show>
-          <span class="whitespace-nowrap">{part}</span>
-        </>
+    <div class={cn("grid gap-0.5", props.class)} data-testid={props.testId}>
+      <div class="text-sub">{props.label}</div>
+      <div class="text-base text-main">{props.children}</div>
+    </div>
+  );
+}
+
+/** "134 wpm · 97% acc": the dot ends a line when it wraps, never starts one */
+function Attempt(props: {
+  speed: string;
+  acc: string;
+  unit: string;
+}): JSXElement {
+  return (
+    <>
+      <span class="whitespace-nowrap">
+        {props.speed} {props.unit}
+        <span aria-hidden="true"> ·</span>
+      </span>{" "}
+      <span class="whitespace-nowrap">
+        {props.acc}
+        <span aria-hidden="true"> acc</span>
+        <span class="sr-only"> accuracy</span>
+      </span>
+    </>
+  );
+}
+
+const ARROW = { up: "↑", down: "↓", same: "=" } as const;
+
+/** up: accent; down: plain text (not alarming); same: muted. Arrow + sign too */
+function Chip(props: { delta: DeltaView }): JSXElement {
+  return (
+    <span
+      class={cn(
+        "inline-flex items-center gap-1 rounded px-2 py-0.5 text-sm whitespace-nowrap ring-1",
+        props.delta.dir === "up" && "text-main ring-main",
+        props.delta.dir === "down" && "text-text ring-sub",
+        props.delta.dir === "same" && "text-sub ring-sub",
       )}
-    </For>
+      data-dir={props.delta.dir}
+    >
+      <span aria-hidden="true">{ARROW[props.delta.dir]}</span>
+      <span aria-hidden="true">{props.delta.text}</span>
+      <span class="sr-only">{props.delta.spoken}</span>
+    </span>
   );
 }

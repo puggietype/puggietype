@@ -13,6 +13,8 @@ export function isRaceAgainMode(mode: string): mode is RaceAgainMode {
 }
 
 export const RACE_AGAIN_LABEL = "Race this again";
+/** the comparison panel's heading (not the button's label) */
+export const RACE_AGAIN_COMPARISON_TITLE = "vs your last try on this text";
 export const RACE_AGAIN_SHORTCUT = "Alt+R";
 export const REPEAT_TEST_LABEL = "Repeat test";
 
@@ -29,13 +31,22 @@ export function repeatButtonLabel(offered: boolean): {
     : { text: REPEAT_TEST_LABEL };
 }
 
-/** offered for solo quote/words/time results (not zen/custom, not races) */
+/**
+ * offered for solo quote/words/time results (not zen/custom, not races, not
+ * the daily challenge: its banner has its own try again)
+ */
 export function raceAgainOffered(opts: {
   flag: boolean;
   mode: string;
   inMultiplayer: boolean;
+  daily?: boolean;
 }): boolean {
-  return opts.flag && !opts.inMultiplayer && isRaceAgainMode(opts.mode);
+  return (
+    opts.flag &&
+    !opts.inMultiplayer &&
+    opts.daily !== true &&
+    isRaceAgainMode(opts.mode)
+  );
 }
 
 export type TextKeyInput = {
@@ -153,30 +164,83 @@ export function formatDelta(
 }
 
 export type SpeedUnit = {
-  /** e.g. "WPM" */
+  /** e.g. "wpm" (lowercase like the result labels) */
   label: string;
   fromWpm: (wpm: number) => number;
   decimals: number;
 };
 
 export const WPM_UNIT: SpeedUnit = {
-  label: "WPM",
+  label: "wpm",
   fromWpm: (wpm) => wpm,
   decimals: 0,
 };
 
-/** the two lines of the comparison panel */
+export type DeltaDir = "up" | "down" | "same";
+export type DeltaView = {
+  dir: DeltaDir;
+  /** shown: "+17 wpm", "−4 wpm", "same speed", "+3 pts acc", "−1 pt acc" */
+  text: string;
+  /** screen readers: "speed up 17 wpm", "accuracy down 1 point" */
+  spoken: string;
+};
+export type ComparisonView = {
+  previous: { speed: string; acc: string };
+  current: { speed: string; acc: string };
+  /** speed unit label, e.g. "wpm" */
+  unit: string;
+  speed: DeltaView;
+  acc: DeltaView;
+};
+
+function deltaDir(delta: string): DeltaDir {
+  if (delta === "same") return "same";
+  return delta.startsWith("+") ? "up" : "down";
+}
+
+/** the comparison panel: both attempts and the change (from shown values) */
 export function formatComparison(
   c: AttemptComparison,
   unit: SpeedUnit = WPM_UNIT,
-): { previous: string; current: string } {
+): ComparisonView {
   const prevSpeed = unit.fromWpm(c.previous.wpm);
   const curSpeed = unit.fromWpm(c.current.wpm);
-  const speed = formatDelta(curSpeed, prevSpeed, unit.decimals);
-  const acc = formatDelta(c.current.acc, c.previous.acc);
+  const speedDelta = formatDelta(curSpeed, prevSpeed, unit.decimals);
+  const accDelta = formatDelta(c.current.acc, c.previous.acc);
+  const speedDir = deltaDir(speedDelta);
+  const accDir = deltaDir(accDelta);
+  const speedAbs = speedDelta.slice(1);
+  const accAbs = accDelta.slice(1);
+  const pts = accAbs === "1" ? "pt" : "pts";
+  const points = accAbs === "1" ? "point" : "points";
+  const shown = (v: number): string =>
+    round(v, unit.decimals).toFixed(unit.decimals);
   return {
-    previous: `${round(prevSpeed, unit.decimals).toFixed(unit.decimals)} ${unit.label} · ${Math.round(c.previous.acc)}% accuracy`,
-    current: `${speed === "same" ? "same speed" : `${speed} ${unit.label}`} · ${acc === "same" ? "same" : `${acc}%`} accuracy`,
+    previous: {
+      speed: shown(prevSpeed),
+      acc: `${Math.round(c.previous.acc)}%`,
+    },
+    current: {
+      speed: shown(curSpeed),
+      acc: `${Math.round(c.current.acc)}%`,
+    },
+    unit: unit.label,
+    speed: {
+      dir: speedDir,
+      text: speedDir === "same" ? "same speed" : `${speedDelta} ${unit.label}`,
+      spoken:
+        speedDir === "same"
+          ? "same speed"
+          : `speed ${speedDir} ${speedAbs} ${unit.label}`,
+    },
+    acc: {
+      dir: accDir,
+      text: accDir === "same" ? "same acc" : `${accDelta} ${pts} acc`,
+      spoken:
+        accDir === "same"
+          ? "same accuracy"
+          : `accuracy ${accDir} ${accAbs} ${points}`,
+    },
   };
 }
 
@@ -226,7 +290,7 @@ export function speedUnitFor(
   fromWpm: (wpm: number) => number,
 ): SpeedUnit {
   return {
-    label: unit.toUpperCase(),
+    label: unit.toLowerCase(),
     fromWpm,
     decimals: unit === "wps" || unit === "cps" ? 2 : 0,
   };

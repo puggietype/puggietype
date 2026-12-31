@@ -191,35 +191,78 @@ describe("formatting", () => {
     expect(formatDelta(1.2, 1.2, 2)).toBe("same");
   });
 
-  it("formatComparison: the two panel lines", () => {
+  it("formatComparison: both attempts and the change, lowercase unit", () => {
     const c = {
       previous: { wpm: 62.1, acc: 96.3, timestamp: 1 },
       current: { wpm: 66.2, acc: 95.1, timestamp: 2 },
     };
     expect(formatComparison(c)).toEqual({
-      previous: "62 WPM · 96% accuracy",
-      current: "+4 WPM · \u22121% accuracy",
+      previous: { speed: "62", acc: "96%" },
+      current: { speed: "66", acc: "95%" },
+      unit: "wpm",
+      speed: { dir: "up", text: "+4 wpm", spoken: "speed up 4 wpm" },
+      acc: {
+        dir: "down",
+        text: "\u22121 pt acc",
+        spoken: "accuracy down 1 point",
+      },
     });
-    expect(
-      formatComparison({ ...c, current: { ...c.previous, timestamp: 2 } })
-        .current,
-    ).toBe("same speed · same accuracy");
-    expect(
-      formatComparison({
-        ...c,
-        current: { wpm: 62.4, acc: 98.2, timestamp: 2 },
-      }).current,
-    ).toBe("same speed · +2% accuracy");
-    expect(
-      formatComparison(
-        c,
-        speedUnitFor("cpm", (w) => w * 5),
-      ),
-    ).toEqual({
-      previous: "311 CPM · 96% accuracy",
-      current: "+20 CPM · \u22121% accuracy",
+  });
+
+  it("formatComparison: same, plural points, down speed", () => {
+    const prev = { wpm: 134.2, acc: 97.1, timestamp: 1 };
+    const same = formatComparison({
+      previous: prev,
+      current: { ...prev, timestamp: 2 },
     });
+    expect(same.speed).toEqual({
+      dir: "same",
+      text: "same speed",
+      spoken: "same speed",
+    });
+    expect(same.acc).toEqual({
+      dir: "same",
+      text: "same acc",
+      spoken: "same accuracy",
+    });
+    const v = formatComparison({
+      previous: prev,
+      current: { wpm: 130, acc: 100, timestamp: 2 },
+    });
+    expect(v.speed).toEqual({
+      dir: "down",
+      text: "\u22124 wpm",
+      spoken: "speed down 4 wpm",
+    });
+    expect(v.acc).toEqual({
+      dir: "up",
+      text: "+3 pts acc",
+      spoken: "accuracy up 3 points",
+    });
+    // never "%" for an accuracy change, never "1 pts"
+    expect(v.acc.text).not.toContain("%");
+  });
+
+  it("formatComparison: the user's speed unit", () => {
+    const c = {
+      previous: { wpm: 62.1, acc: 96.3, timestamp: 1 },
+      current: { wpm: 66.2, acc: 95.1, timestamp: 2 },
+    };
+    const cpm = formatComparison(
+      c,
+      speedUnitFor("cpm", (w) => w * 5),
+    );
+    expect(cpm.previous.speed).toBe("311");
+    expect(cpm.unit).toBe("cpm");
+    expect(cpm.speed.text).toBe("+20 cpm");
     expect(speedUnitFor("wps", (w) => w / 60).decimals).toBe(2);
+    const wps = formatComparison(
+      c,
+      speedUnitFor("wps", (w) => w / 60),
+    );
+    expect(wps.previous.speed).toBe("1.03");
+    expect(wps.speed.text).toBe("+0.07 wps");
+    expect(wps.speed.spoken).toBe("speed up 0.07 wps");
   });
 });
 
@@ -235,6 +278,17 @@ describe("button", () => {
       expect(raceAgainOffered({ flag: true, mode, inMultiplayer: true })).toBe(
         false,
       );
+    }
+    for (const mode of ["quote", "words", "time"]) {
+      // daily challenge: its banner has its own try again
+      expect(
+        raceAgainOffered({
+          flag: true,
+          mode,
+          inMultiplayer: false,
+          daily: true,
+        }),
+      ).toBe(false);
     }
     for (const mode of ["zen", "custom", ""]) {
       expect(raceAgainOffered({ flag: true, mode, inMultiplayer: false })).toBe(

@@ -7,6 +7,14 @@ const fake = vi.hoisted(() => ({
   inRace: false,
   invalid: false,
   raceAgain: false,
+  dailyActive: false,
+  dailyT: null as number | null,
+}));
+vi.mock("../../../../../src/ts/daily/controller", () => ({
+  isDailyActive: () => fake.dailyActive,
+}));
+vi.mock("../../../../../src/ts/daily/session", () => ({
+  lastDailyRun: () => (fake.dailyT === null ? null : { t: fake.dailyT }),
 }));
 const showModal = vi.hoisted(() => vi.fn());
 vi.mock("../../../../../src/ts/multiplayer/feature-flags", () => ({
@@ -203,6 +211,8 @@ describe("ResultButtons race this again (raceAgain flag)", () => {
     repeatTest.mockReset();
     setLastResult(null);
     fake.raceAgain = false;
+    fake.dailyActive = false;
+    fake.dailyT = null;
   });
 
   for (const mode of ["quote", "words", "time"]) {
@@ -237,6 +247,44 @@ describe("ResultButtons race this again (raceAgain flag)", () => {
       expect(repeatTest).not.toHaveBeenCalled();
     });
   }
+
+  for (const how of ["daily active", "daily result"]) {
+    it(`${how}: exactly the old icon-only Repeat test, no Alt+R`, () => {
+      if (how === "daily active") fake.dailyActive = true;
+      else fake.dailyT = 5;
+      setLastResult({
+        wpm: 72,
+        mode: "quote",
+        timestamp: 5,
+      } as unknown as CompletedResult);
+      const c = renderButtons();
+      const button = repeat(c);
+      expect(button).toHaveAttribute("aria-label", "Repeat test");
+      expect(button).not.toHaveAttribute("aria-keyshortcuts");
+      expect(button).not.toHaveAttribute("title");
+      expect(button?.textContent).toBe("");
+      // the pre-feature layout classes
+      expect(button?.parentElement?.className).toContain(
+        "grid grid-flow-col justify-center gap-4 max-sm:grid-flow-row max-sm:grid-cols-2",
+      );
+      expect(
+        c.querySelector('[data-ui-element="restartTestButton"]')?.className,
+      ).toContain("max-sm:col-span-2");
+      expect(button?.className).not.toMatch(/col-span/);
+      document.body.dispatchEvent(altR());
+      expect(repeatTest).not.toHaveBeenCalled();
+    });
+  }
+
+  it("an older daily run doesn't affect a later solo result", () => {
+    fake.dailyT = 4;
+    setLastResult({
+      wpm: 72,
+      mode: "quote",
+      timestamp: 5,
+    } as unknown as CompletedResult);
+    expect(repeat(renderButtons())).toHaveTextContent("Race this again");
+  });
 
   it("flag off: the result buttons are exactly as before", () => {
     fake.raceAgain = false;
@@ -277,15 +325,18 @@ describe("ResultButtons race this again (raceAgain flag)", () => {
     c = renderButtons(true);
     expect(span(c, "#practiseWordsButton")).toBe("max-sm:col-span-6");
     cleanup();
-    // not offered: the icon-only repeat pairs up as before
+    // not offered: the old 2-col grid, icon buttons one column each
     setLastResult({ wpm: 72, mode: "zen" } as unknown as CompletedResult);
     c = renderButtons();
     for (const sel of [
       '[data-ui-element="restartTestButtonWithSameWordset"]',
       ...icons,
     ]) {
-      expect(span(c, sel)).toBe("max-sm:col-span-3");
+      expect(span(c, sel)).toBeUndefined();
     }
+    expect(span(c, '[data-ui-element="restartTestButton"]')).toBe(
+      "max-sm:col-span-2",
+    );
   });
 
   it("in a race: stays Repeat test", () => {
