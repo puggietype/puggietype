@@ -127,17 +127,6 @@ export const PER_CHARACTER_ANCHORS: Record<
   },
 };
 
-/** winner frames: the dog hops up, head ~21 units higher */
-const WINNER_SHIFT: Record<Character, number> = {
-  puggie: -20,
-  chowie: -22,
-  frenchie: -23,
-  tuckie: -21,
-  huskie: -20,
-  corgie: -20,
-  shibie: -21,
-  goldie: -20,
-};
 /** items never reach above this (frame units); bigger ones shrink to fit */
 const HEAD_MIN_Y = 12;
 
@@ -481,19 +470,42 @@ const ICON_DRAWINGS: Partial<Record<WearableId, Drawing>> = {
 
 // ---------------------------------------------------------------- placement
 
-function isWinnerFrame(frame: CharacterImageFrame | PugFrame): boolean {
-  return frame === "winner" || frame === "winnerSmall";
+/**
+ * Typing and winner frames transform the dog inside the shared outer group
+ * translate(20.6,33) scale(.9195). The overlay uses the same pose so it
+ * stays locked to the head instead of drifting while the dog squashes or hops.
+ */
+const OUTER = "translate(20.6,33) scale(.9195)";
+const OUTER_INV = "scale(1.0875475802) translate(-20.6,-33)";
+const POSE_DOWN =
+  "translate(0,1) translate(256,300) scale(1.016,.986) translate(-256,-300)";
+const POSE_HALF =
+  "translate(0,.4) translate(256,300) scale(1.006,.995) translate(-256,-300)";
+const POSE_WINNER = "translate(25.6,-14) scale(.9)";
+
+function poseTransform(frame: CharacterImageFrame | PugFrame): string | null {
+  if (frame === "left" || frame === "right" || frame === "both") {
+    return POSE_DOWN;
+  }
+  if (frame === "leftHalf" || frame === "rightHalf") {
+    return POSE_HALF;
+  }
+  if (frame === "winner" || frame === "winnerSmall") {
+    return POSE_WINNER;
+  }
+  return null;
 }
 
-/** final anchor for this dog, accessory and frame (pose-adjusted) */
+/** idle placement for this dog and accessory; the frame pose is a wrapper */
 export function getAccessoryAnchor(
   character: Character,
   accessory: WearableId,
-  frame: CharacterImageFrame | PugFrame,
+  _frame: CharacterImageFrame | PugFrame,
 ): AccessoryAnchor {
-  const base = PER_CHARACTER_ANCHORS[character][accessory];
-  const dy = isWinnerFrame(frame) ? WINNER_SHIFT[character] : 0;
-  return fitBelowTop({ ...base, y: base.y + dy }, DRAWINGS[accessory].bounds);
+  return fitBelowTop(
+    PER_CHARACTER_ANCHORS[character][accessory],
+    DRAWINGS[accessory].bounds,
+  );
 }
 
 /** keep the brim where it is but shrink the item so its top stays >= HEAD_MIN_Y */
@@ -520,6 +532,10 @@ function boxOf(a: AccessoryAnchor, b: Box): Box {
     const [rx, ry] = rotatePoint([x * a.scale, y * a.scale], a.rotate ?? 0);
     return [rx + a.x, ry + a.y] as Point;
   });
+  return boundsOf(corners);
+}
+
+function boundsOf(corners: Point[]): Box {
   return {
     minX: Math.min(...corners.map((p) => p[0])),
     minY: Math.min(...corners.map((p) => p[1])),
@@ -528,16 +544,58 @@ function boxOf(a: AccessoryAnchor, b: Box): Box {
   };
 }
 
+/** map a displayed point through the same pose the dog frame uses */
+function posePoint(point: Point, frame: CharacterImageFrame | PugFrame): Point {
+  const pose = poseTransform(frame);
+  if (pose === null) return point;
+  const X = point[0];
+  const Y = point[1];
+  let x = (X - 20.6) / 0.9195;
+  let y = (Y - 33) / 0.9195;
+  if (pose === POSE_WINNER) {
+    x = 25.6 + 0.9 * x;
+    y = -14 + 0.9 * y;
+  } else if (pose === POSE_DOWN) {
+    x = 256 + 1.016 * (x - 256);
+    y = 1 + 300 + 0.986 * (y - 300);
+  } else {
+    x = 256 + 1.006 * (x - 256);
+    y = 0.4 + 300 + 0.995 * (y - 300);
+  }
+  return [20.6 + 0.9195 * x, 33 + 0.9195 * y];
+}
+
 /** where the overlay lands in 512x512 frame units (outlines included) */
 export function getAccessoryBox(
   character: Character,
   accessory: WearableId,
   frame: CharacterImageFrame | PugFrame,
 ): Box {
-  return boxOf(
-    getAccessoryAnchor(character, accessory, frame),
-    DRAWINGS[accessory].bounds,
-  );
+  const anchor = getAccessoryAnchor(character, accessory, frame);
+  const b = DRAWINGS[accessory].bounds;
+  const corners = (
+    [
+      [b.minX, b.minY],
+      [b.maxX, b.minY],
+      [b.maxX, b.maxY],
+      [b.minX, b.maxY],
+    ] as Point[]
+  ).map(([x, y]) => {
+    const [rx, ry] = rotatePoint(
+      [x * anchor.scale, y * anchor.scale],
+      anchor.rotate ?? 0,
+    );
+    return posePoint([rx + anchor.x, ry + anchor.y], frame);
+  });
+  return boundsOf(corners);
+}
+
+function wrapPose(body: string, frame: CharacterImageFrame | PugFrame): string {
+  const pose = poseTransform(frame);
+  if (pose === null) {
+    return body;
+  }
+  return `<g transform="${OUTER} ${pose} ${OUTER_INV}">${body}</g>`;
 }
 
 function placed(anchor: AccessoryAnchor, accessory: WearableId): string {
@@ -562,7 +620,10 @@ export function renderAccessorySvg(
   const viewBox = frame === "head" ? HEAD_VIEWBOX : "0 0 512 512";
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false" style="pointer-events: none" data-accessory="${accessory}">`,
-    placed(getAccessoryAnchor(character, accessory, frame), accessory),
+    wrapPose(
+      placed(getAccessoryAnchor(character, accessory, frame), accessory),
+      frame,
+    ),
     "</svg>",
   ].join("");
 }

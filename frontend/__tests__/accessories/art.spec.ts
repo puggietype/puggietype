@@ -88,7 +88,11 @@ describe("accessory art", () => {
       for (const a of WEARABLES) {
         for (const f of ["idle", "winner", "winnerSmall", "head"] as const) {
           const box = getAccessoryBox(c, a, f);
-          expect(box.minY, `${c} ${a} ${f}`).toBeGreaterThanOrEqual(10);
+          // Winner frames hop and scale the head by 0.9, then lift it.
+          // The overlay follows that pose, so a tall hat can rise above y=10
+          // while staying inside the 512 frame. Idle and head keep the 10px margin.
+          const minTop = f === "winner" || f === "winnerSmall" ? 0 : 10;
+          expect(box.minY, `${c} ${a} ${f}`).toBeGreaterThanOrEqual(minTop);
           expect(box.minX).toBeGreaterThanOrEqual(0);
           expect(box.maxX).toBeLessThanOrEqual(512);
         }
