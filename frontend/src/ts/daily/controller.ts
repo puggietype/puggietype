@@ -7,7 +7,10 @@
 import type { Config as ConfigType } from "@monkeytype/schemas/configs";
 import { createSignal } from "solid-js";
 
-import { setPersistentConfigOverlay } from "../config/persistent";
+import {
+  endLinkConfig,
+  setPersistentConfigOverlay,
+} from "../config/persistent";
 import { setConfig } from "../config/setters";
 import { Config } from "../config/store";
 import { configEvent } from "../events/config";
@@ -92,6 +95,9 @@ export function enterDaily(now = Date.now(), restart = true): boolean {
     if (restart) restartTestEvent.dispatch();
     return true;
   }
+  // a ?quote= link's settings are for this visit only: snapshot the real
+  // ones, or leaving the daily would save the link's
+  endLinkConfig();
   const snap = {} as Record<SnapshotKey, unknown>;
   for (const key of DAILY_SNAPSHOT_KEYS) {
     snap[key] = structuredClone(Config[key]);

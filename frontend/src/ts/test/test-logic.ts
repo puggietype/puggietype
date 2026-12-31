@@ -159,6 +159,8 @@ import {
   isRaceRestartLocked,
 } from "../multiplayer/engine-hooks";
 import { recordSoloPace } from "../multiplayer/recent-pace";
+import { isFlagEnabled } from "../multiplayer/feature-flags";
+import * as RaceAgain from "./race-again";
 import { markDailyTestStart, takeDailyRunDay } from "../daily/controller";
 import { recordDailyRun } from "../daily/session";
 import { recordStatsResult, toStatsResult } from "../stats/record";
@@ -606,6 +608,14 @@ async function init(): Promise<boolean> {
     TestWords.words.removeCommitCharacterFromLastWord();
   }
 
+  // race again hook (raceAgain flag): the text this test types, for the
+  // previous-attempt comparison. Memory only; a repeat replays these words.
+  RaceAgain.setPendingTextKey(
+    isFlagEnabled("raceAgain")
+      ? buildRaceAgainTextKey(generatedWords)
+      : undefined,
+  );
+
   if (Config.keymapMode === "next" && Config.mode !== "zen") {
     highlight(
       nthElementFromArray(
@@ -920,8 +930,9 @@ export async function finish(difficultyFailed = false): Promise<void> {
   }
 
   let dontSave = false;
+  const brokenResult = countUndefined(ce) > 0;
 
-  if (countUndefined(ce) > 0) {
+  if (brokenResult) {
     console.log(ce);
     showErrorNotification(
       "Failed to build result object: One of the fields is undefined or NaN",
@@ -964,12 +975,12 @@ export async function finish(difficultyFailed = false): Promise<void> {
   let tooShort = false;
   //fail checks
   const dateDur = getDateBasedTestDurationMs(eventLog) / 1000;
-  if (
+  const durationInconsistent =
     Config.mode === "time" &&
     !getBailedOut() &&
     (ce.testDuration < dateDur - 0.1 || ce.testDuration > dateDur + 0.1) &&
-    ce.testDuration <= 120
-  ) {
+    ce.testDuration <= 120;
+  if (durationInconsistent) {
     showNoticeNotification("Test invalid - inconsistent test duration");
     console.error("Test duration inconsistent", ce.testDuration, dateDur);
     setIsTestInvalid(true);
@@ -1065,6 +1076,26 @@ export async function finish(difficultyFailed = false): Promise<void> {
   // A bailed out run didn't type the whole quote, so it isn't an attempt.
   const dailyRunDay = takeDailyRunDay(completedEvent);
   const dailyDay = completedEvent.bailedOut ? undefined : dailyRunDay;
+
+  // race again hook (raceAgain flag): a finished solo run. A repeat is
+  // "invalid - repeated" for words/time but still a full attempt on the text,
+  // so only failed, bailed out, too short, AFK, inconsistent and daily runs
+  // (the daily banner has its own comparison) are left out.
+  RaceAgain.recordRaceAgainAttempt(
+    isFlagEnabled("raceAgain") &&
+      !brokenResult &&
+      !completedEvent.bailedOut &&
+      !difficultyFailed &&
+      !tooShort &&
+      !afkDetected &&
+      !durationInconsistent &&
+      dailyRunDay === undefined,
+    {
+      wpm: completedEvent.wpm,
+      acc: completedEvent.acc,
+      timestamp: completedEvent.timestamp,
+    },
+  );
   if (!dontSave) {
     if (dailyDay === undefined) {
       recordStatsResult(completedEvent, eventLog);
@@ -1455,6 +1486,34 @@ export function onRestartButtonClick(): void {
   } else {
     void restart();
   }
+}
+
+function buildRaceAgainTextKey(words: readonly string[]): string | undefined {
+  const quote = Config.mode === "quote" ? getCurrentQuote() : null;
+  return RaceAgain.buildTextKey({
+    mode: Config.mode,
+    mode2:
+      Config.mode === "time"
+        ? String(Config.time)
+        : Config.mode === "words"
+          ? String(Config.words)
+          : "",
+    language: Config.language,
+    punctuation: Config.punctuation,
+    numbers: Config.numbers,
+    funbox: Config.funbox,
+    britishEnglish: Config.britishEnglish,
+    quote:
+      quote === null
+        ? null
+        : {
+            id: quote.id,
+            language: quote.language,
+            hasBritishText:
+              quote.britishText !== undefined && quote.britishText !== "",
+          },
+    words,
+  });
 }
 
 export function repeatTest(): void {

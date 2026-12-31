@@ -195,6 +195,17 @@ describe("feature flags", () => {
     ).toBe(true);
   });
 
+  it("raceAgain is on by default, off via ?flags=none or a list without it", () => {
+    expect(FEATURE_FLAGS).toContain("raceAgain");
+    expect(DEFAULT_OFF_FLAGS).not.toContain("raceAgain");
+    const has = (search: string): boolean =>
+      resolveFlags(search, memoryStorage(), undefined).has("raceAgain");
+    expect(has("")).toBe(true);
+    expect(has("?flags=none")).toBe(false);
+    expect(has("?flags=quickChat")).toBe(false);
+    expect(has("?flags=raceAgain")).toBe(true);
+  });
+
   it("personalStats is on by default, off via ?flags=none, a list without it or VITE_FLAGS without it", () => {
     for (const prod of [true, false]) {
       expect(

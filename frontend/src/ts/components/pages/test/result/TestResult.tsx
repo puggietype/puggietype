@@ -14,6 +14,7 @@ import { lastDailyRun } from "../../../../daily/session";
 import { isAuthAvailable } from "../../../../firebase";
 import { useRefWithUtils } from "../../../../hooks/useRefWithUtils";
 import { isAgeConfirmed } from "../../../../multiplayer/age-gate";
+import { isFlagEnabled } from "../../../../multiplayer/feature-flags";
 import { MULTIPLAYER_ENABLED } from "../../../../multiplayer/flags";
 import { hasGain } from "../../../../progress/progress";
 import { lastProgressGain, progressEnabled } from "../../../../progress/state";
@@ -26,6 +27,7 @@ import {
   isTestInvalid,
 } from "../../../../states/test";
 import { isStatsOptIn } from "../../../../stats/opt-in";
+import { lastRaceAgainComparison } from "../../../../test/race-again";
 import { restart, retrySavingResult } from "../../../../test/test-logic";
 import { setResultElement } from "../../../../test/test-ui";
 import { cn } from "../../../../utils/cn";
@@ -37,6 +39,7 @@ import { Button } from "../../../common/Button";
 import { Fa } from "../../../common/Fa";
 import { DailyResultBanner } from "./DailyResultBanner";
 import { ProgressResultNote } from "./ProgressResultNote";
+import { RaceAgainComparison } from "./RaceAgainComparison";
 import { ResultButtons } from "./ResultButtons";
 import { ResultGuidePrompt } from "./ResultGuidePrompt";
 import { ResultMainStats } from "./ResultMainStats";
@@ -139,6 +142,19 @@ export function TestResult(): JSXElement {
                 })()}
               >
                 {(gain) => <ProgressResultNote gain={gain()} />}
+              </Show>
+              {/* raceAgain flag: never during a daily (its banner compares) */}
+              <Show
+                when={(() => {
+                  const c = lastRaceAgainComparison();
+                  return !getIsScreenshotting() &&
+                    isFlagEnabled("raceAgain") &&
+                    c?.t === test().result.timestamp
+                    ? c
+                    : undefined;
+                })()}
+              >
+                {(c) => <RaceAgainComparison comparison={c()} />}
               </Show>
               {/* leaderboards are time and words only: no prompt for a daily */}
               <Show when={lastDailyRun()?.t !== test().result.timestamp}>

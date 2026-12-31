@@ -17,15 +17,18 @@ import {
   ModeSchema,
 } from "@monkeytype/schemas/shared";
 import { parseWithSchema as parseJsonWithSchema } from "@monkeytype/util/json";
-import { tryCatchSync } from "@monkeytype/util/trycatch";
+import { tryCatch, tryCatchSync } from "@monkeytype/util/trycatch";
 import { decompressFromURI } from "lz-ts";
 import { z } from "zod";
 
 import Ape from "../ape";
 import { setConfig } from "../config/setters";
 import { Config } from "../config/store";
+import { isDailyActive } from "../daily/controller";
 import * as DB from "../db";
 import { authEvent } from "../events/auth";
+import { isFlagEnabled } from "../multiplayer/feature-flags";
+import { kidsFlow } from "../multiplayer/store";
 import { dropUnavailableFunboxes } from "../platform/funbox-availability";
 import { hideLoaderBar, showLoaderBar } from "../states/loader-bar";
 import {
@@ -35,9 +38,13 @@ import {
 } from "../states/notifications";
 import { setSelectedQuoteId } from "../states/test";
 import * as CustomText from "../test/custom-text";
+import { parseQuoteParam, stripQuoteParam } from "../test/quote-link";
+import { startQuoteLink } from "../test/quote-link-session";
 import { restart as restartTest } from "../test/test-logic";
 import * as Misc from "../utils/misc";
+import * as Strings from "../utils/strings";
 import * as ChallengeController from "./challenge-controller";
+import QuotesController from "./quotes-controller";
 
 export async function linkDiscord(hashOverride: string): Promise<void> {
   if (!hashOverride) return;
@@ -354,6 +361,48 @@ export async function loadChallengeFromUrl(
     });
 }
 
+/**
+ * ?quote=<id>[&lang=] on the test page (raceAgain flag): quote mode on that
+ * quote of the current language, as quote search does; a &lang= other than
+ * the current language is ignored (ids are per language). The param is always removed;
+ * an unknown id, another flow (daily, challenge, settings link, kids flow)
+ * or the flag off ignores it silently. Applies for this visit only: the id
+ * and settings are never saved (selectedQuoteId keeps the player's own pick),
+ * so a reload brings back the saved settings.
+ */
+export async function loadQuoteFromUrl(): Promise<void> {
+  const link = parseQuoteParam(window.location.search);
+  const stripped = stripQuoteParam(window.location.href);
+  if (stripped === undefined) return;
+  history.replaceState(history.state, "", stripped);
+  const language = Config.language;
+  if (
+    link === undefined ||
+    (link.lang !== undefined &&
+      link.lang !== Strings.removeLanguageSize(language)) ||
+    window.location.pathname !== "/" ||
+    !isFlagEnabled("raceAgain") ||
+    kidsFlow() ||
+    isDailyActive()
+  ) {
+    return;
+  }
+  const { error } = await tryCatch(QuotesController.getQuotes(language));
+  if (
+    error !== null ||
+    Config.language !== language ||
+    QuotesController.getQuoteById(link.id) === undefined
+  ) {
+    return;
+  }
+  // this visit only: nothing saved (not even later, see quote-link-session)
+  startQuoteLink(link.id, () => {
+    setConfig("mode", "quote", { nosave: true });
+    setConfig("quoteLength", [-2], { nosave: true });
+  });
+  void restartTest({ nosave: true });
+}
+
 authEvent.subscribe(async (event) => {
   if (event.type === "authStateChanged") {
     const search = window.location.search;
@@ -364,6 +413,7 @@ authEvent.subscribe(async (event) => {
     loadCustomThemeFromUrl(search);
     loadTestSettingsFromUrl(search);
     void loadChallengeFromUrl(search);
+    void loadQuoteFromUrl();
     void linkDiscord(hash);
   }
 });

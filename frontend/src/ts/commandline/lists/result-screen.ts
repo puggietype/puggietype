@@ -9,7 +9,16 @@ import { Config } from "../../config/store";
 import * as PractiseWords from "../../test/practise-words";
 import { Command, CommandsSubgroup } from "../types";
 import { getInputHistory } from "../../test/events/stats";
-import { getLastEventLog, getResultVisible } from "../../states/test";
+import {
+  getCurrentQuote,
+  getLastEventLog,
+  getLastResult,
+  getResultVisible,
+} from "../../states/test";
+import { buildQuoteLink } from "../../test/quote-link";
+import { isFlagEnabled } from "../../multiplayer/feature-flags";
+import { kidsFlow } from "../../multiplayer/store";
+import { isDailyActive } from "../../daily/controller";
 import { isRaceRestartLocked } from "../../multiplayer/engine-hooks";
 import { showModal } from "../../states/modals";
 import {
@@ -88,6 +97,33 @@ const commands: Command[] = [
     available: (): boolean => {
       return getResultVisible() && !isRaceRestartLocked();
     },
+  },
+  {
+    // raceAgain flag: a ?quote= link (url-handler opens it)
+    id: "copyQuoteLink",
+    display: "Copy link to this quote",
+    icon: "fa-link",
+    alias: "share quote url",
+    exec: (): void => {
+      const quote = getCurrentQuote();
+      if (quote === null) return;
+      const link = buildQuoteLink(
+        window.location.origin,
+        quote.id,
+        quote.language,
+      );
+      navigator.clipboard.writeText(link).then(
+        () => showSuccessNotification("Link copied to clipboard"),
+        () => showErrorNotification("Failed to copy link"),
+      );
+    },
+    available: (): boolean =>
+      getResultVisible() &&
+      isFlagEnabled("raceAgain") &&
+      !kidsFlow() &&
+      !isDailyActive() &&
+      getLastResult()?.mode === "quote" &&
+      getCurrentQuote() !== null,
   },
   {
     id: "practiseWords",
