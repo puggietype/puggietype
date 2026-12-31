@@ -8,7 +8,14 @@ import * as TestState from "../../src/ts/states/test";
 import * as Misc from "../../src/ts/utils/misc";
 import { FunboxName } from "@monkeytype/schemas/configs";
 import { CustomTextSettings } from "@monkeytype/schemas/results";
-import { loadTestSettingsFromUrl } from "../../src/ts/controllers/url-handler";
+import {
+  loadQuoteFromUrl,
+  loadTestSettingsFromUrl,
+} from "../../src/ts/controllers/url-handler";
+import QuotesController from "../../src/ts/controllers/quotes-controller";
+import * as DailyController from "../../src/ts/daily/controller";
+import * as FeatureFlags from "../../src/ts/multiplayer/feature-flags";
+import * as MultiplayerStore from "../../src/ts/multiplayer/store";
 
 //mock modules to avoid dependencies
 vi.mock("../../src/ts/test/test-logic", () => ({
@@ -341,3 +348,92 @@ const urlData = (
     ]),
   );
 };
+
+describe("loadQuoteFromUrl", () => {
+  const setConfigMock = vi.spyOn(UpdateConfig, "setConfig");
+  const setSelectedQuoteIdMock = vi.spyOn(TestState, "setSelectedQuoteId");
+  const restartTestMock = vi.spyOn(TestLogic, "restart");
+  const getQuotesMock = vi.spyOn(QuotesController, "getQuotes");
+  const getQuoteByIdMock = vi.spyOn(QuotesController, "getQuoteById");
+  const flagMock = vi.spyOn(FeatureFlags, "isFlagEnabled");
+  const kidsMock = vi.spyOn(MultiplayerStore, "kidsFlow");
+  const dailyMock = vi.spyOn(DailyController, "isDailyActive");
+
+  const visit = async (url: string): Promise<void> => {
+    history.replaceState(null, "", url);
+    await loadQuoteFromUrl();
+  };
+  const loaded = (): boolean => setSelectedQuoteIdMock.mock.calls.length > 0;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getQuotesMock.mockResolvedValue({} as never);
+    getQuoteByIdMock.mockImplementation((id: number) =>
+      id === 5 ? ({ id } as never) : undefined,
+    );
+    flagMock.mockReturnValue(true);
+    kidsMock.mockReturnValue(false);
+    dailyMock.mockReturnValue(false);
+    setSelectedQuoteIdMock.mockImplementation((v) => v as never);
+    setConfigMock.mockImplementation(() => true);
+  });
+  afterEach(() => history.replaceState(null, "", "/"));
+
+  it("loads a known quote id and removes the param", async () => {
+    await visit("/?quote=5&flags=none#x");
+    expect(setSelectedQuoteIdMock).toHaveBeenCalledWith(5);
+    expect(setConfigMock).toHaveBeenCalledWith("mode", "quote", {
+      nosave: true,
+    });
+    expect(setConfigMock).toHaveBeenCalledWith("quoteLength", [-2], {
+      nosave: true,
+    });
+    expect(restartTestMock).toHaveBeenCalledWith({ nosave: true });
+    expect(window.location.search).toBe("?flags=none");
+    expect(window.location.hash).toBe("#x");
+  });
+
+  it("unknown or malformed ids are ignored silently (param still removed)", async () => {
+    for (const url of ["/?quote=6", "/?quote=abc", "/?quote=-1"]) {
+      await visit(url);
+      expect(window.location.search).toBe("");
+    }
+    expect(loaded()).toBe(false);
+    expect(restartTestMock).not.toHaveBeenCalled();
+  });
+
+  it("quote list failing to load is ignored", async () => {
+    getQuotesMock.mockRejectedValue(new Error("offline"));
+    await visit("/?quote=5");
+    expect(loaded()).toBe(false);
+  });
+
+  it("lang must match the current language", async () => {
+    await visit("/?quote=5&lang=german");
+    expect(loaded()).toBe(false);
+    await visit("/?quote=5&lang=english");
+    expect(loaded()).toBe(true);
+  });
+
+  it("ignored with the flag off, in the kids flow, during a daily, off the test page or with a room link", async () => {
+    flagMock.mockReturnValue(false);
+    await visit("/?quote=5");
+    flagMock.mockReturnValue(true);
+    kidsMock.mockReturnValue(true);
+    await visit("/?quote=5");
+    kidsMock.mockReturnValue(false);
+    dailyMock.mockReturnValue(true);
+    await visit("/?quote=5");
+    dailyMock.mockReturnValue(false);
+    await visit("/settings?quote=5");
+    await visit("/?quote=5&room=ABCD");
+    expect(window.location.search).toBe("?room=ABCD");
+    expect(loaded()).toBe(false);
+  });
+
+  it("no ?quote= -> nothing, URL untouched", async () => {
+    await visit("/?flags=none");
+    expect(window.location.search).toBe("?flags=none");
+    expect(getQuotesMock).not.toHaveBeenCalled();
+  });
+});
