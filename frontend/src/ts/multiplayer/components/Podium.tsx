@@ -15,7 +15,13 @@ import { canStartRace, readyCount, roomKindLabel } from "../helpers";
 import { MAX_PLAYERS } from "../protocol";
 import { backToLobby, leaveRoom, rematch, setReady, startRace } from "../race";
 import { selfHighlight, selfPillText } from "../self-highlight";
-import { characterSelectOn, isHost, myId, resultsReadyOn } from "../store";
+import {
+  characterSelectOn,
+  isHost,
+  myId,
+  playerAccessory,
+  resultsReadyOn,
+} from "../store";
 import { CharacterImage } from "./CharacterImage";
 import { KickButton } from "./KickButton";
 import { PlayerName } from "./PlayerName";
@@ -70,7 +76,13 @@ export function Podium(props: {
     props.room.players.find((p) => p.id === id)?.color ?? "opp1";
   const dogOf = (id: string) =>
     props.room.players.find((p) => p.id === id)?.character ?? DEFAULT_CHARACTER;
+  const accessoryOf = (id: string) =>
+    playerAccessory(props.room.players.find((p) => p.id === id) ?? { id });
   const winner = () => props.results[0];
+  const winnerAccessory = () => {
+    const w = winner();
+    return w ? accessoryOf(w.playerId) : "none";
+  };
   const winnerDog = () => {
     const w = winner();
     return w ? dogOf(w.playerId) : DEFAULT_CHARACTER;
@@ -115,6 +127,7 @@ export function Podium(props: {
       <CharacterImage
         character={winnerDog()}
         frame="winner"
+        accessory={winnerAccessory()}
         class={cn(
           "mx-auto aspect-square w-full",
           // over 8 (16-player private rooms): a smaller dog keeps the table
@@ -254,6 +267,7 @@ export function Podium(props: {
                             <CharacterImage
                               character={dogOf(r.playerId)}
                               frame="head"
+                              accessory={accessoryOf(r.playerId)}
                               class="h-7 w-8 shrink-0"
                               testId="mp-result-character"
                             />

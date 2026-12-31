@@ -1,3 +1,5 @@
+import { getActiveSeason } from "../accessories/seasons";
+import { loadAccessory } from "../accessories/storage";
 import { isAgeConfirmed } from "./age-gate";
 import { computeClockOffset, type ClockSample } from "./clock";
 import { CONFIGURED_WS_URL } from "./flags";
@@ -137,6 +139,11 @@ export class MultiplayerClient {
       platform: getPlatformName(),
       ...(isFlagEnabled("characterSelect")
         ? { character: loadCharacter() }
+        : {}),
+      // same gate as store.accessoriesOn (client doesn't import the store)
+      ...(isFlagEnabled("seasonalAccessories") &&
+      getActiveSeason() !== undefined
+        ? { accessory: loadAccessory() }
         : {}),
       // Always send kidsGuide on hello (including the first hello before welcome)
       // so the server locks kids-guide sessions immediately. Older servers parse

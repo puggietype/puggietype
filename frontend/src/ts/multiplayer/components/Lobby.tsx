@@ -41,10 +41,12 @@ import {
 import {
   characterSelectOn,
   isHost,
+  myAccessory,
   myCharacter,
   myId,
   openingRoom,
   openRoomsOn,
+  playerAccessory,
 } from "../store";
 import { CharacterImage } from "./CharacterImage";
 import { CharacterPicker } from "./CharacterPicker";
@@ -376,6 +378,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
                       <CharacterImage
                         character={p.character}
                         frame="head"
+                        accessory={playerAccessory(p)}
                         class="h-7 w-8"
                         testId="mp-player-character"
                       />
@@ -490,6 +493,7 @@ export function Lobby(props: { room: RoomState }): JSXElement {
         <CharacterImage
           character={myCharacter()}
           frame="idle"
+          accessory={myAccessory()}
           class="mx-auto mt-2 h-36 w-36"
         />
       </section>

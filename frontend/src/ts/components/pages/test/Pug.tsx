@@ -6,11 +6,13 @@ import {
   JSXElement,
   onCleanup,
   onMount,
+  Show,
 } from "solid-js";
 
+import { renderAccessorySvg } from "../../../accessories/art";
 import { getConfig } from "../../../config/store";
 import { createEffectOn } from "../../../hooks/effects";
-import { myCharacter } from "../../../multiplayer/store";
+import { myAccessory, myCharacter } from "../../../multiplayer/store";
 import { getMonkeyState } from "../../../states/monkey";
 import { currentLiveStats, isTestActive } from "../../../states/test";
 import { cn } from "../../../utils/cn";
@@ -65,6 +67,10 @@ export function Pug(): JSXElement {
   });
 
   const [frame, setFrame] = createSignal<PugFrame>("idle");
+  // every typing frame shares one placement: no rebuild per keystroke
+  const accessorySvg = createMemo(() =>
+    renderAccessorySvg(myCharacter(), myAccessory(), "idle"),
+  );
   let halfTimeout: ReturnType<typeof setTimeout> | undefined;
 
   createEffectOn(
@@ -134,6 +140,15 @@ export function Pug(): JSXElement {
               ></div>
             )}
           </For>
+          <Show when={accessorySvg() !== ""}>
+            <div
+              class="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
+              data-ui-element="pug-accessory"
+              data-accessory={myAccessory()}
+              // oxlint-disable-next-line solid/no-innerhtml -- svg built from constants in accessories/art.ts
+              innerHTML={accessorySvg()}
+            ></div>
+          </Show>
           <div class="pug-steam" aria-hidden="true">
             <span>
               <svg viewBox="0 0 12 28">

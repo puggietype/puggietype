@@ -12,6 +12,7 @@ import { createStore } from "solid-js/store";
 
 import type { PlayerProgress, PlayerState } from "../protocol";
 
+import { renderAccessorySvg } from "../../accessories/art";
 import {
   loadCharacterSvg,
   type Character,
@@ -34,7 +35,7 @@ import {
   type OpponentPaw,
 } from "../opponent-dog";
 import { createPlayerIds, createSeat } from "../seats";
-import { myId, opponentProgress, room } from "../store";
+import { myId, opponentProgress, playerAccessory, room } from "../store";
 import { PlayerName } from "./PlayerName";
 import { ordinal, playerText } from "./ui";
 
@@ -67,6 +68,14 @@ function OpponentDog(props: {
   const [frames] = createResource(() => props.player.character, loadFrames);
   const wpm = () => Math.round(props.progress?.wpm ?? 0);
   const finished = () => props.progress?.finished ?? props.player.finished;
+  // paw frames share one placement, so a paw press doesn't rebuild the overlay
+  const accessorySvg = createMemo(() =>
+    renderAccessorySvg(
+      props.player.character,
+      playerAccessory(props.player),
+      props.frame === "winnerSmall" ? "winnerSmall" : "idle",
+    ),
+  );
 
   return (
     <div
@@ -101,6 +110,14 @@ function OpponentDog(props: {
               )}
             </For>
           </div>
+          <Show when={accessorySvg() !== ""}>
+            <div
+              class="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
+              data-testid="mp-opponent-accessory"
+              // oxlint-disable-next-line solid/no-innerhtml -- svg built from constants in accessories/art.ts
+              innerHTML={accessorySvg()}
+            ></div>
+          </Show>
         </div>
         <Show when={props.dense}>
           <span

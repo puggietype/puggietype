@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ACCESSORY_KEY } from "../../src/ts/accessories/storage";
 import { confirmAge } from "../../src/ts/multiplayer/age-gate";
 import { MultiplayerClient } from "../../src/ts/multiplayer/client";
 import { KIDS_FLOW_KEY } from "../../src/ts/multiplayer/leaderboards";
@@ -88,10 +89,29 @@ describe("MultiplayerClient", () => {
     confirmAge();
     vi.stubGlobal("WebSocket", FakeSocket);
     vi.useFakeTimers();
+    // Out of season: hello carries no accessory
+    vi.setSystemTime(new Date(2026, 5, 15));
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+  });
+
+  it("sends the saved accessory on hello only in season", () => {
+    localStorage.setItem(ACCESSORY_KEY, "scarf");
+    const { client } = setup();
+    client.connect();
+    lastSocket().open();
+    expect(lastSocket().sent.at(-1)).not.toHaveProperty("accessory");
+    client.close();
+    vi.setSystemTime(new Date(2026, 11, 24));
+    client.connect();
+    lastSocket().open();
+    expect(lastSocket().sent.at(-1)).toMatchObject({
+      type: "hello",
+      accessory: "scarf",
+    });
+    client.close();
   });
 
   it("pings five times, then says hello, on open", () => {

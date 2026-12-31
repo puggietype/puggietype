@@ -3,7 +3,7 @@
 /**
  * Client-side types and zod schemas for the multiplayer WebSocket messages.
  *
- * Only zod is imported. Each frame is JSON with a `type` field selecting the variant.
+ * Only zod and sibling constant modules are imported. Each frame is JSON with a `type` field selecting the variant.
  */
 import { z } from "zod";
 
@@ -11,6 +11,11 @@ import {
   QUICK_CHAT_ID_MAX_LENGTH,
   type QuickChatId,
 } from "./quick-chat-presets";
+import {
+  ACCESSORY_IDS,
+  DEFAULT_ACCESSORY,
+  type AccessoryId,
+} from "../accessories/seasons";
 
 export const PROTOCOL_VERSION = 1;
 /** Server protocols this client can talk to (welcome.protocol). */
@@ -72,6 +77,9 @@ export type Character = z.infer<typeof CharacterSchema>;
 export const DEFAULT_CHARACTER: Character = "puggie";
 /** Max dog switches per player in each window; anything over is ignored without an error. */
 export const CHARACTER_CHANGE_LIMIT = 10;
+/** Seasonal dog accessories; "none" = bare dog. Out-of-season ids render as none. */
+export const AccessorySchema = z.enum(ACCESSORY_IDS);
+export type Accessory = AccessoryId;
 export const CHARACTER_CHANGE_WINDOW_MS = 10_000;
 
 /** Private-room nicknames (flag): length rule the server enforces (code points, after trim). */
@@ -168,6 +176,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     ageConfirmed: z.boolean().optional(),
     /** Starting dog. Bad or unknown values fall back to "puggie" rather than erroring, for older clients. */
     character: CharacterSchema.catch(DEFAULT_CHARACTER).optional(),
+    /** Seasonal accessory (seasonalAccessories flag). Unknown values fall back to "none". */
+    accessory: AccessorySchema.catch(DEFAULT_ACCESSORY).optional(),
     /** This browser session started from /guide/typing-for-kids or /guide/teaching-kids-to-type. The server refuses leaderboard scores. */
     kidsGuide: z.literal(true).optional(),
     /** Client wire protocol (servers treat a missing value as 1). */
@@ -209,6 +219,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   }),
   /** Choose a dog; allowed in lobby/results as long as you aren't marked ready. */
   z.object({ type: z.literal("player:character"), character: CharacterSchema }),
+  /** Seasonal accessory (server `accessories` feature); same rules as player:character. */
+  z.object({ type: z.literal("player:accessory"), accessory: AccessorySchema }),
   /** Open rooms (flagged): host toggles listing during lobby; listed lobbies show in `rooms:list`. */
   z.object({ type: z.literal("room:setOpen"), open: z.boolean() }),
   /**
@@ -314,6 +326,8 @@ export interface PlayerState {
   inLobby: boolean;
   connected: boolean;
   character: Character;
+  /** Seasonal accessory; absent on servers without the `accessories` feature. */
+  accessory?: Accessory;
   progress: Progress;
   finished: boolean;
   place?: number;
@@ -437,6 +451,8 @@ export interface Features {
   privateNicknames?: boolean;
   /** On: private rooms hold up to MAX_PRIVATE_PLAYERS; Quick Match and Open Rooms stay at MAX_PLAYERS. Absent on older servers. */
   privateRooms16?: boolean;
+  /** On: players' seasonal accessories are relayed (hello, `player:accessory`, PlayerState). Absent on older servers. */
+  accessories?: boolean;
   /** Ready / start from the results screen (`player:toLobby`); absent on older servers. */
   resultsReady?: boolean;
   /** Absent or false: leaderboard UI stays hidden and scores are not published. */
