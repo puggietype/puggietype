@@ -37,10 +37,10 @@ export function RaceAgainComparison(props: {
       <h2 id="race-again-title" class="text-sm font-normal text-sub">
         {RACE_AGAIN_COMPARISON_TITLE}
       </h2>
-      {/* phones: last/this try side by side, change below; sm+: one row */}
+      {/* phones: last/this try side by side, change below; sm+: one row, change on the right */}
       <div
         role="status"
-        class="grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:items-start sm:gap-x-6"
+        class="grid grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:items-start sm:gap-x-6"
       >
         <Show when={ready()}>
           <Group label="last try" testId="race-again-previous">
@@ -66,9 +66,9 @@ export function RaceAgainComparison(props: {
           <Group
             label="change"
             testId="race-again-delta"
-            class="max-sm:col-span-2"
+            class="max-sm:col-span-2 sm:ml-auto sm:text-right"
           >
-            <span class="flex flex-wrap gap-2">
+            <span class="flex flex-wrap gap-2 sm:justify-end">
               <Chip delta={view().speed} />
               <Chip delta={view().acc} />
             </span>
@@ -93,24 +93,25 @@ function Group(props: {
   );
 }
 
-/** "134 wpm · 97% acc": the dot ends a line when it wraps, never starts one */
+/**
+ * phones: "134 wpm" over "97% accuracy", no separator; sm+: one line
+ * "134 wpm · 97% accuracy". Spaces keep the text readable as one phrase.
+ */
 function Attempt(props: {
   speed: string;
   acc: string;
   unit: string;
 }): JSXElement {
   return (
-    <>
-      <span class="whitespace-nowrap">
+    <span class="flex flex-col whitespace-nowrap sm:flex-row sm:gap-1.5">
+      <span>
         {props.speed} {props.unit}
-        <span aria-hidden="true"> ·</span>
       </span>{" "}
-      <span class="whitespace-nowrap">
-        {props.acc}
-        <span aria-hidden="true"> acc</span>
-        <span class="sr-only"> accuracy</span>
-      </span>
-    </>
+      <span aria-hidden="true" class="text-sub max-sm:hidden">
+        ·
+      </span>{" "}
+      <span class="max-sm:text-sm">{props.acc} accuracy</span>
+    </span>
   );
 }
 

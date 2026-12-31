@@ -40,10 +40,10 @@ describe("RaceAgainComparison", () => {
     expect(status).not.toBeNull();
     expect(c.querySelectorAll('[role="status"]')).toHaveLength(1);
     expect(q(c, "race-again-previous")).toHaveTextContent(
-      /^last try134 wpm · 97% acc/,
+      /^last try134 wpm · 97% accuracy$/,
     );
     expect(q(c, "race-again-current")).toHaveTextContent(
-      /^this try151 wpm · 100% acc/,
+      /^this try151 wpm · 100% accuracy$/,
     );
     const chips = c.querySelectorAll("[data-dir]");
     expect(chips).toHaveLength(2);
@@ -61,6 +61,25 @@ describe("RaceAgainComparison", () => {
       "↑",
     );
     expect(chips[1]).toHaveTextContent("+3 pts acc");
+  });
+
+  it("phones stack speed over accuracy; the dot is desktop-only and hidden", () => {
+    const c = renderPanel({ wpm: 126, acc: 96 }, { wpm: 130, acc: 97 });
+    const line = q(c, "race-again-previous")?.querySelector(".flex-col");
+    expect(line?.className).toContain("sm:flex-row");
+    const parts = [...(line?.children ?? [])];
+    expect(parts.map((p) => p.textContent)).toEqual([
+      "126 wpm",
+      "·",
+      "96% accuracy",
+    ]);
+    expect(parts[1]).toHaveAttribute("aria-hidden", "true");
+    expect(parts[1]?.className).toContain("max-sm:hidden");
+  });
+
+  it("change group sits on the right on desktop", () => {
+    const c = renderPanel({ wpm: 134, acc: 97 }, { wpm: 151, acc: 100 });
+    expect(q(c, "race-again-delta")?.className).toContain("sm:ml-auto");
   });
 
   it("down is neutral (not red), same is muted", () => {
