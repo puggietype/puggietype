@@ -250,6 +250,36 @@ describe("ResultButtons race this again (raceAgain flag)", () => {
     expect(repeatTest).not.toHaveBeenCalled();
   });
 
+  it("phones: Race this again gets a full row, the icons share rows evenly", () => {
+    const span = (c: HTMLElement, sel: string): string | undefined =>
+      c.querySelector(sel)?.className.match(/max-sm:col-span-\d/)?.[0];
+    const icons = [
+      "#practiseWordsButton",
+      "#showWordHistoryButton",
+      "#watchReplayButton",
+    ];
+    setLastResult({ wpm: 72, mode: "quote" } as unknown as CompletedResult);
+    let c = renderButtons();
+    expect(
+      span(c, '[data-ui-element="restartTestButtonWithSameWordset"]'),
+    ).toBe("max-sm:col-span-6");
+    for (const sel of icons) expect(span(c, sel)).toBe("max-sm:col-span-2");
+    cleanup();
+    // glarses: Practice words is the only icon left
+    c = renderButtons(true);
+    expect(span(c, "#practiseWordsButton")).toBe("max-sm:col-span-6");
+    cleanup();
+    // not offered: the icon-only repeat pairs up as before
+    setLastResult({ wpm: 72, mode: "zen" } as unknown as CompletedResult);
+    c = renderButtons();
+    for (const sel of [
+      '[data-ui-element="restartTestButtonWithSameWordset"]',
+      ...icons,
+    ]) {
+      expect(span(c, sel)).toBe("max-sm:col-span-3");
+    }
+  });
+
   it("in a race: stays Repeat test", () => {
     fake.inRace = true;
     setLastResult({ wpm: 72, mode: "time" } as unknown as CompletedResult);

@@ -39,6 +39,10 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
       mode: getLastResult()?.mode ?? "",
       inMultiplayer: inRace() || onRaceResults(),
     });
+  // phones (6-col grid): the labelled "Race this again" gets a full row so it
+  // stays on one line; the 3 icon buttons left then share a row (or 1 alone)
+  const iconSpan = (): string =>
+    raceAgain() ? "max-sm:col-span-2" : "max-sm:col-span-3";
 
   // Alt+R / Option+R (e.code: Option+R types a character on macOS)
   onMount(() => {
@@ -69,13 +73,13 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
       ></div>
       <div
         class={cn(
-          "grid grid-flow-col justify-center gap-4 max-sm:grid-flow-row max-sm:grid-cols-2 md:col-span-2",
+          "grid grid-flow-col justify-center gap-4 max-sm:grid-flow-row max-sm:grid-cols-6 md:col-span-2",
           getIsScreenshotting() && "hidden",
         )}
       >
         <ResultButton
           data-ui-element="restartTestButton"
-          class="max-sm:col-span-2"
+          class="max-sm:col-span-6"
           text="Next test"
           fa={{ icon: "fa-chevron-right" }}
           onClick={() => {
@@ -85,6 +89,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         {/* raceAgain flag: "Race this again" (Alt+R) for solo quote/words/time */}
         <ResultButton
           data-ui-element="restartTestButtonWithSameWordset"
+          class={raceAgain() ? "max-sm:col-span-6" : "max-sm:col-span-3"}
           text={repeatButtonLabel(raceAgain()).text}
           label={repeatButtonLabel(raceAgain()).label}
           shortcut={raceAgain() ? RACE_AGAIN_SHORTCUT : undefined}
@@ -95,6 +100,9 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         />
         <ResultButton
           id="practiseWordsButton"
+          class={
+            raceAgain() && props.glarses ? "max-sm:col-span-6" : iconSpan()
+          }
           text="Practice words"
           fa={{ icon: "fa-exclamation-triangle" }}
           onClick={() => {
@@ -110,12 +118,14 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         <Show when={!props.glarses}>
           <ResultButton
             id="showWordHistoryButton"
+            class={iconSpan()}
             text="Toggle words history"
             fa={{ icon: "fa-align-left" }}
             onClick={() => toggleResultWords()}
           />
           <ResultButton
             id="watchReplayButton"
+            class={iconSpan()}
             text="Watch replay"
             fa={{ icon: "fa-backward" }}
             onClick={toggleReplayDisplay}
@@ -124,7 +134,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
           <Show when={!resultCardAvailable()}>
             <ResultButton
               id="saveScreenshotButton"
-              class="max-sm:col-span-2"
+              class="max-sm:col-span-6"
               text={"Copy screenshot to clipboard\n(shift click to download)"}
               fa={
                 isShiftHeld()
@@ -144,7 +154,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         <Show when={!props.glarses && resultCardAvailable()}>
           <ResultButton
             id={RESULT_CARD_BUTTON_ID}
-            class="max-sm:col-span-2"
+            class="max-sm:col-span-6"
             text="Share card"
             label="Share card"
             fa={{ icon: "fa-share-alt" }}
@@ -156,7 +166,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
           <a
             href="/stats"
             router-link=""
-            class="text inline-flex items-center gap-[0.5em] px-[2em] py-[1em] max-sm:col-span-2"
+            class="text inline-flex items-center gap-[0.5em] px-[2em] py-[1em] max-sm:col-span-6"
             data-testid="result-view-stats"
           >
             <Fa icon="fa-chart-line" fixedWidth />
