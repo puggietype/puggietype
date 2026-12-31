@@ -18,6 +18,7 @@ import {
   TextKeyInput,
   __resetRaceAgain,
 } from "../../src/ts/test/race-again";
+import { Formatting } from "../../src/ts/utils/format";
 
 const base: TextKeyInput = {
   mode: "words",
@@ -255,14 +256,93 @@ describe("formatting", () => {
     expect(cpm.previous.speed).toBe("311");
     expect(cpm.unit).toBe("cpm");
     expect(cpm.speed.text).toBe("+20 cpm");
-    expect(speedUnitFor("wps", (w) => w / 60).decimals).toBe(2);
+    // like the main screen: integers for every unit unless decimals are on
+    expect(speedUnitFor("wps", (w) => w / 60).decimals).toBe(0);
     const wps = formatComparison(
       c,
       speedUnitFor("wps", (w) => w / 60),
     );
-    expect(wps.previous.speed).toBe("1.03");
-    expect(wps.speed.text).toBe("+0.07 wps");
-    expect(wps.speed.spoken).toBe("speed up 0.07 wps");
+    expect(wps.previous.speed).toBe("1");
+    expect(wps.speed.text).toBe("same speed");
+    const wpsDec = formatComparison(
+      c,
+      speedUnitFor("wps", (w) => w / 60, true),
+    );
+    // 1.035 shows 1.04 like format() (roundTo2); 1.1033 shows 1.10
+    expect(wpsDec.previous.speed).toBe("1.04");
+    expect(wpsDec.current.speed).toBe("1.10");
+    expect(wpsDec.speed.text).toBe("+0.06 wps");
+    expect(wpsDec.speed.spoken).toBe("speed up 0.06 wps");
+  });
+
+  it("formatComparison: accuracy floored like the main result (98.6 is 98%)", () => {
+    // preview bug: main showed 98%, panel 99% (Math.round)
+    const v = formatComparison({
+      previous: { wpm: 60, acc: 97.4, timestamp: 1 },
+      current: { wpm: 60, acc: 98.6, timestamp: 2 },
+    });
+    expect(v.current.acc).toBe("98%");
+    expect(v.previous.acc).toBe("97%");
+    // delta from the shown 98 − 97, not 98.6 − 97.4 rounded
+    expect(v.acc).toEqual({
+      dir: "up",
+      text: "+1 pt acc",
+      spoken: "accuracy up 1 point",
+    });
+    // 99.9 never shows as 100%; exactly 100 does
+    const top = formatComparison({
+      previous: { wpm: 60, acc: 99.9, timestamp: 1 },
+      current: { wpm: 60, acc: 100, timestamp: 2 },
+    });
+    expect(top.previous.acc).toBe("99%");
+    expect(top.current.acc).toBe("100%");
+    expect(top.acc.spoken).toBe("accuracy up 1 point");
+    // shown values differ by 1 even though raw diff rounds to 0
+    const edge = formatComparison({
+      previous: { wpm: 60.4, acc: 96.9, timestamp: 1 },
+      current: { wpm: 60.6, acc: 97.1, timestamp: 2 },
+    });
+    expect(edge.acc.text).toBe("+1 pt acc");
+    expect(edge.speed.text).toBe("+1 wpm");
+  });
+
+  it("formatComparison: matches the main screen's format() for every value", () => {
+    for (const showDecimalPlaces of [false, true]) {
+      const fmt = new Formatting({
+        typingSpeedUnit: "wpm",
+        alwaysShowDecimalPlaces: showDecimalPlaces,
+      });
+      for (const acc of [0, 50.5, 94.999, 97.4, 98.6, 99.5, 99.99, 100]) {
+        for (const wpm of [0, 59.5, 62.444, 66.2, 134.2]) {
+          const v = formatComparison(
+            {
+              previous: { wpm, acc, timestamp: 1 },
+              current: { wpm, acc, timestamp: 2 },
+            },
+            speedUnitFor("wpm", (w) => w, showDecimalPlaces),
+          );
+          // ResultMainStats: exact 100 is "100%", else format().accuracy
+          const mainAcc = acc === 100 ? "100%" : fmt.accuracy(acc);
+          expect(v.current.acc).toBe(mainAcc);
+          expect(v.current.speed).toBe(fmt.typingSpeed(wpm));
+        }
+      }
+    }
+  });
+
+  it("formatComparison: decimal places on (alwaysShowDecimalPlaces)", () => {
+    const v = formatComparison(
+      {
+        previous: { wpm: 62.1, acc: 96.304, timestamp: 1 },
+        current: { wpm: 66.2, acc: 95.1, timestamp: 2 },
+      },
+      speedUnitFor("wpm", (w) => w, true),
+    );
+    expect(v.previous).toEqual({ speed: "62.10", acc: "96.30%" });
+    expect(v.current).toEqual({ speed: "66.20", acc: "95.10%" });
+    expect(v.speed.text).toBe("+4.10 wpm");
+    expect(v.acc.text).toBe("\u22121.20 pts acc");
+    expect(v.acc.spoken).toBe("accuracy down 1.20 points");
   });
 });
 

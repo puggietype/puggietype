@@ -25,7 +25,11 @@ export function RaceAgainComparison(props: {
     const unit = getConfig.typingSpeedUnit;
     return formatComparison(
       props.comparison,
-      speedUnitFor(unit, (wpm) => getTypingSpeedUnit(unit).fromWpm(wpm)),
+      speedUnitFor(
+        unit,
+        (wpm) => getTypingSpeedUnit(unit).fromWpm(wpm),
+        getConfig.alwaysShowDecimalPlaces,
+      ),
     );
   };
   return (

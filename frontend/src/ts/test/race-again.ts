@@ -3,6 +3,7 @@
  * screen and compare with the previous attempt on that text. Attempts live in
  * this module only (per tab, never persisted: no storage of any kind).
  */
+import * as Numbers from "@monkeytype/util/numbers";
 import { createSignal } from "solid-js";
 
 export const RACE_AGAIN_MODES = ["quote", "words", "time"] as const;
@@ -148,6 +149,23 @@ function round(value: number, decimals: number): number {
   return Math.round(value * f) / f;
 }
 
+/**
+ * a value as the main result screen shows it (utils/format.ts): 2 decimals
+ * via roundTo2 when decimal places are on, else the given rounding
+ */
+function shownNumber(
+  value: number,
+  decimals: number,
+  rounding: (v: number) => number = Math.round,
+): number {
+  return decimals > 0 ? Numbers.roundTo2(value) : rounding(value);
+}
+
+/** accuracy as ResultMainStats shows it: exact 100 is "100", else floored */
+function shownAcc(acc: number, decimals: number): number {
+  return acc === 100 ? 100 : shownNumber(acc, decimals, Math.floor);
+}
+
 /** "+4", "−1.5", "same" (from the shown, rounded values) */
 export function formatDelta(
   current: number,
@@ -198,32 +216,34 @@ function deltaDir(delta: string): DeltaDir {
   return delta.startsWith("+") ? "up" : "down";
 }
 
-/** the comparison panel: both attempts and the change (from shown values) */
+/**
+ * the comparison panel: both attempts and the change, computed from the
+ * values exactly as the main result screen shows them (speed rounded, acc
+ * floored; 2 decimals for both when alwaysShowDecimalPlaces is on)
+ */
 export function formatComparison(
   c: AttemptComparison,
   unit: SpeedUnit = WPM_UNIT,
 ): ComparisonView {
-  const prevSpeed = unit.fromWpm(c.previous.wpm);
-  const curSpeed = unit.fromWpm(c.current.wpm);
-  const speedDelta = formatDelta(curSpeed, prevSpeed, unit.decimals);
-  const accDelta = formatDelta(c.current.acc, c.previous.acc);
+  const d = unit.decimals;
+  const prevSpeed = shownNumber(unit.fromWpm(c.previous.wpm), d);
+  const curSpeed = shownNumber(unit.fromWpm(c.current.wpm), d);
+  const prevAcc = shownAcc(c.previous.acc, d);
+  const curAcc = shownAcc(c.current.acc, d);
+  const speedDelta = formatDelta(curSpeed, prevSpeed, d);
+  const accDelta = formatDelta(curAcc, prevAcc, d);
   const speedDir = deltaDir(speedDelta);
   const accDir = deltaDir(accDelta);
   const speedAbs = speedDelta.slice(1);
   const accAbs = accDelta.slice(1);
   const pts = accAbs === "1" ? "pt" : "pts";
   const points = accAbs === "1" ? "point" : "points";
-  const shown = (v: number): string =>
-    round(v, unit.decimals).toFixed(unit.decimals);
+  const shown = (v: number): string => v.toFixed(d);
+  // like the main screen: exact 100% never gets decimals
+  const accText = (v: number): string => `${v === 100 ? "100" : shown(v)}%`;
   return {
-    previous: {
-      speed: shown(prevSpeed),
-      acc: `${Math.round(c.previous.acc)}%`,
-    },
-    current: {
-      speed: shown(curSpeed),
-      acc: `${Math.round(c.current.acc)}%`,
-    },
+    previous: { speed: shown(prevSpeed), acc: accText(prevAcc) },
+    current: { speed: shown(curSpeed), acc: accText(curAcc) },
     unit: unit.label,
     speed: {
       dir: speedDir,
@@ -284,15 +304,19 @@ export function shouldHandleRaceAgainKey(
   return ctx.wordsInputFocused || !isEditableTarget(e.target);
 }
 
-/** the result's speed unit for the comparison (fractional units keep 2 decimals) */
+/**
+ * the result's speed unit for the comparison; decimals match the main
+ * result screen: 2 only with alwaysShowDecimalPlaces (any unit), else 0
+ */
 export function speedUnitFor(
   unit: string,
   fromWpm: (wpm: number) => number,
+  showDecimalPlaces = false,
 ): SpeedUnit {
   return {
     label: unit.toLowerCase(),
     fromWpm,
-    decimals: unit === "wps" || unit === "cps" ? 2 : 0,
+    decimals: showDecimalPlaces ? 2 : 0,
   };
 }
 
