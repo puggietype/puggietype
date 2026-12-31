@@ -125,24 +125,14 @@ export function AccessoryPicker(props: {
             >
               <span
                 class={cn(
-                  "grid place-items-center",
-                  props.compact === true ? "size-9" : "size-11",
+                  // icon chip fills the box; shrinks with the tile at 320px
+                  "block aspect-square max-w-full [&>svg]:size-full",
+                  props.compact === true ? "w-12" : "w-14",
                 )}
                 aria-hidden="true"
-              >
-                <Show
-                  when={o.id !== "none" && o.id}
-                  fallback={<Fa icon="fa-ban" class="text-2xl text-sub" />}
-                >
-                  {(id) => (
-                    <span
-                      class="size-full [&>svg]:size-full"
-                      // oxlint-disable-next-line solid/no-innerhtml -- svg built from constants in accessories/art.ts
-                      innerHTML={renderAccessoryIconSvg(id())}
-                    ></span>
-                  )}
-                </Show>
-              </span>
+                // oxlint-disable-next-line solid/no-innerhtml -- svg built from constants in accessories/art.ts
+                innerHTML={renderAccessoryIconSvg(o.id)}
+              ></span>
               <span class="w-full break-words">{o.label}</span>
               <Show when={o.id === props.selected}>
                 {/* decorative: aria-checked carries the state */}

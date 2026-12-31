@@ -74,14 +74,16 @@ describe("AccessoryPicker", () => {
       "earmuffs",
       "snowflake bow",
     ]);
-    // items show their art; none shows a plain ban icon
+    // every tile, none included, shows a same-size icon chip
     expect(
       getByTestId("accessory-option-top-hat").querySelector(
         'svg[data-accessory="top-hat"]',
       ),
     ).not.toBeNull();
     expect(
-      getByTestId("accessory-option-none").querySelector(".fa-ban"),
+      getByTestId("accessory-option-none").querySelector(
+        'svg[data-accessory="none"]',
+      ),
     ).not.toBeNull();
   });
 
