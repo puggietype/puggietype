@@ -123,7 +123,7 @@ Depending on where you live (for example under the EU or UK GDPR, or California'
 | Kids-guide visit (sessionStorage "puggie-kids-flow") | for that browser tab only. It keeps the analytics banner and Google Analytics off in that tab, then the browser drops it when the tab session ends. |
 | Quick-chat mutes (sessionStorage "puggie-qc-muted") | for that browser tab only; the browser drops it when the tab session ends |
 | Your last private-room nickname (localStorage "puggie-private-nickname") | in this browser only, until you leave the nickname blank, choose to play as your pug name, or clear site data |
-| Seasonal dog accessory choice (localStorage puggie-accessory) | in this browser only, until you choose none, clear site data, or it falls back when the season ends |
+| Seasonal dog accessory choice (localStorage puggie-accessory) | saved in this browser until you choose none, clear site data, or the season ends. In multiplayer your choice is sent to the race server so other racers in the room can see it; the server keeps it in memory only while you are in the room |
 | "Hide quick-chat" choice (localStorage "puggie-qc-hidden") | in this browser until you turn it off or clear site data |
 | Result card handle choice (localStorage "puggie-result-card-show-handle") | in this browser only, until you turn it off or clear site data |
 | Session nickname (random, or a custom private-room nickname), lobby code, race data, IP address, speed for matching, and reporter counts (one-way hashes, on the game server) | in memory until your session or room ends, plus a 20-second reconnect window, plus 10 minutes for a hashed IP address and session ID of a player removed by the host; this session data is not written to disk or logs |

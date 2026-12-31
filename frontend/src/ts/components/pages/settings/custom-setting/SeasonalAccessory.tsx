@@ -7,14 +7,14 @@ import { setAccessory } from "../../../../multiplayer/race";
 import { myAccessory, myCharacter } from "../../../../multiplayer/store";
 import { SearchableSetting } from "../SearchableSetting";
 
-/** local-only seasonal pick; SettingsPage renders it only while accessoriesOn() */
+/** seasonal pick, saved locally (shared with the room in multiplayer); SettingsPage renders it only while accessoriesOn() */
 export function SeasonalAccessory(): JSXElement {
   return (
     <SearchableSetting
       key="seasonalAccessory"
       title="seasonal accessory"
-      description="Free seasonal item for your dog. Stored only on this device and hides automatically when the season ends."
-      extraSearchKeywords="accessory hat beanie scarf party hat earmuffs snowflake collar winter dog puggie cosmetic"
+      description="Free seasonal item for your dog. Saved on this device. In multiplayer, other racers see it too. Hides automatically when the season ends."
+      extraSearchKeywords="accessory hat beanie top hat party hat earmuffs snowflake bow winter new year dog puggie cosmetic"
       fa={{ icon: "fa-snowflake" }}
       inputs={
         <div class="grid min-w-0 justify-items-center gap-3">

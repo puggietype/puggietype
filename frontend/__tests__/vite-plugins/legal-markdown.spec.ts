@@ -697,7 +697,7 @@ describe("legal-markdown", () => {
   it("lists the seasonal accessory key in the browser storage table", () => {
     const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
     expect(privacy).toContain(
-      "| Seasonal dog accessory choice (localStorage puggie-accessory) | in this browser only, until you choose none, clear site data, or it falls back when the season ends |",
+      "| Seasonal dog accessory choice (localStorage puggie-accessory) | saved in this browser until you choose none, clear site data, or the season ends. In multiplayer your choice is sent to the race server so other racers in the room can see it; the server keeps it in memory only while you are in the room |",
     );
   });
 
