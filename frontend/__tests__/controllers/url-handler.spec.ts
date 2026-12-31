@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Difficulty, Mode, Mode2 } from "@monkeytype/schemas/shared";
 import { compressToURI } from "lz-ts";
 import * as UpdateConfig from "../../src/ts/config/setters";
+import { Config } from "../../src/ts/config/store";
 import * as Notifications from "../../src/ts/states/notifications";
 import * as TestLogic from "../../src/ts/test/test-logic";
 import * as TestState from "../../src/ts/states/test";
@@ -437,6 +438,139 @@ describe("loadQuoteFromUrl", () => {
     await visit("/?quote=5&room=ABCD");
     expect(window.location.search).toBe("?room=ABCD");
     expect(loaded()).toBe(false);
+  });
+
+  // QL-RACE (~1 in 6 production loads showed the saved quote): the link and
+  // the test page's first restart both wait for the quote list; restart()
+  // reads the quote id once it arrives and drops calls made while it runs
+  describe("startup orderings", () => {
+    type Deferred = { promise: Promise<void>; resolve: () => void };
+    const defer = (): Deferred => {
+      let resolve = (): void => undefined;
+      const promise = new Promise<void>((r) => (resolve = r));
+      return { promise, resolve };
+    };
+    const flush = async (): Promise<void> =>
+      new Promise((r) => setTimeout(r, 0));
+
+    let mounted: boolean;
+    let initQuotes: Deferred;
+    let linkQuotes: Deferred;
+    let fadeIn: Deferred;
+    /** quote id of each generated test */
+    let played: number[];
+    /** the player's saved quote id */
+    let saved: number;
+    const realMode = Config.mode;
+
+    // restart(): no-op off the test page or while one runs; generates the
+    // words (quote list, then the selected id), then fades in
+    const fakeRestart = async (): Promise<void> => {
+      if (!mounted || TestState.isTestRestarting()) return;
+      TestState.setIsTestRestarting(true);
+      await initQuotes.promise;
+      const id = TestState.getSelectedQuoteId();
+      TestState.setCurrentQuote({ id } as never);
+      played.push(id);
+      await fadeIn.promise;
+      TestState.setIsTestRestarting(false);
+    };
+    const mount = (): void => {
+      mounted = true;
+      void fakeRestart();
+    };
+    const shown = (): number | undefined => TestState.getCurrentQuote()?.id;
+
+    beforeEach(() => {
+      mounted = false;
+      initQuotes = defer();
+      linkQuotes = defer();
+      fadeIn = defer();
+      played = [];
+      saved = TestState.getSelectedQuoteId();
+      expect(saved).not.toBe(5);
+      restartTestMock.mockImplementation(fakeRestart);
+      getQuotesMock.mockImplementation(async () => linkQuotes.promise as never);
+      setConfigMock.mockImplementation((key, value) => {
+        (Config as Record<string, unknown>)[key] = value;
+        return true;
+      });
+      history.replaceState(null, "", "/?quote=5&lang=english");
+    });
+    afterEach(() => {
+      TestState.setIsTestRestarting(false);
+      TestState.setCurrentQuote(null);
+      (Config as Record<string, unknown>)["mode"] = realMode;
+      restartTestMock.mockReset();
+    });
+
+    it("first restart already generated the saved quote: restarts on the linked one", async () => {
+      mount();
+      initQuotes.resolve();
+      await flush();
+      expect(played).toEqual([saved]);
+      const done = loadQuoteFromUrl();
+      linkQuotes.resolve();
+      await flush();
+      expect(loaded()).toBe(true);
+      fadeIn.resolve();
+      await done;
+      await flush();
+      expect(played).toEqual([saved, 5]);
+      expect(shown()).toBe(5);
+      expect(window.location.search).toBe("");
+      expect(setSelectedQuoteIdMock).not.toHaveBeenCalled();
+    });
+
+    it("link set while the first restart awaits the quote list: no second restart", async () => {
+      mount();
+      const done = loadQuoteFromUrl();
+      linkQuotes.resolve();
+      await flush();
+      initQuotes.resolve();
+      fadeIn.resolve();
+      await done;
+      await flush();
+      expect(played).toEqual([5]);
+      expect(shown()).toBe(5);
+    });
+
+    it("link handled before the test page mounts: the mount restart plays it", async () => {
+      linkQuotes.resolve();
+      await loadQuoteFromUrl();
+      mount();
+      initQuotes.resolve();
+      fadeIn.resolve();
+      await flush();
+      expect(played).toEqual([5]);
+      expect(shown()).toBe(5);
+    });
+
+    it("link after the first restart ended: restarts on the linked quote", async () => {
+      mount();
+      initQuotes.resolve();
+      fadeIn.resolve();
+      await flush();
+      expect(TestState.isTestRestarting()).toBe(false);
+      linkQuotes.resolve();
+      await loadQuoteFromUrl();
+      await flush();
+      expect(played).toEqual([saved, 5]);
+      expect(shown()).toBe(5);
+    });
+
+    it("player picked another quote meanwhile: no restart for the link", async () => {
+      mount();
+      initQuotes.resolve();
+      const done = loadQuoteFromUrl();
+      linkQuotes.resolve();
+      await flush();
+      TestState.setLinkedQuoteId(undefined);
+      fadeIn.resolve();
+      await done;
+      await flush();
+      expect(played).toEqual([saved]);
+    });
   });
 
   it("no ?quote= -> nothing, URL untouched", async () => {

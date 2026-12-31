@@ -136,6 +136,63 @@ describe("local-storage-with-schema.ts", () => {
         expect(getItemMock).toHaveBeenCalledOnce();
       });
 
+      describe("primitive fallback (selectedQuoteId)", () => {
+        const quoteId = (): LocalStorageWithSchema<number> =>
+          new LocalStorageWithSchema({
+            key: "selectedQuoteId",
+            schema: z.number().int().min(1),
+            fallback: 1,
+          });
+
+        it("does not rewrite a stored value equal to the fallback", () => {
+          getItemMock.mockReturnValue("1");
+
+          expect(quoteId().get()).toBe(1);
+          expect(setItemMock).not.toHaveBeenCalled();
+        });
+
+        it("does not write when nothing is stored", () => {
+          getItemMock.mockReturnValue(null);
+
+          expect(quoteId().get()).toBe(1);
+          expect(setItemMock).not.toHaveBeenCalled();
+        });
+
+        it("still replaces malformed json with the fallback", () => {
+          getItemMock.mockReturnValue("badjson");
+
+          expect(quoteId().get()).toBe(1);
+          expect(setItemMock).toHaveBeenCalledWith("selectedQuoteId", "1");
+        });
+
+        it("still replaces an invalid value with the fallback", () => {
+          getItemMock.mockReturnValue("0");
+
+          expect(quoteId().get()).toBe(1);
+          expect(setItemMock).toHaveBeenCalledWith("selectedQuoteId", "1");
+        });
+
+        it("keeps other stored ids untouched", () => {
+          getItemMock.mockReturnValue("5");
+
+          expect(quoteId().get()).toBe(5);
+          expect(setItemMock).not.toHaveBeenCalled();
+        });
+
+        it("other keys still rewrite a stored value equal to the fallback", () => {
+          getItemMock.mockReturnValue("1");
+
+          const other = new LocalStorageWithSchema({
+            key: "otherNumber",
+            schema: z.number().int().min(1),
+            fallback: 1,
+          });
+
+          expect(other.get()).toBe(1);
+          expect(setItemMock).toHaveBeenCalledWith("otherNumber", "1");
+        });
+      });
+
       it("should get from localStorage", () => {
         getItemMock.mockReturnValue(JSON.stringify(defaultObject));
 

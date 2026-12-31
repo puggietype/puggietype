@@ -316,7 +316,28 @@ export const [isLanguageRightToLeft, setIsLanguageRightToLeft] =
   createSignal(false);
 export const [isDirectionReversed, setIsDirectionReversed] =
   createSignal(false);
-export const [isTestRestarting, setIsTestRestarting] = createSignal(false);
+const [isTestRestarting, setTestRestartingSignal] = createSignal(false);
+export { isTestRestarting };
+let restartSettledWaiters: (() => void)[] = [];
+
+export function setIsTestRestarting(value: boolean): void {
+  setTestRestartingSignal(value);
+  if (value) return;
+  const waiters = restartSettledWaiters;
+  restartSettledWaiters = [];
+  for (const resolve of waiters) resolve();
+}
+
+/**
+ * resolves once no test restart is running (now, or when the running one
+ * ends). restart() drops calls made while one runs, so a caller that must
+ * get a fresh test (a ?quote= link) waits for this first
+ */
+export async function whenTestRestartSettled(): Promise<void> {
+  while (isTestRestarting()) {
+    await new Promise<void>((resolve) => restartSettledWaiters.push(resolve));
+  }
+}
 export const [getKoreanStatus, setKoreanStatus] = createSignal(false);
 export const [getLastEventLog, setLastEventLog] = createSignal<EventLog | null>(
   null,

@@ -36,7 +36,13 @@ import {
   showNoticeNotification,
   showSuccessNotification,
 } from "../states/notifications";
-import { setSelectedQuoteId } from "../states/test";
+import {
+  getCurrentQuote,
+  getLinkedQuoteId,
+  isTestRestarting,
+  setSelectedQuoteId,
+  whenTestRestartSettled,
+} from "../states/test";
 import * as CustomText from "../test/custom-text";
 import { parseQuoteParam, stripQuoteParam } from "../test/quote-link";
 import { startQuoteLink } from "../test/quote-link-session";
@@ -400,6 +406,15 @@ export async function loadQuoteFromUrl(): Promise<void> {
     setConfig("mode", "quote", { nosave: true });
     setConfig("quoteLength", [-2], { nosave: true });
   });
+  // a running restart (the test page's first one) may already have generated
+  // the saved quote, and restart() drops calls made while one runs: wait for
+  // it to end, then restart only if the shown test isn't the linked quote
+  // (QL-RACE). Not mounted yet: the mount restart plays the linked quote.
+  do {
+    await whenTestRestartSettled();
+    if (getLinkedQuoteId() !== link.id) return;
+  } while (isTestRestarting());
+  if (Config.mode === "quote" && getCurrentQuote()?.id === link.id) return;
   void restartTest({ nosave: true });
 }
 
