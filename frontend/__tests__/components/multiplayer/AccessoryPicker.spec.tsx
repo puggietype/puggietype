@@ -183,7 +183,13 @@ describe("AccessoryPicker", () => {
       seasonName: "Winter",
     });
     expect(getByRole("radiogroup", { name: "winter accessory" })).toBeTruthy();
-    expect(queryByText("wearing")).toBeNull();
+    expect(queryByText("wearing")?.closest("[aria-live]")).toHaveClass(
+      "sr-only",
+    );
+    expect(queryByText("wearing")?.closest("[aria-live]")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
     expect(queryByText("winter accessory")?.parentElement).toHaveClass(
       "sr-only",
     );

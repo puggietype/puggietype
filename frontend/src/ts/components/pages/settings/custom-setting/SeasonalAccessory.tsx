@@ -17,7 +17,7 @@ export function SeasonalAccessory(): JSXElement {
       extraSearchKeywords="accessory hat beanie top hat party hat earmuffs snowflake bow winter new year dog puggie cosmetic"
       fa={{ icon: "fa-snowflake" }}
       inputs={
-        <div class="grid min-w-0 justify-items-center gap-3">
+        <div class="grid min-w-0 justify-items-center gap-3 max-sm:pr-16 max-sm:pb-24">
           <CharacterImage
             character={myCharacter()}
             frame="idle"

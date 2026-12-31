@@ -72,20 +72,21 @@ export function AccessoryPicker(props: {
         <div class="text-sm tracking-wide text-sub" id={labelId}>
           {title()}
         </div>
-        <Show when={props.compact !== true}>
-          <div class="text-sm text-sub" aria-live="polite">
-            <Show
-              when={props.locked === true}
-              fallback={
-                <>
-                  wearing <span class="text-main">{selectedLabel()}</span>
-                </>
-              }
-            >
-              un-ready to change accessory
-            </Show>
-          </div>
-        </Show>
+        <div
+          class={cn("text-sm text-sub", props.compact === true && "sr-only")}
+          aria-live="polite"
+        >
+          <Show
+            when={props.locked === true}
+            fallback={
+              <>
+                wearing <span class="text-main">{selectedLabel()}</span>
+              </>
+            }
+          >
+            un-ready to change accessory
+          </Show>
+        </div>
       </div>
       <div
         role="radiogroup"
