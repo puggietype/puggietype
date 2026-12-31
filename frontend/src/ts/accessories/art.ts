@@ -54,12 +54,16 @@ const C = {
 } as const;
 
 /**
- * Idle-pose placement per dog (512x512 frame units). Hats: x/y = crown point;
- * measured from each dog's idle head outline (top at x=256: puggie 86, chowie
- * 126, frenchie 137, tuckie 113 (topknot 83), huskie/corgie/goldie 104,
- * shibie 112) so the cuff/band/brim stays above the brows and eyes. The bow
- * clips onto the dog's right ear (viewer's left), on the ear itself and clear
- * of the eye, and stays right of x 80 so the head crop keeps all of it.
+ * Idle-pose placement per dog (512x512 frame units). Measured idle head tops
+ * at x=256: puggie 86, chowie 126, frenchie 137, tuckie 113 (topknot 83),
+ * huskie/corgie/goldie 104, shibie 112; eye tops ~190-200.
+ * - Hats are centered on the skull (x 256; the party hat's x offsets its +6
+ *   tilt so the cone sits centered). Top hat and party hat use one scale and
+ *   tilt on every dog; the brim/base sits on the crown, between upright ears.
+ * - Earmuffs: band over the crown; muffs at the ear base on upright-eared dogs
+ *   and on the ear flaps on floppy-eared dogs.
+ * - The bow clips to the top of the dog's right ear (viewer's left), stays
+ *   right of x 80 so the head crop keeps all of it.
  */
 export const PER_CHARACTER_ANCHORS: Record<
   Character,
@@ -67,59 +71,59 @@ export const PER_CHARACTER_ANCHORS: Record<
 > = {
   puggie: {
     beanie: { x: 256, y: 122, scale: 0.92 },
-    "top-hat": { x: 250, y: 122, scale: 0.75, rotate: -8 },
-    "party-hat": { x: 292, y: 143, scale: 0.91, rotate: 14 },
-    earmuffs: { x: 256, y: 105, scale: 0.95 },
-    "snowflake-bow": { x: 168, y: 128, scale: 0.92, rotate: -10 },
+    "top-hat": { x: 256, y: 83, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 106, scale: 0.95 },
+    "snowflake-bow": { x: 164, y: 122, scale: 0.88, rotate: -14 },
   },
   chowie: {
-    beanie: { x: 256, y: 128, scale: 0.78 },
-    "top-hat": { x: 250, y: 121, scale: 0.62, rotate: -8 },
-    "party-hat": { x: 290, y: 147, scale: 0.94, rotate: 14 },
-    earmuffs: { x: 256, y: 139, scale: 0.95 },
-    "snowflake-bow": { x: 166, y: 130, scale: 0.84, rotate: -10 },
+    beanie: { x: 256, y: 126, scale: 0.82 },
+    "top-hat": { x: 256, y: 103, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 132, scale: 0.86 },
+    "snowflake-bow": { x: 160, y: 142, scale: 0.84, rotate: -12 },
   },
   frenchie: {
-    beanie: { x: 256, y: 126, scale: 0.74 },
-    "top-hat": { x: 250, y: 122, scale: 0.61, rotate: -8 },
-    "party-hat": { x: 284, y: 144, scale: 0.93, rotate: 12 },
-    earmuffs: { x: 256, y: 140, scale: 0.88 },
-    "snowflake-bow": { x: 167, y: 92, scale: 0.88, rotate: -14 },
+    beanie: { x: 256, y: 122, scale: 0.8 },
+    "top-hat": { x: 256, y: 114, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 149, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 130, scale: 0.76 },
+    "snowflake-bow": { x: 162, y: 92, scale: 0.84, rotate: -18 },
   },
   tuckie: {
     beanie: { x: 256, y: 136, scale: 0.9 },
-    "top-hat": { x: 250, y: 136, scale: 0.74, rotate: -8 },
-    "party-hat": { x: 288, y: 147, scale: 0.94, rotate: 14 },
+    "top-hat": { x: 256, y: 90, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
     earmuffs: { x: 256, y: 125, scale: 0.95 },
-    "snowflake-bow": { x: 164, y: 142, scale: 0.88, rotate: -10 },
+    "snowflake-bow": { x: 156, y: 146, scale: 0.78, rotate: -10 },
   },
   huskie: {
     beanie: { x: 256, y: 128, scale: 0.84 },
-    "top-hat": { x: 250, y: 118, scale: 0.69, rotate: -8 },
-    "party-hat": { x: 284, y: 147, scale: 0.95, rotate: 12 },
-    earmuffs: { x: 256, y: 119, scale: 0.95 },
-    "snowflake-bow": { x: 166, y: 94, scale: 0.88, rotate: -14 },
+    "top-hat": { x: 256, y: 83, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 112, scale: 0.88 },
+    "snowflake-bow": { x: 162, y: 92, scale: 0.84, rotate: -18 },
   },
   corgie: {
     beanie: { x: 256, y: 128, scale: 0.8 },
-    "top-hat": { x: 250, y: 128, scale: 0.66, rotate: -8 },
-    "party-hat": { x: 280, y: 143, scale: 0.93, rotate: 10 },
-    earmuffs: { x: 256, y: 119, scale: 0.95 },
-    "snowflake-bow": { x: 167, y: 92, scale: 0.88, rotate: -14 },
+    "top-hat": { x: 256, y: 83, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 118, scale: 0.88 },
+    "snowflake-bow": { x: 162, y: 84, scale: 0.84, rotate: -18 },
   },
   shibie: {
     beanie: { x: 256, y: 128, scale: 0.82 },
-    "top-hat": { x: 250, y: 128, scale: 0.67, rotate: -8 },
-    "party-hat": { x: 284, y: 147, scale: 0.95, rotate: 12 },
-    earmuffs: { x: 256, y: 127, scale: 0.95 },
-    "snowflake-bow": { x: 170, y: 94, scale: 0.84, rotate: -14 },
+    "top-hat": { x: 256, y: 89, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 115, scale: 0.8 },
+    "snowflake-bow": { x: 176, y: 88, scale: 0.84, rotate: -12 },
   },
   goldie: {
     beanie: { x: 256, y: 128, scale: 0.88 },
-    "top-hat": { x: 250, y: 128, scale: 0.72, rotate: -8 },
-    "party-hat": { x: 288, y: 147, scale: 0.94, rotate: 14 },
-    earmuffs: { x: 256, y: 119, scale: 0.95 },
-    "snowflake-bow": { x: 166, y: 132, scale: 0.9, rotate: -10 },
+    "top-hat": { x: 256, y: 83, scale: 0.72, rotate: -4 },
+    "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
+    earmuffs: { x: 256, y: 124, scale: 0.95 },
+    "snowflake-bow": { x: 164, y: 138, scale: 0.88, rotate: -12 },
   },
 };
 
