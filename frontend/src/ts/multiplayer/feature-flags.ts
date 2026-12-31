@@ -23,6 +23,7 @@ export const FEATURE_FLAGS = [
   "privateNicknames",
   "dailyChallenge",
   "progressLevels",
+  "privateRooms16",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
@@ -37,7 +38,9 @@ export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
  * dailyChallenge is default-on (Dec 2026); ?flags=none, a ?flags= list
  * without it and VITE_FLAGS turn it off. progressLevels is default-on (Dec
  * 2026) and also needs personalStats; ?flags=none, a ?flags= list without it
- * and VITE_FLAGS turn it off.
+ * and VITE_FLAGS turn it off. privateRooms16 is default-on (Dec 2026) and
+ * also needs the server flag; ?flags=none or a list without it keeps 8-player
+ * copy everywhere.
  */
 export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
 

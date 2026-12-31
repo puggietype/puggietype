@@ -80,12 +80,12 @@ describe("optional accounts copy (Legal G7 condition 3)", () => {
   it("changed pages carry their last-updated date in JSON-LD, visible date and sitemap", () => {
     const sitemap = read("static/sitemap.xml");
     for (const [page, loc, iso, human] of [
-      ["src/faq.html", "/faq", "2026-11-30", "November 30, 2026"],
+      ["src/faq.html", "/faq", "2026-12-30", "December 30, 2026"],
       [
         "src/guide/about.html",
         "/guide/about",
-        "2026-11-23",
-        "November 23, 2026",
+        "2026-12-30",
+        "December 30, 2026",
       ],
       [
         "src/guide/modes-settings.html",

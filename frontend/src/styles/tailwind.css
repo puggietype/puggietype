@@ -20,6 +20,14 @@
   --color-opp6: var(--opp6);
   --color-opp7: var(--opp7);
   --color-opp8: var(--opp8);
+  --color-opp9: var(--opp9);
+  --color-opp10: var(--opp10);
+  --color-opp11: var(--opp11);
+  --color-opp12: var(--opp12);
+  --color-opp13: var(--opp13);
+  --color-opp14: var(--opp14);
+  --color-opp15: var(--opp15);
+  --color-opp16: var(--opp16);
 
   /* decide on rem or em */
   --spacing: 0.25rem;

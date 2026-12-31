@@ -116,7 +116,7 @@ describe("support links: flags off (default)", () => {
       // the rest of the About page is unchanged
       expect(about).toContain("<h2>Who runs it</h2>");
       expect(about).toContain("<h2>Related guides</h2>");
-      expect(about).toContain('"dateModified": "2026-11-23"');
+      expect(about).toContain('"dateModified": "2026-12-30"');
       noSupport(transformSupportHtml(page("faq.html"), FAQ, opts({})));
     }
   });
@@ -260,7 +260,7 @@ describe("support links: flags on, web", () => {
 
   it("leaves the About dates and JSON-LD alone", () => {
     const out = about(opts({ kofi: true, githubSponsors: true }));
-    expect(out).toContain('"dateModified": "2026-11-23"');
+    expect(out).toContain('"dateModified": "2026-12-30"');
     expect(out).toContain(
       '"sameAs": ["https://github.com/puggietype/puggietype"]',
     );

@@ -11,6 +11,7 @@ const store = vi.hoisted(() => ({
   openRoomsOn: false,
   quickMatchOn: false,
   privateNicknamesOn: true,
+  privateRooms16On: false,
 }));
 
 vi.mock("../../../src/ts/multiplayer/race", () => ({
@@ -27,6 +28,7 @@ vi.mock("../../../src/ts/multiplayer/store", () => ({
   openRooms: () => ({ rooms: [], racing: 0 }),
   openRoomsOn: () => store.openRoomsOn,
   privateNicknamesOn: () => store.privateNicknamesOn,
+  privateRooms16On: () => store.privateRooms16On,
   quickMatchOn: () => store.quickMatchOn,
 }));
 vi.mock("../../../src/ts/states/notifications", () => ({
@@ -43,6 +45,7 @@ describe("RaceHome create room", () => {
   beforeEach(() => {
     store.openRoomsOn = true;
     store.quickMatchOn = false;
+    store.privateRooms16On = false;
     mocks.createRoom.mockClear();
     mocks.enterPrivateRoom.mockClear();
   });
@@ -77,6 +80,28 @@ describe("RaceHome create room", () => {
     );
     expect(getByLabelText("Private")).toHaveAccessibleDescription(PRIVATE_HINT);
     expect(getByLabelText("Open")).toHaveAccessibleDescription(OPEN_HINT);
+  });
+
+  it("16-player private rooms: hints show each room's capacity", () => {
+    store.privateRooms16On = true;
+    const { getByLabelText, getByTestId, getByText } = render(() => (
+      <RaceHome />
+    ));
+    expect(getByTestId("mp-create-hint-private")).toHaveTextContent(
+      /^only people with the code can join · up to 16$/,
+    );
+    expect(getByTestId("mp-create-hint-open")).toHaveTextContent(
+      /^anyone can see this room's code and join · up to 8$/,
+    );
+    expect(getByLabelText("Private")).toHaveAccessibleDescription(
+      `${PRIVATE_HINT}, up to 16 players`,
+    );
+    expect(getByLabelText("Open")).toHaveAccessibleDescription(
+      `${OPEN_HINT}, up to 8 players`,
+    );
+    expect(
+      getByText(/race up to 16 typists in a private room/),
+    ).toHaveTextContent("or up to 8 in an open room");
   });
 
   it("creates a private room by default, open once Open is chosen", () => {

@@ -157,6 +157,13 @@ export function privateNicknamesOn(): boolean {
   );
 }
 
+/** 16-player private rooms are on here (client flag) and on the server we talk to */
+export function privateRooms16On(): boolean {
+  return (
+    isFlagEnabled("privateRooms16") && serverFeatures()?.privateRooms16 === true
+  );
+}
+
 /** this tab is in the kids flow (a kids guide page, or arrived from one): quick-chat and nicknames never show */
 export function kidsFlow(): boolean {
   try {

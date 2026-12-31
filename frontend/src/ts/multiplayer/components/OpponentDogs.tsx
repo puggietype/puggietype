@@ -19,6 +19,11 @@ import {
 import { cn } from "../../utils/cn";
 import { prefersReducedMotion } from "../../utils/misc";
 import {
+  isCompactRace,
+  nearestDogsNote,
+  nearestOpponents,
+} from "../nearest-players";
+import {
   advanced,
   nextPaw,
   opponentFrame,
@@ -31,7 +36,7 @@ import {
 import { createPlayerIds, createSeat } from "../seats";
 import { myId, opponentProgress, room } from "../store";
 import { PlayerName } from "./PlayerName";
-import { ordinal, PLAYER_TEXT } from "./ui";
+import { ordinal, playerText } from "./ui";
 
 const FRAMES: readonly OpponentFrame[] = [
   "idle",
@@ -101,7 +106,7 @@ function OpponentDog(props: {
           <span
             class={cn(
               "absolute -top-1 -left-1 grid size-5 place-items-center rounded-full bg-sub-alt text-xs leading-none font-(--font) font-bold",
-              PLAYER_TEXT[props.player.color],
+              playerText(props.player.color),
             )}
           >
             {props.player.color.slice(3)}
@@ -112,7 +117,7 @@ function OpponentDog(props: {
         <span
           class={cn(
             "w-full min-w-0 text-center text-xs leading-tight font-(--font)",
-            PLAYER_TEXT[props.player.color],
+            playerText(props.player.color),
           )}
         >
           <PlayerName player={props.player} truncate />
@@ -168,17 +173,22 @@ function places(
  * screen readers hear every opponent once. Hidden on phones (heads sit in the bars).
  */
 export function OpponentDogs(): JSXElement {
-  const opponents = createMemo(() =>
-    (room()?.players ?? [])
-      .filter((p) => p.id !== myId())
-      .slice(0, MAX_OPPONENTS),
-  );
-  // rows keyed by id: room:state (one lands as the race starts) replaces
-  // every player object, and rebuilding a dog re-parses its svg frames
-  const opponentIds = createPlayerIds(() => opponents());
   const progressById = createMemo(
     () => new Map(opponentProgress().map((p) => [p.id, p])),
   );
+  const compact = () => isCompactRace(room()?.players.length ?? 0);
+  /** over 8 players: the ones nearest you (progress read only then) */
+  const opponents = createMemo(() => {
+    const players = room()?.players ?? [];
+    return (
+      compact()
+        ? nearestOpponents(players, myId(), progressById())
+        : players.filter((p) => p.id !== myId())
+    ).slice(0, MAX_OPPONENTS);
+  });
+  // rows keyed by id: room:state (one lands as the race starts) replaces
+  // every player object, and rebuilding a dog re-parses its svg frames
+  const opponentIds = createPlayerIds(() => opponents());
   const placeById = createMemo(() =>
     places(room()?.players ?? [], progressById()),
   );
@@ -271,6 +281,17 @@ export function OpponentDogs(): JSXElement {
             );
           }}
         </For>
+        <Show when={compact()}>
+          <span
+            class="basis-full text-center text-xs text-sub"
+            data-testid="mp-opponent-dogs-note"
+          >
+            {nearestDogsNote(
+              opponentIds().length,
+              (room()?.players ?? []).filter((p) => p.id !== myId()).length,
+            )}
+          </span>
+        </Show>
       </div>
     </Show>
   );

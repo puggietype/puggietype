@@ -118,7 +118,7 @@ const TERMS_HEADINGS = [
 ];
 // bumped at the accounts flag-on publish; November 20, 2026 is a placeholder and must equal the real flip date
 const TERMS_DATE_LINE =
-  '_Effective date: November 20, 2026. Last updated: December 18, 2026. "We", "us" and "our" mean the PuggieType team._';
+  '_Effective date: November 20, 2026. Last updated: December 30, 2026. "We", "us" and "our" mean the PuggieType team._';
 
 const renderTerms = (): string =>
   renderLegalMarkdown(

@@ -15,7 +15,7 @@ import { acquireClientId } from "../client-id";
 import { isFlagEnabled } from "../feature-flags";
 import { PUBLIC_MATCHES_ENABLED } from "../flags";
 import { normalizeRoomCode } from "../helpers";
-import { MAX_PLAYERS } from "../protocol";
+import { MAX_PLAYERS, MAX_PRIVATE_PLAYERS } from "../protocol";
 import {
   connect,
   createRoom,
@@ -31,6 +31,7 @@ import {
   openRooms,
   openRoomsOn,
   privateNicknamesOn,
+  privateRooms16On,
   quickMatchOn,
 } from "../store";
 import { OpenRoomsList } from "./OpenRoomsList";
@@ -87,6 +88,7 @@ export function RaceHome(props: { code?: string }): JSXElement {
                 <div class="text-lg text-text">quick match</div>
                 <div class="text-sm text-sub">
                   race strangers at your pace · time 30 · english
+                  {privateRooms16On() ? ` · up to ${MAX_PLAYERS}` : ""}
                 </div>
               </div>
               <Button
@@ -132,7 +134,17 @@ export function RaceHome(props: { code?: string }): JSXElement {
         <section class={CARD}>
           <h2 class={LABEL}>create a room</h2>
           <div class="text-sub">
-            race up to {MAX_PLAYERS} typists with an invite link.{" "}
+            <Show
+              when={privateRooms16On()}
+              fallback={
+                <>race up to {MAX_PLAYERS} typists with an invite link. </>
+              }
+            >
+              race up to {MAX_PRIVATE_PLAYERS} typists in a private room with an
+              invite link
+              {openRoomsOn() ? `, or up to ${MAX_PLAYERS} in an open room` : ""}
+              .{" "}
+            </Show>
             {privateNicknamesOn()
               ? "pick a nickname for a private room, or keep your random pug name."
               : "you get a random pug name."}
@@ -141,6 +153,11 @@ export function RaceHome(props: { code?: string }): JSXElement {
             <VisibilityChoice
               value={visibility()}
               onChange={(v) => setVisibility(v)}
+              capacity={
+                privateRooms16On()
+                  ? { private: MAX_PRIVATE_PLAYERS, open: MAX_PLAYERS }
+                  : undefined
+              }
             />
           </Show>
           <div class="flex justify-end">

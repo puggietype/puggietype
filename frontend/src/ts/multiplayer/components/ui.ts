@@ -10,6 +10,14 @@ export const PLAYER_BG: Record<PlayerColor, string> = {
   opp6: "bg-opp6",
   opp7: "bg-opp7",
   opp8: "bg-opp8",
+  opp9: "bg-opp9",
+  opp10: "bg-opp10",
+  opp11: "bg-opp11",
+  opp12: "bg-opp12",
+  opp13: "bg-opp13",
+  opp14: "bg-opp14",
+  opp15: "bg-opp15",
+  opp16: "bg-opp16",
 };
 
 export const PLAYER_TEXT: Record<PlayerColor, string> = {
@@ -21,7 +29,29 @@ export const PLAYER_TEXT: Record<PlayerColor, string> = {
   opp6: "text-opp6",
   opp7: "text-opp7",
   opp8: "text-opp8",
+  opp9: "text-opp9",
+  opp10: "text-opp10",
+  opp11: "text-opp11",
+  opp12: "text-opp12",
+  opp13: "text-opp13",
+  opp14: "text-opp14",
+  opp15: "text-opp15",
+  opp16: "text-opp16",
 };
+
+/** a player's bg class; an unknown color (newer server) gets the neutral sub color, never a crash */
+export function playerBg(color: string | undefined): string {
+  return color !== undefined && Object.hasOwn(PLAYER_BG, color)
+    ? PLAYER_BG[color as PlayerColor]
+    : "bg-sub";
+}
+
+/** a player's text class; an unknown color gets the neutral sub color */
+export function playerText(color: string | undefined): string {
+  return color !== undefined && Object.hasOwn(PLAYER_TEXT, color)
+    ? PLAYER_TEXT[color as PlayerColor]
+    : "text-sub";
+}
 
 export function ordinal(n: number): string {
   const suffix =

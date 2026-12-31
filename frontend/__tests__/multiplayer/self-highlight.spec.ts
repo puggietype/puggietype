@@ -66,7 +66,9 @@ describe("self highlight contrast", () => {
   const ROOT = join(__dirname, "../..");
   const oppsIn = (css: string): Record<string, string> => {
     const out: Record<string, string> = {};
-    for (const m of css.matchAll(/--(opp[1-8]):\s*(#[0-9a-fA-F]{6})/g)) {
+    for (const m of css.matchAll(
+      /--(opp(?:1[0-6]|[1-9])):\s*(#[0-9a-fA-F]{6})/g,
+    )) {
       out[m[1] as string] = (m[2] as string).toLowerCase();
     }
     return out;
@@ -81,13 +83,15 @@ describe("self highlight contrast", () => {
     for (const f of readdirSync(dir).filter((x) => x.endsWith(".css"))) {
       const name = f.replace(/\.css$/, "");
       const own = oppsIn(readFileSync(join(dir, f), "utf8"));
-      expect({ name, colors: playerColorsFor(name) }).toEqual({
+      if (Object.keys(own).length === 0) {
+        expect(THEME_PLAYER_COLORS[name]).toBeUndefined();
+        continue;
+      }
+      const t = themes[name as keyof typeof themes];
+      expect({ name, colors: playerColorsFor(t, name) }).toEqual({
         name,
         colors: { ...DEFAULT_PLAYER_COLORS, ...own },
       });
-      if (Object.keys(own).length > 0) {
-        expect(THEME_PLAYER_COLORS[name]).toBeDefined();
-      }
     }
   });
 
@@ -95,7 +99,7 @@ describe("self highlight contrast", () => {
     "%s: every color on your tinted row is AA or no worse than untinted",
     (name, t) => {
       const hl = selfHighlight(t, name);
-      const opps = playerColorsFor(name);
+      const opps = playerColorsFor(t, name);
       const row: [string, string, boolean][] = [
         ["text", t.text, false],
         ["sub", t.sub, hl.subToText],
@@ -140,7 +144,7 @@ describe("self highlight contrast", () => {
         name,
         raw: true,
       });
-      const opps = playerColorsFor(name);
+      const opps = playerColorsFor(t, name);
       for (const k of PLAYER_COLOR_VARS) {
         const c = hl.playerToText.has(k) ? t.text : opps[k];
         expect({ name, k, ok: contrast(c, bg) >= AA }).toEqual({
@@ -150,6 +154,90 @@ describe("self highlight contrast", () => {
         });
       }
     }
+  });
+
+  it("player color table covers opp1..opp16", () => {
+    expect(PLAYER_COLOR_VARS).toHaveLength(16);
+    expect(Object.keys(DEFAULT_PLAYER_COLORS)).toHaveLength(16);
+  });
+
+  // 16-player rooms: opp9..opp16 are AA on the puggie theme surfaces
+  it.each(["puggie_dark", "puggie_light", "midnight_chow"] as const)(
+    "%s: opp9..opp16 are AA on bg and subAlt",
+    (name) => {
+      const t = themes[name];
+      const opps = playerColorsFor(t, name);
+      for (const k of PLAYER_COLOR_VARS.slice(8)) {
+        for (const base of [t.bg, t.subAlt]) {
+          expect({ k, ok: contrast(opps[k], base) >= AA }).toEqual({
+            k,
+            ok: true,
+          });
+        }
+      }
+    },
+  );
+
+  const worst = (c: string, t: { bg: string; subAlt: string }): number =>
+    Math.min(contrast(c, t.bg), contrast(c, t.subAlt));
+  // CIE76 delta E (sRGB D65 -> Lab), enough to tell two colors apart
+  const lab = (hex: string): [number, number, number] => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    const f = (x: number): number =>
+      x > 0.008856 ? Math.cbrt(x) : 7.787 * x + 16 / 116;
+    const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+    const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+    const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  };
+  const deltaE = (a: string, b: string): number => {
+    const [p, q] = [lab(a), lab(b)];
+    return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  };
+
+  it("puggie_light opp13 is clearly apart from the other 15 (QA F-03)", () => {
+    const t = themes.puggie_light;
+    const opps = playerColorsFor(t, "puggie_light");
+    expect(worst(opps.opp13, t)).toBeGreaterThanOrEqual(AA);
+    for (const k of PLAYER_COLOR_VARS.filter((x) => x !== "opp13")) {
+      expect({ k, far: deltaE(opps.opp13, opps[k]) >= 15 }).toEqual({
+        k,
+        far: true,
+      });
+    }
+  });
+
+  // QA F-05: themes without their own --opp* used the dark palette (~1.3:1 on camping)
+  it.each(Object.entries(themes).filter(([n]) => !THEME_PLAYER_COLORS[n]))(
+    "%s: fitted player colors read on bg and sub-alt and stay distinct",
+    (name, t) => {
+      const opps = Object.values(playerColorsFor(t, name));
+      const room = Math.max(worst("#000000", t), worst("#ffffff", t));
+      const min = Math.min(...opps.map((c) => worst(c, t)));
+      if (room >= 5.4) expect(min).toBeGreaterThanOrEqual(AA);
+      else expect(min).toBeGreaterThanOrEqual(Math.min(3, room / 1.25) - 0.01);
+      // never worse than the old dark-palette fallback
+      const before = Math.min(
+        ...Object.values(DEFAULT_PLAYER_COLORS).map((c) => worst(c, t)),
+      );
+      expect(min).toBeGreaterThanOrEqual(before);
+      for (const [i, a] of opps.entries()) {
+        for (const b of opps.slice(i + 1)) {
+          expect(deltaE(a, b)).toBeGreaterThan(2.3);
+        }
+      }
+    },
+  );
+
+  it("custom colors get fitted too", () => {
+    const t = { bg: "#ffffff", subAlt: "#eeeeee" };
+    const opps = Object.values(playerColorsFor(t, "custom"));
+    expect(Math.min(...opps.map((c) => worst(c, t)))).toBeGreaterThanOrEqual(
+      AA,
+    );
   });
 
   it("selfTintPercent with no extra colors still only checks text", () => {

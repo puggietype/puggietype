@@ -1060,6 +1060,16 @@ describe("open rooms", () => {
   const setOpenSent = (): ClientMessage[] =>
     fakeClient.sent.filter((m) => m.type === "room:setOpen");
 
+  it("keeps the server's maxPlayers on the room (16-player private rooms)", () => {
+    receive(welcome(true));
+    Race.createRoom();
+    receive(roomState({ maxPlayers: 16 }));
+    expect(Store.room()?.maxPlayers).toBe(16);
+    receive(roomState());
+    expect(Store.room()?.maxPlayers).toBeUndefined();
+    Race.leaveRoom();
+  });
+
   it("create open: lists the room on the first room:state as host", () => {
     clientFlags.add("openRooms");
     receive(welcome(true));
