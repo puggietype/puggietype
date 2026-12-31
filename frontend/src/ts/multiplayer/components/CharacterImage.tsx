@@ -1,8 +1,8 @@
-import { createResource, JSXElement, Show } from "solid-js";
+import { createResource, JSXElement } from "solid-js";
 
 import type { AccessoryId } from "../../accessories/seasons";
 
-import { renderAccessorySvg } from "../../accessories/art";
+import { AccessoryOverlay } from "../../accessories/AccessoryOverlay";
 import {
   loadCharacterSvg,
   type Character,
@@ -24,13 +24,16 @@ export function CharacterImage(props: {
   alt?: string;
   accessory?: AccessoryId;
 }): JSXElement {
+  // the overlay follows the frame that actually loaded (not the requested
+  // one), so a prop change moves the dog and its accessory together
   const [svg] = createResource(
     () => [props.character, props.frame] as const,
-    async ([character, frame]) =>
-      (await loadCharacterSvg(character, frame)) ?? "",
+    async ([character, frame]) => ({
+      character,
+      frame,
+      svg: (await loadCharacterSvg(character, frame)) ?? "",
+    }),
   );
-  const overlay = (): string =>
-    renderAccessorySvg(props.character, props.accessory ?? "none", props.frame);
   return (
     <div
       class={cn(
@@ -47,15 +50,13 @@ export function CharacterImage(props: {
       <div
         class="h-full w-full"
         // oxlint-disable-next-line solid/no-innerhtml -- same-origin static svg, sanitised by normalizePugSvg
-        innerHTML={svg.latest ?? ""}
+        innerHTML={svg.latest?.svg ?? ""}
       ></div>
-      <Show when={overlay() !== ""}>
-        <div
-          class="pointer-events-none absolute inset-0"
-          // oxlint-disable-next-line solid/no-innerhtml -- svg built from constants in accessories/art.ts
-          innerHTML={overlay()}
-        ></div>
-      </Show>
+      <AccessoryOverlay
+        character={svg.latest?.character}
+        accessory={props.accessory ?? "none"}
+        frame={svg.latest?.frame ?? props.frame}
+      />
     </div>
   );
 }

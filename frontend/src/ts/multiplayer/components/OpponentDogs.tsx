@@ -12,7 +12,7 @@ import { createStore } from "solid-js/store";
 
 import type { PlayerProgress, PlayerState } from "../protocol";
 
-import { renderAccessorySvg } from "../../accessories/art";
+import { AccessoryOverlay } from "../../accessories/AccessoryOverlay";
 import {
   loadCharacterSvg,
   type Character,
@@ -49,13 +49,16 @@ const FRAMES: readonly OpponentFrame[] = [
 const DENSE_AT = 5;
 const MAX_OPPONENTS = 7;
 
-async function loadFrames(
-  character: Character,
-): Promise<Partial<Record<OpponentFrame, string>>> {
+type LoadedFrames = {
+  character: Character;
+  svgs: Partial<Record<OpponentFrame, string>>;
+};
+
+async function loadFrames(character: Character): Promise<LoadedFrames> {
   const entries = await Promise.all(
     FRAMES.map(async (f) => [f, await loadCharacterSvg(character, f)] as const),
   );
-  return Object.fromEntries(entries);
+  return { character, svgs: Object.fromEntries(entries) };
 }
 
 function OpponentDog(props: {
@@ -68,14 +71,6 @@ function OpponentDog(props: {
   const [frames] = createResource(() => props.player.character, loadFrames);
   const wpm = () => Math.round(props.progress?.wpm ?? 0);
   const finished = () => props.progress?.finished ?? props.player.finished;
-  // paw frames share one placement, so a paw press doesn't rebuild the overlay
-  const accessorySvg = createMemo(() =>
-    renderAccessorySvg(
-      props.player.character,
-      playerAccessory(props.player),
-      props.frame === "winnerSmall" ? "winnerSmall" : "idle",
-    ),
-  );
 
   return (
     <div
@@ -105,19 +100,19 @@ function OpponentDog(props: {
                     "[content-visibility:hidden]": props.frame !== name,
                   })}
                   // oxlint-disable-next-line solid/no-innerhtml -- same-origin static svg, sanitised by normalizePugSvg
-                  innerHTML={frames.latest?.[name] ?? ""}
+                  innerHTML={frames.latest?.svgs[name] ?? ""}
                 ></div>
               )}
             </For>
           </div>
-          <Show when={accessorySvg() !== ""}>
-            <div
-              class="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
-              data-testid="mp-opponent-accessory"
-              // oxlint-disable-next-line solid/no-innerhtml -- svg built from constants in accessories/art.ts
-              innerHTML={accessorySvg()}
-            ></div>
-          </Show>
+          {/* follows the loaded dog and the shown frame; a paw press only
+              swaps the overlay's pose transform */}
+          <AccessoryOverlay
+            character={frames.latest?.character}
+            accessory={playerAccessory(props.player)}
+            frame={props.frame}
+            testId="mp-opponent-accessory"
+          />
         </div>
         <Show when={props.dense}>
           <span

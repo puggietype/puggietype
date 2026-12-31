@@ -483,17 +483,35 @@ const POSE_HALF =
   "translate(0,.4) translate(256,300) scale(1.006,.995) translate(-256,-300)";
 const POSE_WINNER = "translate(25.6,-14) scale(.9)";
 
-function poseTransform(frame: CharacterImageFrame | PugFrame): string | null {
+/**
+ * Frames that share a body pose share an overlay transform: idle/blink/head
+ * rest, left/right/both paws down, the half frames, winner/winnerSmall.
+ */
+export type AccessoryPose = "rest" | "down" | "half" | "winner";
+
+export function accessoryPose(
+  frame: CharacterImageFrame | PugFrame,
+): AccessoryPose {
   if (frame === "left" || frame === "right" || frame === "both") {
-    return POSE_DOWN;
+    return "down";
   }
-  if (frame === "leftHalf" || frame === "rightHalf") {
-    return POSE_HALF;
-  }
-  if (frame === "winner" || frame === "winnerSmall") {
-    return POSE_WINNER;
-  }
-  return null;
+  if (frame === "leftHalf" || frame === "rightHalf") return "half";
+  if (frame === "winner" || frame === "winnerSmall") return "winner";
+  return "rest";
+}
+
+const POSE_TRANSFORMS: Record<AccessoryPose, string | undefined> = {
+  rest: undefined,
+  down: `${OUTER} ${POSE_DOWN} ${OUTER_INV}`,
+  half: `${OUTER} ${POSE_HALF} ${OUTER_INV}`,
+  winner: `${OUTER} ${POSE_WINNER} ${OUTER_INV}`,
+};
+
+/** the pose wrapper's transform for this frame (undefined = idle pose) */
+export function accessoryPoseTransform(
+  frame: CharacterImageFrame | PugFrame,
+): string | undefined {
+  return POSE_TRANSFORMS[accessoryPose(frame)];
 }
 
 /** idle placement for this dog and accessory; the frame pose is a wrapper */
@@ -546,16 +564,16 @@ function boundsOf(corners: Point[]): Box {
 
 /** map a displayed point through the same pose the dog frame uses */
 function posePoint(point: Point, frame: CharacterImageFrame | PugFrame): Point {
-  const pose = poseTransform(frame);
-  if (pose === null) return point;
+  const pose = accessoryPose(frame);
+  if (pose === "rest") return point;
   const X = point[0];
   const Y = point[1];
   let x = (X - 20.6) / 0.9195;
   let y = (Y - 33) / 0.9195;
-  if (pose === POSE_WINNER) {
+  if (pose === "winner") {
     x = 25.6 + 0.9 * x;
     y = -14 + 0.9 * y;
-  } else if (pose === POSE_DOWN) {
+  } else if (pose === "down") {
     x = 256 + 1.016 * (x - 256);
     y = 1 + 300 + 0.986 * (y - 300);
   } else {
@@ -590,12 +608,31 @@ export function getAccessoryBox(
   return boundsOf(corners);
 }
 
+/** pose wrapper; AccessoryOverlay keeps one and only updates its transform */
 function wrapPose(body: string, frame: CharacterImageFrame | PugFrame): string {
-  const pose = poseTransform(frame);
-  if (pose === null) {
-    return body;
-  }
-  return `<g transform="${OUTER} ${pose} ${OUTER_INV}">${body}</g>`;
+  const pose = accessoryPose(frame);
+  const transform = POSE_TRANSFORMS[pose];
+  const attr = transform === undefined ? "" : ` transform="${transform}"`;
+  return `<g data-accessory-pose="${pose}"${attr}>${body}</g>`;
+}
+
+/** overlay viewBox: the frame's (HEAD_VIEWBOX for `head`) */
+export function accessoryViewBox(
+  frame: CharacterImageFrame | PugFrame,
+): string {
+  return frame === "head" ? HEAD_VIEWBOX : "0 0 512 512";
+}
+
+/**
+ * The placed item in idle-pose frame units, without the svg or pose
+ * wrapper: the same for every frame of one dog. "" for "none".
+ */
+export function renderAccessoryBody(
+  character: Character,
+  accessory: AccessoryId,
+): string {
+  if (accessory === "none") return "";
+  return placed(getAccessoryAnchor(character, accessory, "idle"), accessory);
 }
 
 function placed(anchor: AccessoryAnchor, accessory: WearableId): string {
@@ -617,13 +654,9 @@ export function renderAccessorySvg(
   frame: CharacterImageFrame | PugFrame,
 ): string {
   if (accessory === "none") return "";
-  const viewBox = frame === "head" ? HEAD_VIEWBOX : "0 0 512 512";
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false" style="pointer-events: none" data-accessory="${accessory}">`,
-    wrapPose(
-      placed(getAccessoryAnchor(character, accessory, frame), accessory),
-      frame,
-    ),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${accessoryViewBox(frame)}" aria-hidden="true" focusable="false" style="pointer-events: none" data-accessory="${accessory}">`,
+    wrapPose(renderAccessoryBody(character, accessory), frame),
     "</svg>",
   ].join("");
 }
