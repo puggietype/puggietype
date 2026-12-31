@@ -1,11 +1,21 @@
 import { createKeyHold } from "@tanstack/solid-hotkeys";
-import { JSXElement, Show } from "solid-js";
+import { JSXElement, onCleanup, onMount, Show } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
+import { isInputElementFocused } from "../../../../input/input-element";
+import { isFlagEnabled } from "../../../../multiplayer/feature-flags";
+import { inRace, onRaceResults } from "../../../../multiplayer/store";
 import { getIsScreenshotting } from "../../../../states/core";
 import { showModal } from "../../../../states/modals";
 import { showNoticeNotification } from "../../../../states/notifications";
+import { getLastResult, getResultVisible } from "../../../../states/test";
 import { statsEnabled } from "../../../../stats/enabled";
+import {
+  RACE_AGAIN_SHORTCUT,
+  raceAgainOffered,
+  repeatButtonLabel,
+  shouldHandleRaceAgainKey,
+} from "../../../../test/race-again";
 import {
   captureAndCopyToClipboard,
   captureAndDownload,
@@ -14,6 +24,7 @@ import { repeatTest, restart } from "../../../../test/test-logic";
 import { toggleResultWords } from "../../../../test/words-history";
 import { FaObject } from "../../../../types/font-awesome";
 import { cn } from "../../../../utils/cn";
+import { isAnyPopupVisible } from "../../../../utils/misc";
 import { buildBalloonHtmlProperties } from "../../../common/Balloon";
 import { Fa } from "../../../common/Fa";
 import { toggleReplayDisplay } from "./replay";
@@ -22,6 +33,32 @@ import { RESULT_CARD_BUTTON_ID } from "./result-card/ids";
 
 export function ResultButtons(props: { glarses: boolean }): JSXElement {
   const isShiftHeld = createKeyHold("Shift");
+  const raceAgain = (): boolean =>
+    raceAgainOffered({
+      flag: isFlagEnabled("raceAgain"),
+      mode: getLastResult()?.mode ?? "",
+      inMultiplayer: inRace() || onRaceResults(),
+    });
+
+  // Alt+R / Option+R (e.code: Option+R types a character on macOS)
+  onMount(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (
+        !shouldHandleRaceAgainKey(e, {
+          offered: raceAgain() && getResultVisible(),
+          popupOpen: isAnyPopupVisible(),
+          wordsInputFocused: isInputElementFocused(),
+        })
+      ) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      repeatTest();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+  });
 
   return (
     <>
@@ -45,9 +82,12 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
             void restart();
           }}
         />
+        {/* raceAgain flag: "Race this again" (Alt+R) for solo quote/words/time */}
         <ResultButton
           data-ui-element="restartTestButtonWithSameWordset"
-          text="Repeat test"
+          text={repeatButtonLabel(raceAgain()).text}
+          label={repeatButtonLabel(raceAgain()).label}
+          shortcut={raceAgain() ? RACE_AGAIN_SHORTCUT : undefined}
           fa={{ icon: "fa-sync-alt" }}
           onClick={() => {
             repeatTest();
@@ -131,9 +171,12 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
 function ResultButton(props: {
   id?: string;
   class?: string;
+  /** balloon text; with `label`, a title tooltip instead (keeps the label as the name) */
   text: string;
   /** visible text next to the icon (the balloon is not the only label) */
   label?: string;
+  /** aria-keyshortcuts, e.g. "Alt+R" */
+  shortcut?: string;
   fa: FaObject;
   onClick: (event: MouseEvent) => void;
   "data-ui-element"?: string;
@@ -153,7 +196,10 @@ function ResultButton(props: {
             position: "down",
             break: props.text.includes("\n"),
           })
-        : {})}
+        : props.text !== props.label
+          ? { title: props.text }
+          : {})}
+      aria-keyshortcuts={props.shortcut}
       onClick={(event) => props.onClick(event)}
     >
       <Fa {...props.fa} fixedWidth />

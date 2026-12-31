@@ -25,6 +25,7 @@ export const FEATURE_FLAGS = [
   "progressLevels",
   "privateRooms16",
   "seasonalAccessories",
+  "raceAgain",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
@@ -44,7 +45,10 @@ export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
  * copy everywhere. seasonalAccessories is default-on (Dec 2026) and only
  * shows while a season is active (winter: Dec 1 - Jan 31); remote dogs also
  * need the server flag; ?flags=none or a list without it hides every
- * accessory (the saved pick in puggie-accessory is kept).
+ * accessory (the saved pick in puggie-accessory is kept). raceAgain is
+ * default-on (Dec 2026): "Race this again" on a solo quote/words/time result
+ * plus a previous-attempt comparison kept in memory only (no storage);
+ * ?flags=none or a list without it keeps the old "Repeat test" result screen.
  */
 export const DEFAULT_OFF_FLAGS: readonly FeatureFlag[] = [];
 
