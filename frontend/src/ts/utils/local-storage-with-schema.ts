@@ -77,7 +77,11 @@ export class LocalStorageWithSchema<T> {
       return structuredClone(this.cache);
     }
 
-    if (migrated || parsed === this.fallback) {
+    // selectedQuoteId only: don't rewrite a stored 1 (== fallback) each load
+    // (QL-RACE); every other key keeps rewriting as before
+    const keepStoredFallback =
+      this.key === "selectedQuoteId" && value === JSON.stringify(parsed);
+    if (migrated || (parsed === this.fallback && !keepStoredFallback)) {
       console.debug(`LS ${this.key} Setting in localStorage`);
       window.localStorage.setItem(this.key, JSON.stringify(parsed));
     }
