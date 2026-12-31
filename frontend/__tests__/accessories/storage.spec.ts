@@ -32,14 +32,28 @@ describe("accessory storage", () => {
     expect(loadAccessory(s, DEC)).toBe("scarf");
   });
 
-  it("loads none when out of season, unknown or missing (key kept)", () => {
-    const s = memoryStorage({ [ACCESSORY_KEY]: "beanie" });
-    expect(loadAccessory(s, JUL)).toBe("none");
-    expect(s.getItem(ACCESSORY_KEY)).toBe("beanie");
+  it("loads none when out of season, unknown or missing", () => {
+    expect(
+      loadAccessory(memoryStorage({ [ACCESSORY_KEY]: "beanie" }), JUL),
+    ).toBe("none");
     expect(loadAccessory(memoryStorage(), DEC)).toBe("none");
     expect(
       loadAccessory(memoryStorage({ [ACCESSORY_KEY]: "<svg>" }), DEC),
     ).toBe("none");
+  });
+
+  it("an out-of-season or unknown value is removed on load (privacy table)", () => {
+    const out = memoryStorage({ [ACCESSORY_KEY]: "beanie" });
+    loadAccessory(out, JUL);
+    expect(out.getItem(ACCESSORY_KEY)).toBeNull();
+    const bad = memoryStorage({ [ACCESSORY_KEY]: "<svg>" });
+    loadAccessory(bad, DEC);
+    expect(bad.getItem(ACCESSORY_KEY)).toBeNull();
+    // in season: kept; read-only storage (no removeItem) is fine
+    const ok = memoryStorage({ [ACCESSORY_KEY]: "beanie" });
+    loadAccessory(ok, DEC);
+    expect(ok.getItem(ACCESSORY_KEY)).toBe("beanie");
+    expect(loadAccessory({ getItem: () => "beanie" }, JUL)).toBe("none");
   });
 
   it("saving none removes the key", () => {

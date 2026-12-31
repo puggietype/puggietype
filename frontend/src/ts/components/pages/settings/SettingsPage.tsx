@@ -21,6 +21,7 @@ import {
 import { isAuthAvailable } from "../../../firebase";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { isFlagEnabled } from "../../../multiplayer/feature-flags";
+import { accessoriesOn } from "../../../multiplayer/store";
 import { resetBackgroundMusic } from "../../../states/background-music";
 import { isAuthenticated } from "../../../states/core";
 import { showModal } from "../../../states/modals";
@@ -55,6 +56,7 @@ import { MinSpeed } from "./custom-setting/MinSpeed";
 import { PaceCaret } from "./custom-setting/PaceCaret";
 import { PersonalStats } from "./custom-setting/PersonalStats";
 import { Presets } from "./custom-setting/Presets";
+import { SeasonalAccessory } from "./custom-setting/SeasonalAccessory";
 import { SoundVolume } from "./custom-setting/SoundVolume";
 import { Tags } from "./custom-setting/Tags";
 import { Theme } from "./custom-setting/Theme";
@@ -170,6 +172,9 @@ export function SettingsPage(): JSXElement {
             <SearchableAutoSetting key="typingSpeedUnit" />
             <SearchableAutoSetting key="startGraphsAtZero" />
             <SearchableAutoSetting key="monkey" />
+            <Show when={accessoriesOn()}>
+              <SeasonalAccessory />
+            </Show>
             <MaxLineWidth />
             <SearchableAutoSetting key="fontSize" />
             <FontFamily />

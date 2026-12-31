@@ -1,0 +1,38 @@
+import { JSXElement } from "solid-js";
+
+import { getActiveSeason } from "../../../../accessories/seasons";
+import { AccessoryPicker } from "../../../../multiplayer/components/AccessoryPicker";
+import { CharacterImage } from "../../../../multiplayer/components/CharacterImage";
+import { setAccessory } from "../../../../multiplayer/race";
+import { myAccessory, myCharacter } from "../../../../multiplayer/store";
+import { SearchableSetting } from "../SearchableSetting";
+
+/** local-only seasonal pick; SettingsPage renders it only while accessoriesOn() */
+export function SeasonalAccessory(): JSXElement {
+  return (
+    <SearchableSetting
+      key="seasonalAccessory"
+      title="seasonal accessory"
+      description="Free seasonal item for your dog. Stored only on this device and hides automatically when the season ends."
+      extraSearchKeywords="accessory hat beanie scarf party hat earmuffs snowflake collar winter dog puggie cosmetic"
+      fa={{ icon: "fa-snowflake" }}
+      inputs={
+        <div class="grid min-w-0 justify-items-center gap-3">
+          <CharacterImage
+            character={myCharacter()}
+            frame="idle"
+            accessory={myAccessory()}
+            class="h-24 w-24"
+            testId="seasonal-accessory-preview"
+          />
+          <AccessoryPicker
+            selected={myAccessory()}
+            onSelect={setAccessory}
+            compact
+            seasonName={getActiveSeason()?.name}
+          />
+        </div>
+      }
+    />
+  );
+}

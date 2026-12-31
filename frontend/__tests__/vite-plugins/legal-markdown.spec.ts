@@ -694,6 +694,13 @@ describe("legal-markdown", () => {
     expect(faq.split(answer).length - 1).toBe(2);
   });
 
+  it("lists the seasonal accessory key in the browser storage table", () => {
+    const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
+    expect(privacy).toContain(
+      "| Seasonal dog accessory choice (localStorage puggie-accessory) | in this browser only, until you choose none, clear site data, or it falls back when the season ends |",
+    );
+  });
+
   it("has Legal's quick-chat clauses (C1-C5, L3) and no stale no-chat claims", () => {
     const terms = readFileSync(path.join(legalDir, "terms.md"), "utf-8");
     const privacy = readFileSync(path.join(legalDir, "privacy.md"), "utf-8");
