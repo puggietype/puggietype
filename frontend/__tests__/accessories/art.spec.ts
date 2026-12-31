@@ -106,4 +106,14 @@ describe("accessory art", () => {
       }
     }
   });
+
+  it("neck items fit inside the head crop (bottom <= 296)", () => {
+    for (const c of CHARACTERS) {
+      for (const a of NECK_ITEMS) {
+        const box = getAccessoryBox(c, a, "head");
+        expect(box.maxY, `${c} ${a}`).toBeLessThanOrEqual(296);
+        expect(box.minY, `${c} ${a}`).toBeGreaterThan(220);
+      }
+    }
+  });
 });

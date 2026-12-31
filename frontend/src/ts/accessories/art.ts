@@ -143,8 +143,23 @@ const WINNER_SHIFT: Record<Character, { head: number; neck: number }> = {
   shibie: { head: -21, neck: -18 },
   goldie: { head: -20, neck: -16 },
 };
-/** head crop ends at y 300: lift neck items so the band shows */
-const HEAD_CROP_NECK_SHIFT = 0;
+/**
+ * Head crop (HEAD_VIEWBOX, ends at y 300) cuts just under each dog's mouth,
+ * so neck items there use HEAD_CROP_DRAWINGS anchored at the crop's bottom
+ * centre; item bounds (outline included) end at the anchor, so the bottom stays
+ * inside the crop (<= 296).
+ */
+const HEAD_CROP_NECK_ANCHORS: Record<Character, AccessoryAnchor> = {
+  // nudged right so the knot/charm clear puggie's wide eye patch
+  puggie: { x: 266, y: 296, scale: 1 },
+  chowie: { x: 256, y: 296, scale: 1 },
+  frenchie: { x: 256, y: 296, scale: 1 },
+  tuckie: { x: 256, y: 296, scale: 1 },
+  huskie: { x: 256, y: 296, scale: 1 },
+  corgie: { x: 256, y: 296, scale: 1 },
+  shibie: { x: 256, y: 296, scale: 1 },
+  goldie: { x: 256, y: 296, scale: 1 },
+};
 /** head items never reach above this (frame units); bigger ones shrink to fit */
 const HEAD_MIN_Y = 12;
 
@@ -364,6 +379,87 @@ function earmuffs(w: number): string {
   ].join("");
 }
 
+/** vertical stripes of `colors` at `xs` (8 wide), clipped to `shape` */
+function stripesIn(
+  shape: readonly Point[],
+  stripes: readonly { x: number; c: string }[],
+): string {
+  return stripes
+    .map(({ x, c }) => {
+      const s = clipPolygon(shape, [
+        [x, -200],
+        [x + 8, -200],
+        [x + 8, 200],
+        [x, 200],
+      ]);
+      return s.length > 2 ? `<polygon points="${pts(s)}" fill="${c}"/>` : "";
+    })
+    .join("");
+}
+
+/** straight scarf tail with a notched fringe end, rotated into place at `top` */
+function scarfTail(
+  w: number,
+  top: Point,
+  len: number,
+  tilt: number,
+  half: number,
+): string {
+  const place = (p: Point): Point => {
+    const [x, y] = rotatePoint(p, tilt);
+    return [x + top[0], y + top[1]];
+  };
+  const body: Point[] = [
+    [-half, 0],
+    [half, 0],
+    [half + 3, len],
+    [-half - 3, len],
+  ];
+  const bands = [
+    { y0: len - 26, y1: len - 19, c: C.cream },
+    { y0: len - 16, y1: len - 10, c: C.crimson },
+  ]
+    .filter(({ y0 }) => y0 >= 0)
+    .map(({ y0, y1, c }) => {
+      const p = clipPolygon(
+        [
+          [-60, y0],
+          [60, y0],
+          [60, y1],
+          [-60, y1],
+        ],
+        body,
+      );
+      return `<polygon points="${pts(p.map(place))}" fill="${c}"/>`;
+    })
+    .join("");
+  // fringe: three notches cut into the bottom edge
+  const fw = (half + 3) * 2;
+  const fringe: Point[] = [];
+  for (let i = 0; i <= 6; i++) {
+    fringe.push([half + 3 - (i * fw) / 6, len + (i % 2 === 0 ? 0 : -8)]);
+  }
+  const outline = [[-half, 0] as Point, [half, 0] as Point, ...fringe].map(
+    place,
+  );
+  return [
+    `<polygon points="${pts(outline)}" fill="${C.pine}"/>`,
+    bands,
+    `<polygon points="${pts(outline)}" fill="none" ${ink(w)}/>`,
+  ].join("");
+}
+
+/** knot blob (from the neck scarf), moved by dx/dy and scaled by k */
+function scarfKnot(w: number, dx: number, dy: number, k = 1): string {
+  const at = (x: number, y: number): string =>
+    `${n(dx + x * k)},${n(dy + y * k)}`;
+  const d = `M${at(-13, -11)} C${at(1, -19)} ${at(19, -13)} ${at(19, 1)} C${at(19, 15)} ${at(1, 19)} ${at(-11, 13)} C${at(-19, 7)} ${at(-21, -5)} ${at(-13, -11)} Z`;
+  return [
+    `<path d="${d}" fill="${C.pine}" ${ink(w)}/>`,
+    `<path d="M${at(-3, -5)} q${n(8 * k)},${n(4 * k)} ${n(12 * k)},${n(12 * k)}" fill="none" stroke="${C.pineDark}" stroke-width="${n(w * 0.5)}" stroke-linecap="round"/>`,
+  ].join("");
+}
+
 function scarf(w: number): string {
   // neck wrap: soft band whose ends tuck behind the paws
   const wrap: Point[] = [
@@ -371,111 +467,151 @@ function scarf(w: number): string {
     ...cubic([67, 14], [34, 22], [-34, 22], [-67, 14], 10),
   ];
   const wrapD = `M-64,-16 C-34,-9 34,-9 64,-16 Q76,-2 67,14 C34,22 -34,22 -67,14 Q-76,-2 -64,-16 Z`;
-  const wrapStripes = [
-    { x: -46, c: C.cream },
-    { x: -32, c: C.crimson },
-    { x: 2, c: C.cream },
-  ]
-    .map(({ x, c }) => {
-      const s = clipPolygon(wrap, [
-        [x, -30],
-        [x + 8, -30],
-        [x + 8, 30],
-        [x, 30],
-      ]);
-      return s.length > 2 ? `<polygon points="${pts(s)}" fill="${c}"/>` : "";
-    })
-    .join("");
-  const tail = (
-    top: Point,
-    len: number,
-    tilt: number,
-    half: number,
-  ): string => {
-    // straight tail with a notched fringe end, then rotated into place
-    const body: Point[] = [
-      [-half, 0],
-      [half, 0],
-      [half + 3, len],
-      [-half - 3, len],
-    ];
-    const bands = [
-      { y0: len - 26, y1: len - 19, c: C.cream },
-      { y0: len - 16, y1: len - 10, c: C.crimson },
-    ]
-      .map(({ y0, y1 }) =>
-        clipPolygon(
-          [
-            [-60, y0],
-            [60, y0],
-            [60, y1],
-            [-60, y1],
-          ],
-          body,
-        ),
-      )
-      .map(
-        (p, i) =>
-          `<polygon points="${pts(p.map((q) => place(q)))}" fill="${i === 0 ? C.cream : C.crimson}"/>`,
-      )
-      .join("");
-    function place(p: Point): Point {
-      const [x, y] = rotatePoint(p, tilt);
-      return [x + top[0], y + top[1]];
-    }
-    // fringe: three notches cut into the bottom edge
-    const fw = (half + 3) * 2;
-    const fringe: Point[] = [];
-    for (let i = 0; i <= 6; i++) {
-      fringe.push([half + 3 - (i * fw) / 6, len + (i % 2 === 0 ? 0 : -8)]);
-    }
-    const outline = [[-half, 0] as Point, [half, 0] as Point, ...fringe].map(
-      place,
-    );
-    return [
-      `<polygon points="${pts(outline)}" fill="${C.pine}"/>`,
-      bands,
-      `<polygon points="${pts(outline)}" fill="none" ${ink(w)}/>`,
-    ].join("");
-  };
   return [
     // short enough that the fringe clears the keyboard rim on idle/winner
-    tail([40, 4], 33, -14, 13),
-    tail([28, 2], 43, 10, 14),
+    scarfTail(w, [40, 4], 33, -14, 13),
+    scarfTail(w, [28, 2], 43, 10, 14),
     `<path d="${wrapD}" fill="${C.pine}"/>`,
-    wrapStripes,
+    stripesIn(wrap, [
+      { x: -46, c: C.cream },
+      { x: -32, c: C.crimson },
+      { x: 2, c: C.cream },
+    ]),
     `<path d="${wrapD}" fill="none" ${ink(w)}/>`,
-    // knot on the right where the tails hang from,
-    `<path d="M20,-10 C34,-18 52,-12 52,2 C52,16 34,20 22,14 C14,8 12,-4 20,-10 Z" fill="${C.pine}" ${ink(w)}/>`,
-    `<path d="M30,-4 q8,4 12,12" fill="none" stroke="${C.pineDark}" stroke-width="${n(w * 0.5)}" stroke-linecap="round"/>`,
+    // knot on the right where the tails hang from
+    scarfKnot(w, 33, 1),
   ].join("");
 }
 
-function snowflakeCollar(w: number): string {
-  const bandD = "M-60,-12 C-30,-4 30,-4 60,-12 L62,4 C30,12 -30,12 -62,4 Z";
+/**
+ * Head-crop scarf (origin = crop bottom centre, everything above it). The
+ * crop ends just under each dog's mouth, so the band dips to a sliver under
+ * the chin (tucked in) and rises along the jaw at the sides; the knot and
+ * short tails sit on the right cheek, beside the mouth and below the eye.
+ */
+function scarfHeadCrop(w: number): string {
+  const wrap: Point[] = [
+    ...cubic([-106, -42], [-80, -12], [-40, -9], [0, -9], 8),
+    ...cubic([0, -9], [40, -9], [80, -12], [106, -42], 8).slice(1),
+    [100, -4],
+    [-100, -4],
+  ];
+  const wrapD =
+    "M-106,-42 C-80,-12 -40,-9 0,-9 C40,-9 80,-12 106,-42 Q116,-20 100,-4 L-100,-4 Q-116,-20 -106,-42 Z";
+  return [
+    `<path d="${wrapD}" fill="${C.pine}"/>`,
+    stripesIn(wrap, [
+      { x: -82, c: C.cream },
+      { x: -68, c: C.crimson },
+      { x: -24, c: C.cream },
+      { x: 16, c: C.cream },
+    ]),
+    `<path d="${wrapD}" fill="none" ${ink(w)}/>`,
+    scarfTail(w, [100, -40], 32, -16, 11),
+    scarfTail(w, [88, -40], 32, 14, 11),
+    scarfKnot(w, 94, -46, 1),
+  ].join("");
+}
+
+/** scarf picker icon: loop seen from the front, long tails hanging down */
+function scarfIcon(w: number): string {
+  const back = "M-70,-8 C-74,-62 74,-62 70,-8 L50,-8 C52,-38 -52,-38 -50,-8 Z";
+  const wrap: Point[] = [
+    ...cubic([-74, -14], [-40, 0], [40, 0], [74, -14], 10),
+    ...cubic([76, 22], [40, 36], [-40, 36], [-76, 22], 10),
+  ];
+  const wrapD =
+    "M-74,-14 C-40,0 40,0 74,-14 Q86,4 76,22 C40,36 -40,36 -76,22 Q-86,4 -74,-14 Z";
+  return [
+    `<path d="${back}" fill="${C.pineDark}" ${ink(w)}/>`,
+    scarfTail(w, [40, 18], 68, -10, 15),
+    scarfTail(w, [26, 20], 84, 6, 16),
+    `<path d="${wrapD}" fill="${C.pine}"/>`,
+    stripesIn(wrap, [
+      { x: -56, c: C.cream },
+      { x: -40, c: C.crimson },
+      { x: -4, c: C.cream },
+    ]),
+    `<path d="${wrapD}" fill="none" ${ink(w)}/>`,
+    scarfKnot(w, 34, 16, 1.2),
+  ].join("");
+}
+
+/** six-point snowflake charm centred on (cx, cy), radius 19k, optional ring above */
+function snowflakeCharm(
+  w: number,
+  cx: number,
+  cy: number,
+  k = 1,
+  ring = true,
+): string {
+  const at = (p: Point): string => `${n(cx + p[0] * k)},${n(cy + p[1] * k)}`;
   const arms = Array.from({ length: 6 }, (_, i) => i * 60)
     .map((deg) => {
       const tip = rotatePoint([0, -19], deg);
       const mid = rotatePoint([0, -11], deg);
       const l = rotatePoint([-6, -17], deg);
       const r = rotatePoint([6, -17], deg);
-      const at = (p: Point): string => `${n(p[0])},${n(p[1] + 40)}`;
-      return `M0,40 L${at(tip)} M${at(l)} L${at(mid)} L${at(r)}`;
+      return `M${at([0, 0])} L${at(tip)} M${at(l)} L${at(mid)} L${at(r)}`;
     })
     .join(" ");
   const hex = Array.from({ length: 6 }, (_, i) =>
     rotatePoint([0, -5.5], i * 60 + 30),
-  ).map(([x, y]) => [x, y + 40] as Point);
+  ).map(([x, y]) => [cx + x * k, cy + y * k] as Point);
+  const o = `cx="${n(cx)}" cy="${n(cy - 28 * k)}" r="${n(8 * k)}" fill="none"`;
   return [
-    `<path d="${bandD}" fill="${C.winter}" ${ink(w)}/>`,
-    `<path d="M-52,-2 C-26,5 26,5 52,-2" fill="none" stroke="${C.winterLight}" stroke-width="${n(w * 0.45)}" stroke-linecap="round"/>`,
-    // ring the charm hangs from,
-    `<circle cx="0" cy="12" r="8" fill="none" stroke="${INK}" stroke-width="${n(5 + w)}"/>`,
-    `<circle cx="0" cy="12" r="8" fill="none" stroke="${C.silver}" stroke-width="5"/>`,
-    // six-point snowflake: ink under-stroke + silver line = outlined arms,
+    // ring the charm hangs from
+    ring
+      ? `<circle ${o} stroke="${INK}" stroke-width="${n(5 + w)}"/><circle ${o} stroke="${C.silver}" stroke-width="5"/>`
+      : "",
+    // six-point snowflake: ink under-stroke + silver line = outlined arms
     `<path d="${arms}" fill="none" stroke="${INK}" stroke-width="${n(5 + w)}" stroke-linecap="round" stroke-linejoin="round"/>`,
     `<path d="${arms}" fill="none" stroke="${C.silver}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
     `<polygon points="${pts(hex)}" fill="${C.silver}" stroke="${C.winterLight}" stroke-width="2"/>`,
+  ].join("");
+}
+
+function snowflakeCollar(w: number): string {
+  const bandD = "M-60,-12 C-30,-4 30,-4 60,-12 L62,4 C30,12 -30,12 -62,4 Z";
+  return [
+    `<path d="${bandD}" fill="${C.winter}" ${ink(w)}/>`,
+    `<path d="M-52,-2 C-26,5 26,5 52,-2" fill="none" stroke="${C.winterLight}" stroke-width="${n(w * 0.45)}" stroke-linecap="round"/>`,
+    snowflakeCharm(w, 0, 40),
+  ].join("");
+}
+
+/**
+ * Head-crop collar (origin = crop bottom centre): band dips under the chin
+ * and rises along the jaw; the charm has slid round to the right cheek
+ * (pinned flat, no ring) so it shows beside the mouth instead of off-crop.
+ */
+function snowflakeCollarHeadCrop(w: number): string {
+  const bandD =
+    "M-98,-36 C-76,-14 -40,-10 0,-10 C40,-10 76,-14 98,-36 L100,-20 C76,-6 40,-4 0,-4 C-40,-4 -76,-6 -100,-20 Z";
+  return [
+    `<path d="${bandD}" fill="${C.winter}" ${ink(w)}/>`,
+    `<path d="M-90,-27 C-70,-11 -40,-8 0,-7 C40,-8 70,-11 90,-27" fill="none" stroke="${C.winterLight}" stroke-width="${n(w * 0.45)}" stroke-linecap="round"/>`,
+    snowflakeCharm(w, 64, -22, 0.7, false),
+  ].join("");
+}
+
+/** earmuffs picker icon: short tall band, big cups */
+function earmuffsIcon(w: number): string {
+  const band = "M-58,34 C-64,-96 64,-96 58,34";
+  const muff = (side: -1 | 1): string => {
+    const cx = side * 60;
+    return [
+      `<rect x="${cx - 14}" y="18" width="28" height="22" rx="8" fill="${C.frost}" ${ink(w * 0.85)}/>`,
+      `<path d="${fluffPath(cx, 62, 40, 11)}" fill="${C.ice}" ${ink(w)}/>`,
+      `<path d="${fluffPath(cx, 62, 22, 7)}" fill="${C.iceBlue}" stroke="${C.frost}" stroke-width="${n(w * 0.45)}" stroke-linejoin="round"/>`,
+    ].join("");
+  };
+  return [
+    `<path d="${band}" fill="none" stroke="${INK}" stroke-width="${n(16 + w * 2)}" stroke-linecap="round"/>`,
+    `<path d="${band}" fill="none" stroke="${C.frost}" stroke-width="16" stroke-linecap="round"/>`,
+    `<path d="M-44,-30 C-34,-78 34,-78 44,-30" fill="none" stroke="${C.iceBlue}" stroke-opacity="0.7" stroke-width="${n(w * 0.5)}" stroke-linecap="round"/>`,
+    muff(-1),
+    muff(1),
   ].join("");
 }
 
@@ -500,6 +636,41 @@ const DRAWINGS: Record<WearableId, Drawing> = {
   },
 };
 
+type NeckId = "scarf" | "snowflake-collar";
+
+/** head-crop variants of the neck items (origin = crop bottom centre) */
+const HEAD_CROP_DRAWINGS: Record<NeckId, Drawing> = {
+  scarf: {
+    svg: scarfHeadCrop,
+    bounds: { minX: -116, minY: -66, maxX: 126, maxY: 0 },
+  },
+  "snowflake-collar": {
+    svg: snowflakeCollarHeadCrop,
+    bounds: { minX: -104, minY: -42, maxX: 104, maxY: 0 },
+  },
+};
+
+/** picker-only drawings for items whose worn shape is too wide for a tile */
+const ICON_DRAWINGS: Partial<Record<WearableId, Drawing>> = {
+  scarf: {
+    svg: scarfIcon,
+    bounds: { minX: -86, minY: -54, maxX: 86, maxY: 110 },
+  },
+  earmuffs: {
+    svg: earmuffsIcon,
+    bounds: { minX: -110, minY: -80, maxX: 110, maxY: 110 },
+  },
+};
+
+function drawingFor(
+  accessory: WearableId,
+  frame: CharacterImageFrame | PugFrame,
+): Drawing {
+  return frame === "head" && ACCESSORY_SLOTS[accessory] === "neck"
+    ? HEAD_CROP_DRAWINGS[accessory as NeckId]
+    : DRAWINGS[accessory];
+}
+
 // ---------------------------------------------------------------- placement
 
 function isWinnerFrame(frame: CharacterImageFrame | PugFrame): boolean {
@@ -512,11 +683,12 @@ export function getAccessoryAnchor(
   accessory: WearableId,
   frame: CharacterImageFrame | PugFrame,
 ): AccessoryAnchor {
-  const base = PER_CHARACTER_ANCHORS[character][accessory];
   const slot = ACCESSORY_SLOTS[accessory];
-  let dy = 0;
-  if (isWinnerFrame(frame)) dy = WINNER_SHIFT[character][slot];
-  else if (frame === "head" && slot === "neck") dy = HEAD_CROP_NECK_SHIFT;
+  if (frame === "head" && slot === "neck") {
+    return HEAD_CROP_NECK_ANCHORS[character];
+  }
+  const base = PER_CHARACTER_ANCHORS[character][accessory];
+  const dy = isWinnerFrame(frame) ? WINNER_SHIFT[character][slot] : 0;
   const anchor = { ...base, y: base.y + dy };
   return slot === "head"
     ? fitBelowTop(anchor, DRAWINGS[accessory].bounds)
@@ -563,15 +735,15 @@ export function getAccessoryBox(
 ): Box {
   return boxOf(
     getAccessoryAnchor(character, accessory, frame),
-    DRAWINGS[accessory].bounds,
+    drawingFor(accessory, frame).bounds,
   );
 }
 
-function placed(anchor: AccessoryAnchor, accessory: WearableId): string {
+function placed(anchor: AccessoryAnchor, drawing: Drawing): string {
   const rotate = anchor.rotate === undefined ? "" : ` rotate(${anchor.rotate})`;
   return [
     `<g transform="translate(${n(anchor.x)} ${n(anchor.y)})${rotate} scale(${anchor.scale})">`,
-    DRAWINGS[accessory].svg(OUTLINE / anchor.scale),
+    drawing.svg(OUTLINE / anchor.scale),
     "</g>",
   ].join("");
 }
@@ -589,21 +761,25 @@ export function renderAccessorySvg(
   const viewBox = frame === "head" ? HEAD_VIEWBOX : "0 0 512 512";
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false" style="pointer-events: none" data-accessory="${accessory}">`,
-    placed(getAccessoryAnchor(character, accessory, frame), accessory),
+    placed(
+      getAccessoryAnchor(character, accessory, frame),
+      drawingFor(accessory, frame),
+    ),
     "</svg>",
   ].join("");
 }
 
 /** standalone centred preview (picker buttons), viewBox 0 0 120 120 */
 export function renderAccessoryIconSvg(accessory: WearableId): string {
-  const b = DRAWINGS[accessory].bounds;
+  const drawing = ICON_DRAWINGS[accessory] ?? DRAWINGS[accessory];
+  const b = drawing.bounds;
   const scale = 100 / Math.max(b.maxX - b.minX, b.maxY - b.minY);
   const x = 60 - ((b.minX + b.maxX) / 2) * scale;
   const y = 60 - ((b.minY + b.maxY) / 2) * scale;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false" style="pointer-events: none" data-accessory="${accessory}">`,
     `<g transform="translate(${n(x)} ${n(y)}) scale(${Math.round(scale * 1000) / 1000})">`,
-    DRAWINGS[accessory].svg(4.5 / scale),
+    drawing.svg(4.5 / scale),
     "</g></svg>",
   ].join("");
 }
