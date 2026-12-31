@@ -64,7 +64,8 @@ export const ACCESSORY_SLOTS: Record<WearableId, "head" | "neck"> = {
  * chowie 126, frenchie 137, tuckie 113 (topknot 83), huskie/corgie/goldie
  * 104, shibie 112) so the cuff/band stays above the brows and eyes. Neck
  * items: the chin line where the head meets the desk (~y 300), below each
- * dog's mouth/tongue and between its paws.
+ * dog's mouth/tongue and between its paws. The collar sits ~7 higher so its
+ * charm clears the keys, except puggie/chowie whose mouths reach the chin line.
  */
 export const PER_CHARACTER_ANCHORS: Record<
   Character,
@@ -72,59 +73,59 @@ export const PER_CHARACTER_ANCHORS: Record<
 > = {
   puggie: {
     beanie: { x: 256, y: 122, scale: 0.92 },
-    "party-hat": { x: 292, y: 118, scale: 0.8, rotate: 14 },
+    "party-hat": { x: 292, y: 143, scale: 0.91, rotate: 14 },
     earmuffs: { x: 256, y: 105, scale: 1.02 },
     scarf: { x: 256, y: 300, scale: 1 },
     "snowflake-collar": { x: 256, y: 300, scale: 1 },
   },
   chowie: {
     beanie: { x: 256, y: 128, scale: 0.78 },
-    "party-hat": { x: 290, y: 144, scale: 0.78, rotate: 14 },
+    "party-hat": { x: 290, y: 147, scale: 0.94, rotate: 14 },
     earmuffs: { x: 256, y: 139, scale: 0.96 },
     scarf: { x: 256, y: 300, scale: 1 },
     "snowflake-collar": { x: 256, y: 300, scale: 1 },
   },
   frenchie: {
     beanie: { x: 256, y: 126, scale: 0.74 },
-    "party-hat": { x: 284, y: 152, scale: 0.76, rotate: 12 },
+    "party-hat": { x: 284, y: 144, scale: 0.93, rotate: 12 },
     earmuffs: { x: 256, y: 140, scale: 0.88 },
     scarf: { x: 256, y: 300, scale: 1 },
-    "snowflake-collar": { x: 256, y: 300, scale: 1 },
+    "snowflake-collar": { x: 256, y: 293, scale: 1 },
   },
   tuckie: {
     beanie: { x: 256, y: 136, scale: 0.9 },
-    "party-hat": { x: 288, y: 132, scale: 0.8, rotate: 14 },
+    "party-hat": { x: 288, y: 147, scale: 0.94, rotate: 14 },
     earmuffs: { x: 256, y: 125, scale: 1.04 },
     scarf: { x: 256, y: 300, scale: 1 },
-    "snowflake-collar": { x: 256, y: 300, scale: 1 },
+    "snowflake-collar": { x: 256, y: 293, scale: 1 },
   },
   huskie: {
     beanie: { x: 256, y: 128, scale: 0.84 },
-    "party-hat": { x: 284, y: 124, scale: 0.78, rotate: 12 },
+    "party-hat": { x: 284, y: 147, scale: 0.95, rotate: 12 },
     earmuffs: { x: 256, y: 119, scale: 0.98 },
     scarf: { x: 256, y: 302, scale: 1 },
-    "snowflake-collar": { x: 256, y: 302, scale: 1 },
+    "snowflake-collar": { x: 256, y: 295, scale: 1 },
   },
   corgie: {
     beanie: { x: 256, y: 128, scale: 0.8 },
-    "party-hat": { x: 280, y: 124, scale: 0.76, rotate: 10 },
+    "party-hat": { x: 280, y: 143, scale: 0.93, rotate: 10 },
     earmuffs: { x: 256, y: 119, scale: 0.98 },
     scarf: { x: 256, y: 300, scale: 1 },
-    "snowflake-collar": { x: 256, y: 300, scale: 1 },
+    "snowflake-collar": { x: 256, y: 293, scale: 1 },
   },
   shibie: {
     beanie: { x: 256, y: 128, scale: 0.82 },
-    "party-hat": { x: 284, y: 132, scale: 0.78, rotate: 12 },
+    "party-hat": { x: 284, y: 147, scale: 0.95, rotate: 12 },
     earmuffs: { x: 256, y: 127, scale: 0.98 },
     scarf: { x: 256, y: 300, scale: 1 },
-    "snowflake-collar": { x: 256, y: 300, scale: 1 },
+    "snowflake-collar": { x: 256, y: 293, scale: 1 },
   },
   goldie: {
     beanie: { x: 256, y: 128, scale: 0.88 },
-    "party-hat": { x: 288, y: 124, scale: 0.8, rotate: 14 },
+    "party-hat": { x: 288, y: 147, scale: 0.94, rotate: 14 },
     earmuffs: { x: 256, y: 119, scale: 1.04 },
     scarf: { x: 256, y: 300, scale: 1 },
-    "snowflake-collar": { x: 256, y: 300, scale: 1 },
+    "snowflake-collar": { x: 256, y: 293, scale: 1 },
   },
 };
 
@@ -366,13 +367,13 @@ function earmuffs(w: number): string {
 function scarf(w: number): string {
   // neck wrap: soft band whose ends tuck behind the paws
   const wrap: Point[] = [
-    ...cubic([-56, -14], [-30, -8], [30, -8], [56, -14], 10),
-    ...cubic([58, 12], [30, 20], [-30, 20], [-58, 12], 10),
+    ...cubic([-64, -16], [-34, -9], [34, -9], [64, -16], 10),
+    ...cubic([67, 14], [34, 22], [-34, 22], [-67, 14], 10),
   ];
-  const wrapD = `M-56,-14 C-30,-8 30,-8 56,-14 Q66,-2 58,12 C30,20 -30,20 -58,12 Q-66,-2 -56,-14 Z`;
+  const wrapD = `M-64,-16 C-34,-9 34,-9 64,-16 Q76,-2 67,14 C34,22 -34,22 -67,14 Q-76,-2 -64,-16 Z`;
   const wrapStripes = [
-    { x: -40, c: C.cream },
-    { x: -28, c: C.crimson },
+    { x: -46, c: C.cream },
+    { x: -32, c: C.crimson },
     { x: 2, c: C.cream },
   ]
     .map(({ x, c }) => {
@@ -399,8 +400,8 @@ function scarf(w: number): string {
       [-half - 3, len],
     ];
     const bands = [
-      { y0: len - 30, y1: len - 22, c: C.cream },
-      { y0: len - 18, y1: len - 11, c: C.crimson },
+      { y0: len - 26, y1: len - 19, c: C.cream },
+      { y0: len - 16, y1: len - 10, c: C.crimson },
     ]
       .map(({ y0, y1 }) =>
         clipPolygon(
@@ -438,8 +439,9 @@ function scarf(w: number): string {
     ].join("");
   };
   return [
-    tail([40, 6], 40, -14, 13),
-    tail([28, 4], 50, 10, 14),
+    // short enough that the fringe clears the keyboard rim on idle/winner
+    tail([40, 4], 33, -14, 13),
+    tail([28, 2], 43, 10, 14),
     `<path d="${wrapD}" fill="${C.pine}"/>`,
     wrapStripes,
     `<path d="${wrapD}" fill="none" ${ink(w)}/>`,
@@ -491,7 +493,7 @@ const DRAWINGS: Record<WearableId, Drawing> = {
     svg: earmuffs,
     bounds: { minX: -194, minY: -40, maxX: 194, maxY: 90 },
   },
-  scarf: { svg: scarf, bounds: { minX: -66, minY: -20, maxX: 72, maxY: 62 } },
+  scarf: { svg: scarf, bounds: { minX: -80, minY: -20, maxX: 80, maxY: 52 } },
   "snowflake-collar": {
     svg: snowflakeCollar,
     bounds: { minX: -66, minY: -16, maxX: 66, maxY: 66 },
