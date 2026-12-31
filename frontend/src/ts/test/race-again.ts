@@ -176,7 +176,7 @@ export function formatComparison(
   const acc = formatDelta(c.current.acc, c.previous.acc);
   return {
     previous: `${round(prevSpeed, unit.decimals).toFixed(unit.decimals)} ${unit.label} · ${Math.round(c.previous.acc)}% accuracy`,
-    current: `${speed} ${unit.label} · ${acc === "same" ? "same" : `${acc}%`} accuracy`,
+    current: `${speed === "same" ? "same speed" : `${speed} ${unit.label}`} · ${acc === "same" ? "same" : `${acc}%`} accuracy`,
   };
 }
 

@@ -203,7 +203,13 @@ describe("formatting", () => {
     expect(
       formatComparison({ ...c, current: { ...c.previous, timestamp: 2 } })
         .current,
-    ).toBe("same WPM · same accuracy");
+    ).toBe("same speed · same accuracy");
+    expect(
+      formatComparison({
+        ...c,
+        current: { wpm: 62.4, acc: 98.2, timestamp: 2 },
+      }).current,
+    ).toBe("same speed · +2% accuracy");
     expect(
       formatComparison(
         c,

@@ -1,4 +1,4 @@
-import { createSignal, JSXElement, onMount, Show } from "solid-js";
+import { createSignal, For, JSXElement, onMount, Show } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
 import {
@@ -39,24 +39,32 @@ export function RaceAgainComparison(props: {
         <Show when={ready()}>
           <p>
             Previous attempt on this text:{" "}
-            <span
-              class="font-semibold whitespace-nowrap"
-              data-testid="race-again-previous"
-            >
-              {text().previous}
+            <span class="font-semibold" data-testid="race-again-previous">
+              <Parts text={text().previous} />
             </span>
           </p>
           <p>
             This attempt:{" "}
-            <span
-              class="font-semibold whitespace-nowrap"
-              data-testid="race-again-delta"
-            >
-              {text().current}
+            <span class="font-semibold" data-testid="race-again-delta">
+              <Parts text={text().current} />
             </span>
           </p>
         </Show>
       </div>
     </section>
+  );
+}
+
+/** "62 WPM · 96% accuracy": each half unbroken, the line may wrap at the dot */
+function Parts(props: { text: string }): JSXElement {
+  return (
+    <For each={props.text.split(" · ")}>
+      {(part, i) => (
+        <>
+          <Show when={i() > 0}> · </Show>
+          <span class="whitespace-nowrap">{part}</span>
+        </>
+      )}
+    </For>
   );
 }
