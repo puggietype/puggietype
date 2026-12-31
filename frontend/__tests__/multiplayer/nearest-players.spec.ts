@@ -141,7 +141,9 @@ describe("nearest players", () => {
     expect(compactSummary(4, 16, 8)).toBe(
       "your place #4 of 16 · showing nearest 8",
     );
+    expect(compactSummary(4, 16, 8, true)).toBe("you're #4 of 16 · nearest 8");
     expect(compactSummary(undefined, 16, 8)).toBe("showing 8 of 16");
+    expect(compactSummary(undefined, 16, 8, true)).toBe("showing 8 of 16");
     expect(nearestDogsNote(7, 15)).toBe("showing 7 nearest of 15");
   });
 });

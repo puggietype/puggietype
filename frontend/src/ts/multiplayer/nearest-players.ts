@@ -131,14 +131,16 @@ export function compactRows<T extends RacePlayer>(
   };
 }
 
-/** the quiet line under the compact bars */
+/** the quiet line under the compact bars; `short` fits one line on phones */
 export function compactSummary(
   myRank: number | undefined,
   total: number,
   shown: number,
+  short = false,
 ): string {
-  return myRank === undefined
-    ? `showing ${shown} of ${total}`
+  if (myRank === undefined) return `showing ${shown} of ${total}`;
+  return short
+    ? `you're #${myRank} of ${total} · nearest ${shown}`
     : `your place #${myRank} of ${total} · showing nearest ${shown}`;
 }
 
