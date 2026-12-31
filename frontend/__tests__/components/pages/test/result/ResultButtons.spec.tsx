@@ -264,6 +264,14 @@ describe("ResultButtons race this again (raceAgain flag)", () => {
       span(c, '[data-ui-element="restartTestButtonWithSameWordset"]'),
     ).toBe("max-sm:col-span-6");
     for (const sel of icons) expect(span(c, sel)).toBe("max-sm:col-span-2");
+    // label never wraps inside the button (desktop squeezed it to 2 lines)
+    expect(
+      c
+        .querySelector(
+          '[data-ui-element="restartTestButtonWithSameWordset"] span',
+        )
+        ?.classList.contains("whitespace-nowrap"),
+    ).toBe(true);
     cleanup();
     // glarses: Practice words is the only icon left
     c = renderButtons(true);

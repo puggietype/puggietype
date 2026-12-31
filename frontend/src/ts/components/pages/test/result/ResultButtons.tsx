@@ -73,7 +73,11 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
       ></div>
       <div
         class={cn(
-          "grid grid-flow-col justify-center gap-4 max-sm:grid-flow-row max-sm:grid-cols-6 md:col-span-2",
+          // sm+: wrapping flex row; labels never wrap. All one-line widths at gap-4
+          // (1058px) overflow the 1024px row at 1280, so gap-x-2 (1010px) keeps
+          // one row there and narrower widths wrap whole buttons instead of
+          // squeezing "Race this again" onto two lines
+          "flex flex-wrap justify-center gap-x-2 gap-y-4 max-sm:grid max-sm:grid-flow-row max-sm:grid-cols-6 max-sm:gap-4 md:col-span-2",
           getIsScreenshotting() && "hidden",
         )}
       >
@@ -170,7 +174,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
             data-testid="result-view-stats"
           >
             <Fa icon="fa-chart-line" fixedWidth />
-            <span>view stats</span>
+            <span class="whitespace-nowrap">view stats</span>
           </a>
         </Show>
       </div>
@@ -213,7 +217,9 @@ function ResultButton(props: {
       onClick={(event) => props.onClick(event)}
     >
       <Fa {...props.fa} fixedWidth />
-      <Show when={props.label}>{(label) => <span>{label()}</span>}</Show>
+      <Show when={props.label}>
+        {(label) => <span class="whitespace-nowrap">{label()}</span>}
+      </Show>
     </button>
   );
 }
