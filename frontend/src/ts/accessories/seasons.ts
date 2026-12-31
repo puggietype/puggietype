@@ -6,10 +6,10 @@
 export const ACCESSORY_IDS = [
   "none",
   "beanie",
-  "scarf",
+  "top-hat",
   "party-hat",
   "earmuffs",
-  "snowflake-collar",
+  "snowflake-bow",
 ] as const;
 export type AccessoryId = (typeof ACCESSORY_IDS)[number];
 export const DEFAULT_ACCESSORY: AccessoryId = "none";
@@ -17,7 +17,6 @@ export const DEFAULT_ACCESSORY: AccessoryId = "none";
 export type AccessoryDefinition = {
   id: Exclude<AccessoryId, "none">;
   label: string;
-  slot: "head" | "neck";
 };
 
 export type SeasonDefinition = {
@@ -37,11 +36,11 @@ export const SEASONS: readonly SeasonDefinition[] = [
     startMonthDay: [12, 1],
     endMonthDay: [1, 31],
     accessories: [
-      { id: "beanie", label: "beanie", slot: "head" },
-      { id: "scarf", label: "scarf", slot: "neck" },
-      { id: "party-hat", label: "party hat", slot: "head" },
-      { id: "earmuffs", label: "earmuffs", slot: "head" },
-      { id: "snowflake-collar", label: "snowflake collar", slot: "neck" },
+      { id: "beanie", label: "beanie" },
+      { id: "top-hat", label: "top hat" },
+      { id: "party-hat", label: "party hat" },
+      { id: "earmuffs", label: "earmuffs" },
+      { id: "snowflake-bow", label: "snowflake bow" },
     ],
   },
 ];

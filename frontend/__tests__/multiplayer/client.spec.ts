@@ -98,7 +98,7 @@ describe("MultiplayerClient", () => {
   });
 
   it("sends the saved accessory on hello only in season", () => {
-    localStorage.setItem(ACCESSORY_KEY, "scarf");
+    localStorage.setItem(ACCESSORY_KEY, "top-hat");
     const { client } = setup();
     client.connect();
     lastSocket().open();
@@ -109,7 +109,7 @@ describe("MultiplayerClient", () => {
     lastSocket().open();
     expect(lastSocket().sent.at(-1)).toMatchObject({
       type: "hello",
-      accessory: "scarf",
+      accessory: "top-hat",
     });
     client.close();
   });

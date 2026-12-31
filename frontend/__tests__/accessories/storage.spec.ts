@@ -26,10 +26,18 @@ const JUL = new Date(2026, 6, 20, 12);
 describe("accessory storage", () => {
   it("round-trips a pick under puggie-accessory", () => {
     const s = memoryStorage();
-    saveAccessory("scarf", s);
+    saveAccessory("top-hat", s);
     expect(ACCESSORY_KEY).toBe("puggie-accessory");
-    expect(s.getItem(ACCESSORY_KEY)).toBe("scarf");
-    expect(loadAccessory(s, DEC)).toBe("scarf");
+    expect(s.getItem(ACCESSORY_KEY)).toBe("top-hat");
+    expect(loadAccessory(s, DEC)).toBe("top-hat");
+  });
+
+  it("drops retired scarf / snowflake-collar picks and removes them", () => {
+    for (const old of ["scarf", "snowflake-collar"]) {
+      const s = memoryStorage({ [ACCESSORY_KEY]: old });
+      expect(loadAccessory(s, DEC), old).toBe("none");
+      expect(s.getItem(ACCESSORY_KEY), old).toBeNull();
+    }
   });
 
   it("loads none when out of season, unknown or missing", () => {

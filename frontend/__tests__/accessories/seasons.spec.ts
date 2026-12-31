@@ -47,12 +47,13 @@ describe("seasons", () => {
 
   it("resolveAccessory: in-season ids pass, everything else is none", () => {
     expect(resolveAccessory("beanie", day(12, 1))).toBe("beanie");
-    expect(resolveAccessory("snowflake-collar", day(1, 31))).toBe(
-      "snowflake-collar",
-    );
+    expect(resolveAccessory("snowflake-bow", day(1, 31))).toBe("snowflake-bow");
+    expect(resolveAccessory("top-hat", day(12, 31))).toBe("top-hat");
     expect(resolveAccessory("beanie", day(2, 1))).toBe("none");
     expect(resolveAccessory("none", day(12, 1))).toBe("none");
-    expect(resolveAccessory("top-hat", day(12, 1))).toBe("none");
+    // retired neck items
+    expect(resolveAccessory("scarf", day(12, 1))).toBe("none");
+    expect(resolveAccessory("snowflake-collar", day(12, 1))).toBe("none");
     expect(resolveAccessory(null, day(12, 1))).toBe("none");
     expect(resolveAccessory(undefined, day(12, 1))).toBe("none");
   });

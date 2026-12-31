@@ -18,10 +18,10 @@ const { AccessoryPicker } =
 const ORDER = [
   "none",
   "beanie",
-  "scarf",
+  "top-hat",
   "party-hat",
   "earmuffs",
-  "snowflake-collar",
+  "snowflake-bow",
 ] as const;
 
 describe("AccessoryPicker", () => {
@@ -69,15 +69,15 @@ describe("AccessoryPicker", () => {
     expect(radios.map((r) => r.textContent)).toEqual([
       "none",
       "beanie",
-      "scarf",
+      "top hat",
       "party hat",
       "earmuffs",
-      "snowflake collar",
+      "snowflake bow",
     ]);
     // items show their art; none shows a plain ban icon
     expect(
-      getByTestId("accessory-option-scarf").querySelector(
-        'svg[data-accessory="scarf"]',
+      getByTestId("accessory-option-top-hat").querySelector(
+        'svg[data-accessory="top-hat"]',
       ),
     ).not.toBeNull();
     expect(
@@ -87,18 +87,18 @@ describe("AccessoryPicker", () => {
 
   it("marks the selection (aria-checked, roving tabindex, ring, check)", () => {
     const { getByTestId, getAllByTestId, getByText } = setup({
-      selected: "scarf",
+      selected: "top-hat",
     });
-    const scarf = getByTestId("accessory-option-scarf");
-    expect(scarf).toHaveAttribute("aria-checked", "true");
-    expect(scarf).toHaveAttribute("tabindex", "0");
-    expect(scarf).toHaveClass("border-(--dog-pick)");
+    const topHat = getByTestId("accessory-option-top-hat");
+    expect(topHat).toHaveAttribute("aria-checked", "true");
+    expect(topHat).toHaveAttribute("tabindex", "0");
+    expect(topHat).toHaveClass("border-(--dog-pick)");
     expect(getByTestId("accessory-option-none")).toHaveAttribute(
       "tabindex",
       "-1",
     );
     expect(getAllByTestId("accessory-check")).toHaveLength(1);
-    expect(getByText("wearing").textContent).toBe("wearing scarf");
+    expect(getByText("wearing").textContent).toBe("wearing top hat");
   });
 
   it("click picks; clicking the current one does nothing", () => {
@@ -111,13 +111,13 @@ describe("AccessoryPicker", () => {
 
   it.each([
     ["none", "ArrowRight", "beanie"],
-    ["scarf", "ArrowRight", "none"],
-    ["none", "ArrowLeft", "scarf"],
+    ["top-hat", "ArrowRight", "none"],
+    ["none", "ArrowLeft", "top-hat"],
     ["beanie", "ArrowDown", "earmuffs"],
     ["earmuffs", "ArrowDown", "beanie"],
     ["none", "ArrowUp", "party-hat"],
     ["earmuffs", "Home", "none"],
-    ["beanie", "End", "snowflake-collar"],
+    ["beanie", "End", "snowflake-bow"],
   ] as const)("3×2 arrows: %s %s -> %s", (from, key, to) => {
     const { getByTestId, onSelect } = setup({ selected: from });
     fireEvent.keyDown(getByTestId(`accessory-option-${from}`), { key });
@@ -127,8 +127,8 @@ describe("AccessoryPicker", () => {
 
   it("Space/Enter pick the focused item; other keys are ignored", () => {
     const { getByTestId, onSelect } = setup();
-    fireEvent.keyDown(getByTestId("accessory-option-scarf"), { key: " " });
-    expect(onSelect).toHaveBeenLastCalledWith("scarf");
+    fireEvent.keyDown(getByTestId("accessory-option-top-hat"), { key: " " });
+    expect(onSelect).toHaveBeenLastCalledWith("top-hat");
     fireEvent.keyDown(getByTestId("accessory-option-beanie"), {
       key: "Enter",
     });
@@ -160,17 +160,19 @@ describe("AccessoryPicker", () => {
     });
     expect(getByRole("radiogroup")).toHaveAttribute("aria-disabled", "true");
     expect(getByText("un-ready to change accessory")).toBeInTheDocument();
-    expect(getByTestId("accessory-option-scarf")).toHaveClass(
+    expect(getByTestId("accessory-option-top-hat")).toHaveClass(
       "opacity-40",
       "cursor-not-allowed",
     );
-    fireEvent.click(getByTestId("accessory-option-scarf"));
+    fireEvent.click(getByTestId("accessory-option-top-hat"));
     fireEvent.keyDown(getByTestId("accessory-option-beanie"), {
       key: "ArrowRight",
     });
-    fireEvent.keyDown(getByTestId("accessory-option-scarf"), { key: " " });
+    fireEvent.keyDown(getByTestId("accessory-option-top-hat"), { key: " " });
     expect(onSelect).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(getByTestId("accessory-option-scarf"));
+    expect(document.activeElement).toBe(
+      getByTestId("accessory-option-top-hat"),
+    );
   });
 
   it("compact: heading visually hidden, still names the group", () => {
@@ -197,11 +199,11 @@ describe("AccessoryPicker", () => {
   it("wraps at 320px: shrinkable tiles, labels break, no fixed widths", () => {
     const { getByTestId } = setup();
     expect(getByTestId("accessory-picker")).toHaveClass("w-full", "min-w-0");
-    const tile = getByTestId("accessory-option-snowflake-collar");
+    const tile = getByTestId("accessory-option-snowflake-bow");
     expect(tile).toHaveClass("min-w-0");
     expect(tile.className).not.toMatch(/(^|\s)(w|size)-\d/);
     expect(tile.querySelector(".break-words")?.textContent).toBe(
-      "snowflake collar",
+      "snowflake bow",
     );
   });
 });

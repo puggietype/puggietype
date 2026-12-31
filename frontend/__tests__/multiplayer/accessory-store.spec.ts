@@ -199,11 +199,13 @@ describe("solo (no room)", () => {
   });
 
   it("flag off: shows none but keeps the saved pick", () => {
-    Race.setAccessory("scarf");
+    Race.setAccessory("top-hat");
     clientFlags.clear();
     expect(Store.myAccessory()).toBe("none");
-    expect(Store.playerAccessory({ id: "x", accessory: "scarf" })).toBe("none");
-    expect(localStorage.getItem(KEY)).toBe("scarf");
+    expect(Store.playerAccessory({ id: "x", accessory: "top-hat" })).toBe(
+      "none",
+    );
+    expect(localStorage.getItem(KEY)).toBe("top-hat");
   });
 
   it("out of season: falls back to none", () => {
@@ -216,10 +218,10 @@ describe("solo (no room)", () => {
 describe("in a room", () => {
   it("server feature on: sends picks, shows seats' accessories", () => {
     Race.setAccessory("earmuffs");
-    joinRoom(true, "beanie", "scarf");
+    joinRoom(true, "beanie", "top-hat");
     expect(Store.myAccessory()).toBe("beanie");
-    expect(Store.playerAccessory({ id: "them", accessory: "scarf" })).toBe(
-      "scarf",
+    expect(Store.playerAccessory({ id: "them", accessory: "top-hat" })).toBe(
+      "top-hat",
     );
     // a tampered / out-of-season id from the wire renders bare
     expect(
@@ -229,35 +231,35 @@ describe("in a room", () => {
       }),
     ).toBe("none");
     fakeClient.sent = [];
-    Race.setAccessory("snowflake-collar");
+    Race.setAccessory("snowflake-bow");
     expect(accessorySends()).toEqual([
-      { type: "player:accessory", accessory: "snowflake-collar" },
+      { type: "player:accessory", accessory: "snowflake-bow" },
     ]);
-    expect(localStorage.getItem(KEY)).toBe("snowflake-collar");
+    expect(localStorage.getItem(KEY)).toBe("snowflake-bow");
   });
 
   it.each([false, undefined])(
     "server feature %s: nothing sent, own saved pick only, others bare",
     (feature) => {
       Race.setAccessory("beanie");
-      joinRoom(feature, undefined, "scarf");
+      joinRoom(feature, undefined, "top-hat");
       expect(Store.myAccessory()).toBe("beanie");
       expect(Store.playerAccessory({ id: "me" })).toBe("beanie");
-      expect(Store.playerAccessory({ id: "them", accessory: "scarf" })).toBe(
+      expect(Store.playerAccessory({ id: "them", accessory: "top-hat" })).toBe(
         "none",
       );
       fakeClient.sent = [];
-      Race.setAccessory("scarf");
+      Race.setAccessory("top-hat");
       expect(accessorySends()).toEqual([]);
-      expect(Store.myAccessory()).toBe("scarf");
+      expect(Store.myAccessory()).toBe("top-hat");
     },
   );
 
   it("out of season: everyone bare even with the server feature", () => {
-    joinRoom(true, "beanie", "scarf");
+    joinRoom(true, "beanie", "top-hat");
     vi.setSystemTime(JUL);
     expect(Store.myAccessory()).toBe("none");
-    expect(Store.playerAccessory({ id: "them", accessory: "scarf" })).toBe(
+    expect(Store.playerAccessory({ id: "them", accessory: "top-hat" })).toBe(
       "none",
     );
   });

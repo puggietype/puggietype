@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ACCESSORY_SLOTS,
   getAccessoryBox,
   PER_CHARACTER_ANCHORS,
   renderAccessoryIconSvg,
   renderAccessorySvg,
   type WearableId,
 } from "../../src/ts/accessories/art";
+import { ACCESSORY_IDS } from "../../src/ts/accessories/seasons";
 import { HEAD_VIEWBOX } from "../../src/ts/components/pages/test/character-frames";
 import { CHARACTERS } from "../../src/ts/multiplayer/protocol";
 
-const WEARABLES = Object.keys(ACCESSORY_SLOTS) as WearableId[];
-const HEAD_ITEMS = WEARABLES.filter((a) => ACCESSORY_SLOTS[a] === "head");
-const NECK_ITEMS = WEARABLES.filter((a) => ACCESSORY_SLOTS[a] === "neck");
+const WEARABLES = ACCESSORY_IDS.filter((a): a is WearableId => a !== "none");
+const [HEAD_MIN_X, HEAD_MIN_Y, HEAD_W, HEAD_H] = HEAD_VIEWBOX.split(" ").map(
+  Number,
+) as [number, number, number, number];
 
 describe("accessory art", () => {
   it("renders nothing for none", () => {
@@ -53,17 +54,25 @@ describe("accessory art", () => {
         renderAccessoryIconSvg(a),
       ]) {
         expect(svg).not.toContain("<pattern");
-        // the collar ring is the only circle anywhere
-        const circles = svg.match(/<circle/g) ?? [];
-        expect(circles.length).toBe(a === "snowflake-collar" ? 2 : 0);
+        expect(svg).not.toContain("<circle");
       }
     }
   });
 
-  it("icons use a 120 box", () => {
-    for (const a of WEARABLES) {
-      expect(renderAccessoryIconSvg(a)).toContain('viewBox="0 0 120 120"');
+  it("icons use a 120 box with a chip, including none", () => {
+    for (const a of ACCESSORY_IDS) {
+      const svg = renderAccessoryIconSvg(a);
+      expect(svg).toContain('viewBox="0 0 120 120"');
+      expect(svg).toContain(`data-accessory="${a}"`);
+      expect(svg).toMatch(/<rect [^>]*rx="28"/);
     }
+  });
+
+  it("has no neck items left", () => {
+    expect(ACCESSORY_IDS).not.toContain("scarf");
+    expect(ACCESSORY_IDS).not.toContain("snowflake-collar");
+    expect(ACCESSORY_IDS).toContain("top-hat");
+    expect(ACCESSORY_IDS).toContain("snowflake-bow");
   });
 
   it("has an anchor for every dog and wearable", () => {
@@ -74,15 +83,28 @@ describe("accessory art", () => {
     }
   });
 
-  it("head items stay inside the frame top (y >= 10) in idle and winner", () => {
+  it("items stay inside the 512 frame (y >= 10) in idle and winner", () => {
     for (const c of CHARACTERS) {
-      for (const a of HEAD_ITEMS) {
+      for (const a of WEARABLES) {
         for (const f of ["idle", "winner", "winnerSmall", "head"] as const) {
           const box = getAccessoryBox(c, a, f);
           expect(box.minY, `${c} ${a} ${f}`).toBeGreaterThanOrEqual(10);
           expect(box.minX).toBeGreaterThanOrEqual(0);
           expect(box.maxX).toBeLessThanOrEqual(512);
         }
+      }
+    }
+  });
+
+  it("items are not clipped by the head crop", () => {
+    for (const c of CHARACTERS) {
+      for (const a of WEARABLES) {
+        const box = getAccessoryBox(c, a, "head");
+        const label = `${c} ${a}`;
+        expect(box.minX, label).toBeGreaterThanOrEqual(HEAD_MIN_X);
+        expect(box.minY, label).toBeGreaterThanOrEqual(HEAD_MIN_Y);
+        expect(box.maxX, label).toBeLessThanOrEqual(HEAD_MIN_X + HEAD_W);
+        expect(box.maxY, label).toBeLessThanOrEqual(HEAD_MIN_Y + HEAD_H);
       }
     }
   });
@@ -97,13 +119,11 @@ describe("accessory art", () => {
     }
   });
 
-  it("neck items sit at the chin line, above the keyboard", () => {
+  it("snowflake bow sits on the dog's right ear (viewer's left)", () => {
     for (const c of CHARACTERS) {
-      for (const a of NECK_ITEMS) {
-        const box = getAccessoryBox(c, a, "idle");
-        expect(box.minY, `${c} ${a}`).toBeGreaterThan(270);
-        expect(box.maxY, `${c} ${a}`).toBeLessThan(380);
-      }
+      const box = getAccessoryBox(c, "snowflake-bow", "idle");
+      expect(box.maxX, c).toBeLessThan(256);
+      expect(box.maxY, c).toBeLessThan(210);
     }
   });
 });
