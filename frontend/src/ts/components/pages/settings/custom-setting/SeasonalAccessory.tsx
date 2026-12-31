@@ -13,7 +13,7 @@ export function SeasonalAccessory(): JSXElement {
     <SearchableSetting
       key="seasonalAccessory"
       title="seasonal accessory"
-      description="Free seasonal item for your dog. Saved on this device. In multiplayer, other racers see it too. Hides automatically when the season ends."
+      description="Free seasonal item for your dog. Saved on this device. In multiplayer, other racers can see it too. Hides automatically when the season ends."
       extraSearchKeywords="accessory hat beanie top hat party hat earmuffs snowflake bow winter new year dog puggie cosmetic"
       fa={{ icon: "fa-snowflake" }}
       inputs={
