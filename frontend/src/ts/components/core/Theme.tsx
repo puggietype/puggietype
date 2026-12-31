@@ -4,6 +4,7 @@ import { createEffect, createMemo, JSXElement, Show } from "solid-js";
 import { themes } from "../../constants/themes";
 import { createDebouncedEffectOn } from "../../hooks/effects";
 import { useRefWithUtils } from "../../hooks/useRefWithUtils";
+import { playerColorsFor } from "../../multiplayer/self-highlight";
 import { hideLoaderBar, showLoaderBar } from "../../states/loader-bar";
 import { showNoticeNotification } from "../../states/notifications";
 import { getTheme } from "../../states/theme";
@@ -50,6 +51,9 @@ export function Theme(): JSXElement {
     --error-extra-color: ${colors.errorExtra};
     --colorful-error-color: ${colors.colorfulError};
     --colorful-error-extra-color: ${colors.colorfulErrorExtra};
+${Object.entries(playerColorsFor(colors, colors.name))
+  .map(([k, v]) => `    --${k}: ${v};`)
+  .join("\n")}
 }`);
   });
 

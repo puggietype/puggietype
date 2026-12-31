@@ -4,6 +4,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { Theme } from "../../../src/ts/components/core/Theme";
 import { ThemeWithName } from "../../../src/ts/constants/themes";
+import {
+  AA,
+  contrast,
+  LIGHT_PLAYER_COLORS,
+  playerColorsFor,
+} from "../../../src/ts/multiplayer/self-highlight";
 import * as Loader from "../../../src/ts/states/loader-bar";
 import * as Notifications from "../../../src/ts/states/notifications";
 import * as ThemeSignal from "../../../src/ts/states/theme";
@@ -68,7 +74,35 @@ describe("Theme component", () => {
     --error-extra-color: #c00;
     --colorful-error-color: #f55;
     --colorful-error-extra-color: #c55;
+${Object.entries(playerColorsFor(baseTheme, "dark"))
+  .map(([k, v]) => `    --${k}: ${v};`)
+  .join("\n")}
 }`);
+  });
+
+  it("injects player colors that read on the theme", () => {
+    const light = {
+      ...baseTheme,
+      name: "light" as any,
+      bg: "#faf1e4",
+      subAlt: "#e7dccb",
+    };
+    setThemeSignal(light);
+    const { style } = renderComponent();
+
+    const opps = playerColorsFor(light, "light");
+    for (const [k, v] of Object.entries(opps)) {
+      expect(style.innerHTML).toContain(`--${k}: ${v};`);
+      expect(contrast(v, light.bg)).toBeGreaterThanOrEqual(AA);
+      expect(contrast(v, light.subAlt)).toBeGreaterThanOrEqual(AA);
+    }
+  });
+
+  it("injects a puggie theme's own player colors", () => {
+    setThemeSignal({ ...baseTheme, name: "puggie_light" });
+    const { style } = renderComponent();
+
+    expect(style.innerHTML).toContain(`--opp13: ${LIGHT_PLAYER_COLORS.opp13};`);
   });
 
   it("updates CSS variables based on signal", () => {
