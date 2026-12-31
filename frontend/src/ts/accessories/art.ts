@@ -81,13 +81,13 @@ export const PER_CHARACTER_ANCHORS: Record<
     "top-hat": { x: 256, y: 103, scale: 0.72, rotate: -4 },
     "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
     earmuffs: { x: 256, y: 132, scale: 0.86 },
-    "snowflake-bow": { x: 160, y: 142, scale: 0.84, rotate: -12 },
+    "snowflake-bow": { x: 164, y: 130, scale: 0.84, rotate: -10 },
   },
   frenchie: {
     beanie: { x: 256, y: 122, scale: 0.8 },
     "top-hat": { x: 256, y: 114, scale: 0.72, rotate: -4 },
     "party-hat": { x: 251, y: 149, scale: 0.96, rotate: 6 },
-    earmuffs: { x: 256, y: 130, scale: 0.76 },
+    earmuffs: { x: 256, y: 108, scale: 0.86 },
     "snowflake-bow": { x: 162, y: 92, scale: 0.84, rotate: -18 },
   },
   tuckie: {
@@ -95,7 +95,7 @@ export const PER_CHARACTER_ANCHORS: Record<
     "top-hat": { x: 256, y: 90, scale: 0.72, rotate: -4 },
     "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
     earmuffs: { x: 256, y: 125, scale: 0.95 },
-    "snowflake-bow": { x: 156, y: 146, scale: 0.78, rotate: -10 },
+    "snowflake-bow": { x: 158, y: 136, scale: 0.82, rotate: -10 },
   },
   huskie: {
     beanie: { x: 256, y: 128, scale: 0.84 },
@@ -115,7 +115,7 @@ export const PER_CHARACTER_ANCHORS: Record<
     beanie: { x: 256, y: 128, scale: 0.82 },
     "top-hat": { x: 256, y: 89, scale: 0.72, rotate: -4 },
     "party-hat": { x: 251, y: 143, scale: 0.96, rotate: 6 },
-    earmuffs: { x: 256, y: 115, scale: 0.8 },
+    earmuffs: { x: 256, y: 98, scale: 0.88 },
     "snowflake-bow": { x: 176, y: 88, scale: 0.84, rotate: -12 },
   },
   goldie: {
